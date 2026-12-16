@@ -26,6 +26,15 @@ public final class Core {
             else if(s<.28f){negative++;positive=0;if(negative>=2){state="Unfamiliar";confirmedAt=-1;}}
             else {positive=0;negative=0;if(confirmedAt<0||now-confirmedAt>2500)state="Uncertain";}
         }
+        public void observe(float s,long now,boolean continuous,boolean singleFace,boolean frontal){
+            if(continuous && singleFace && state.equals("Owner") && !frontal){score=s;evidenceAt=now;return;}
+            if(continuous && singleFace && state.equals("Owner") && s>=.28f){score=s;evidenceAt=now;negative=0;return;}
+            observe(s,now,continuous,singleFace);
+        }
+        public void expire(long now,boolean continuous){
+            if(continuous && state.equals("Owner") && confirmedAt>=0 && now-confirmedAt<45000)return;
+            expire(now);
+        }
         public void expire(long now){if(evidenceAt>=0&&now-evidenceAt>2500){state="Uncertain";positive=negative=0;confirmedAt=-1;}}
     }
     public static final class Gaze {
