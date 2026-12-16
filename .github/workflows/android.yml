@@ -27,9 +27,11 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force test-classes
-          javac -d test-classes app/src/main/java/com/deepthought/g4/Core.java tests/CoreTests.java
+          javac -d test-classes app/src/main/java/com/deepthought/g4/Core.java tests/CoreTests.java app/src/main/java/com/deepthought/g4/LifeEngine.java tests/LifeTests.java
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           java -cp test-classes com.deepthought.g4.CoreTests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          java -cp test-classes com.deepthought.g4.LifeTests
       - name: Build APK
         run: .\gradlew.bat assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
