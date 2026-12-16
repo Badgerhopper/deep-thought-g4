@@ -19,7 +19,7 @@ public final class Core {
         public void clear(boolean enrolled){state=enrolled?"Uncertain":"Not enrolled";positive=negative=0;confirmedAt=evidenceAt=-1;score=0;}
         public void observe(float s,long now,boolean continuous,boolean singleFace){
             score=s;
-            if(!continuous||!singleFace||evidenceAt<0||now-evidenceAt>1600){positive=negative=0;confirmedAt=-1;state="Uncertain";}
+            if(!continuous||!singleFace||evidenceAt<0||now-evidenceAt>4500){positive=negative=0;confirmedAt=-1;state="Uncertain";}
             evidenceAt=now;
             if(!singleFace){state="Multiple people";return;}
             if(s>=.48f){positive++;negative=0;if(positive>=3){state="Owner";confirmedAt=now;}}
@@ -28,11 +28,11 @@ public final class Core {
         }
         public void observe(float s,long now,boolean continuous,boolean singleFace,boolean frontal){
             if(continuous && singleFace && state.equals("Owner") && !frontal){score=s;evidenceAt=now;return;}
-            if(continuous && singleFace && state.equals("Owner") && s>=.28f){score=s;evidenceAt=now;negative=0;return;}
+            if(continuous && singleFace && state.equals("Owner") && s>=.28f){score=s;evidenceAt=now;negative=0;if(s>=.48f)confirmedAt=now;return;}
             observe(s,now,continuous,singleFace);
         }
         public void expire(long now,boolean continuous){
-            if(continuous && state.equals("Owner") && confirmedAt>=0 && now-confirmedAt<45000)return;
+            if(continuous && state.equals("Owner") && confirmedAt>=0 && now-confirmedAt<15000)return;
             expire(now);
         }
         public void expire(long now){if(evidenceAt>=0&&now-evidenceAt>2500){state="Uncertain";positive=negative=0;confirmedAt=-1;}}
