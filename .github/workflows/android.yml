@@ -32,6 +32,16 @@ jobs:
           java -cp test-classes com.deepthought.g4.CoreTests
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           java -cp test-classes com.deepthought.g4.LifeTests
+      - name: Restore permanent signing key if configured
+        shell: pwsh
+        env:
+          DT_KEY: ${{ secrets.DT_DEBUG_KEY_BASE64 }}
+        run: |
+          if ($env:DT_KEY) {
+            $dir = Join-Path $env:USERPROFILE ".android"
+            New-Item -ItemType Directory -Force $dir | Out-Null
+            [IO.File]::WriteAllBytes((Join-Path $dir "debug.keystore"), [Convert]::FromBase64String($env:DT_KEY))
+          } else { Write-Warning "Temporary signing key; updates require permanent key setup." }
       - name: Build APK
         run: .\gradlew.bat assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4

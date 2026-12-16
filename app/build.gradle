@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' }
 android {
  namespace 'com.deepthought.g4'; compileSdk 35
- defaultConfig { applicationId 'com.deepthought.g4'; minSdk 23; targetSdk 28; versionCode 17; versionName '0.17' }
+ defaultConfig { applicationId 'com.deepthought.g4'; minSdk 23; targetSdk 28; versionCode 18; versionName '0.18' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
  buildFeatures { buildConfig true }
 }
