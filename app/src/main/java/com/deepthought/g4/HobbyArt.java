@@ -85,7 +85,7 @@ final class HobbyArt {
 
  void grip(Canvas c,float x,float y,float r){
   color(0x44000000);c.drawOval(x-r*1.3f,y+r*.3f,x+r*1.3f,y+r*1.3f,p);
-  p.setShader(new RadialGradient(x-r*.3f,y-r*.35f,r*1.5f,new int[]{0xffe1fff0,0xff80bcb1,0xff34585b},new float[]{0,.5f,1},Shader.TileMode.CLAMP));c.drawCircle(x,y,r,p);p.setShader(null);
+  p.setShader(new RadialGradient(x-r*.3f,y-r*.35f,r*1.5f,new int[]{0xfff0fff8,0xff9ee9d5,0xff456e76},new float[]{0,.5f,1},Shader.TileMode.CLAMP));c.drawCircle(x,y,r,p);p.setShader(null);
  }
  void book(Canvas c,float s,float q,int sessions){
   c.save();c.scale(s,s);float breathe=(float)Math.sin(q*.15)*.025f;
@@ -109,5 +109,23 @@ final class HobbyArt {
   if(q>23&&q<43){float reach=ease((q-23)/5)*ease((43-q)/5);handY-=reach*(.9f+arch*.45f);handX-=reach*turn*2.4f;}
   grip(c,handX,handY,.14f);
   c.restore();
+ }
+
+ void fly(Canvas c,float w,float h,float t){
+  float z=1.6f+1.05f*(float)Math.sin(t*.85f-.8f),projection=1/z;
+  float x=w*.5f+(float)Math.sin(t*1.65f)*w*.20f*projection;
+  float y=h*.38f+(float)Math.cos(t*2.1f)*h*.12f*projection;
+  float r=h*.024f*projection,near=Math.min(1,projection);
+  c.save();c.translate(x,y);c.rotate((float)Math.cos(t*1.65f)*30);c.scale(r,r);
+  int wingAlpha=(int)(45+100*near);color(Color.argb(wingAlpha,186,220,226));
+  float flap=.3f+.7f*Math.abs((float)Math.sin(t*61));
+  c.save();c.rotate(-24);c.drawOval(-2.4f,-.8f-flap,-.1f,.2f,p);c.restore();
+  c.save();c.rotate(24);c.drawOval(.1f,-.8f-flap,2.4f,.2f,p);c.restore();
+  p.setShader(new RadialGradient(-.3f,-.4f,1.6f,new int[]{Color.rgb((int)(45+85*near),(int)(65+90*near),(int)(65+85*near)),0xff0c171c},null,Shader.TileMode.CLAMP));c.drawOval(-.75f,-.7f,.75f,1.15f,p);
+  color(0xff26373a);c.drawOval(-.65f,-1.25f,.65f,-.25f,p);
+  color(Color.argb((int)(80+160*near),173,102,78));c.drawCircle(-.39f,-.92f,.28f,p);c.drawCircle(.39f,-.92f,.28f,p);
+  p.setStrokeWidth(.09f);color(0xff6b8785);
+  for(int leg=0;leg<3;leg++){float y0=-.2f+leg*.45f,kick=(float)Math.sin(t*18+leg)*.22f;c.drawLine(-.5f,y0,-1.18f,y0+.3f+kick,p);c.drawLine(.5f,y0,1.18f,y0+.3f-kick,p);}
+  p.setShader(null);c.restore();
  }
 }
