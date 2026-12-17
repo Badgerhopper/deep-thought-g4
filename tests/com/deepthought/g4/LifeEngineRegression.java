@@ -19,6 +19,16 @@ public final class LifeEngineRegression {
   check(cadence.sample(Double.NaN,9000)==0,"invalid sound level");
   System.out.println("PASS sound calibration, onsets, cadence and cooldown");
   EyeAct eyes=new EyeAct();
+  for(int emotion=80;emotion<=87;emotion++){
+   for(int frame=0;frame<=360;frame++){
+    eyes.update(emotion,frame/40f,1);
+    check(eyes.left>0&&eyes.right>0&&!Float.isNaN(eyes.slantLeft),"expression geometry");
+    check(Math.abs(eyes.dx)<.3&&Math.abs(eyes.dy)<.3,"expression travel");
+   }
+   eyes.update(emotion,9,1);
+   check(Math.abs(eyes.dx)<.0001&&Math.abs(eyes.slantLeft)<.0001&&Math.abs(eyes.left-1)<.0001,"expression recovery");
+  }
+  System.out.println("PASS eight emotion performances and recovery");
   for(int id=19;id<=27;id++){
    for(int frame=0;frame<=(int)(EyeAct.duration(id)*40);frame++){
     eyes.hobby(id,frame/40f);
