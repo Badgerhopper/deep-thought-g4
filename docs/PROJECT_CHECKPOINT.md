@@ -8,3 +8,10 @@ Thermal: battery>=39C/102.2F redraw66ms; >=42C camera paused. Do not bypass prot
 Native object model UnsatisfiedLinkError remains unresolved on device; optional object failures isolated from working owner recognition. Do not claim cup/phone detection fixed.
 Batch includes explicit Encourage that/Less of that, short-lived recent activity feedback, persistent bounded weights, actual observed days, rare scheduler and six hobby hand adjustments. Internal behavior details in BEHAVIOR_BATCH_INTERNAL.md.
 Phone acceptance: preview fake sleep; interruption; inspect hand contact and approach; feedback survives restart; run20–30min for thermal metrics. Random events may require longer and mature history. No physical visual verification claimed.
+
+
+## Phone-only interactive batch after APK158
+User authorized all phone-only interactions plus aquarium; preserve consolidated installation flow and do not reveal other hidden surprise recipes.
+Added AquariumLife/WorldArt, TouchPlay, MotionPlay, RhythmPlay, CompanionFeedback/SoundMotif. Manual aquarium and feeding preview in Studio; Echo rhythm under Games; optional feedback switches under Studio > Interaction and sound (default audio/haptics/speech off).
+Aquarium feeds max2/local day, >=3hours apart after45minutes actual foreground running; preview does not affect feeding history. Auto visits20sec, manual mode untilclosed. Existing life17 backups/enrollment retained. New explicit feedback IDs109/110.
+Headless interactive/drawing tests pass locally; use this commit's Actions for Android and full regression validation. G4 appearance/smoothness and offline voice availability still require phone testing. See docs/INTERACTIVE_WORLD.md for precise behavior and acceptance checks.

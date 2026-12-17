@@ -1,0 +1,27 @@
+package com.deepthought.g4;
+import android.content.*;import android.media.*;import android.os.*;import android.speech.tts.*;import java.util.*;import java.util.concurrent.*;
+/** Short local audio motifs. No microphone capture or network synthesis. */
+final class CompanionFeedback {
+ final Context context;final ScheduledExecutorService worker=Executors.newSingleThreadScheduledExecutor();
+ volatile boolean enabled,haptics,speech,paused=true,closed;volatile float volume=.18f;volatile long suppressUntil;long lastCue=-10000,lastVibrate=-10000,lastSpeech=-180000;
+ AudioTrack track;TextToSpeech tts;boolean voiceReady;volatile String speechStatus="Off";volatile int epoch,audioSerial;
+ CompanionFeedback(Context context){this.context=context;}
+ void settings(boolean sound,boolean vibration,boolean spoken,float volume){enabled=sound;haptics=vibration;this.volume=Math.max(0,Math.min(.5f,volume));speech=spoken;
+  if(spoken&&!closed)prepareVoice();else if(!spoken){voiceReady=false;speechStatus="Off";if(tts!=null)tts.stop();}}
+ void prepareVoice(){if(tts!=null){selectVoice();return;}speechStatus="Checking offline voice";tts=new TextToSpeech(context,status->{if(status==TextToSpeech.SUCCESS)selectVoice();else speechStatus="Offline voice unavailable";});}
+ void selectVoice(){if(tts==null||!speech||closed)return;try{Set<Voice> voices=tts.getVoices();Voice chosen=null;if(voices!=null)for(Voice v:voices)if(!v.isNetworkConnectionRequired()&&!v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)&&v.getLocale().getLanguage().equals(Locale.getDefault().getLanguage())){chosen=v;break;}voiceReady=chosen!=null;if(voiceReady){voiceReady=tts.setVoice(chosen)==TextToSpeech.SUCCESS;tts.setSpeechRate(.85f);tts.setPitch(.8f);tts.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());}speechStatus=voiceReady?"Offline voice ready":"No installed offline voice";}catch(Exception ex){voiceReady=false;speechStatus="Offline voice unavailable";}}
+ void resume(){paused=false;}
+ void pause(){paused=true;epoch++;if(tts!=null)tts.stop();worker.execute(()->release());}
+ void release(){if(track!=null){try{track.stop();}catch(Exception ignored){}track.release();track=null;}}
+ void cue(int kind,boolean vibrate){
+  long now=SystemClock.uptimeMillis();if(paused||closed)return;
+  if(vibrate&&haptics&&now-lastVibrate>4000){lastVibrate=now;try{Vibrator v=(Vibrator)context.getSystemService(Context.VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(kind==5?18:12);}catch(Exception ignored){}}
+  if(!enabled||now-lastCue<(kind==6||kind==5?120:1600))return;lastCue=now;suppressUntil=now+1100;final int token=epoch;final int serial=++audioSerial;
+  worker.execute(()->{if(paused||closed||token!=epoch)return;try{release();int rate=SoundMotif.RATE;short[] pcm=SoundMotif.samples(kind);int n=pcm.length;
+   track=new AudioTrack(AudioManager.STREAM_MUSIC,rate,AudioFormat.CHANNEL_OUT_MONO,AudioFormat.ENCODING_PCM_16BIT,n*2,AudioTrack.MODE_STATIC);track.write(pcm,0,n);track.setStereoVolume(volume,volume);track.play();
+   worker.schedule(()->{if(token==epoch&&serial==audioSerial)release();},kind==6||kind==5?180:600,TimeUnit.MILLISECONDS);
+  }catch(Exception ex){release();}});
+ }
+ void say(String line){long now=SystemClock.uptimeMillis();if(paused||closed||!speech||!voiceReady||now-lastSpeech<180000)return;lastSpeech=now;suppressUntil=now+6000;try{Bundle params=new Bundle();params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME,volume);tts.speak(line,TextToSpeech.QUEUE_FLUSH,params,"companion");}catch(Exception ignored){}}
+ void close(){closed=true;paused=true;epoch++;if(tts!=null){tts.stop();tts.shutdown();}worker.execute(()->release());worker.shutdown();}
+}
