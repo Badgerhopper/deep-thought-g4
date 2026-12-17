@@ -21,9 +21,9 @@ final class CompanionState {
  }
  void apply(EyeAct eye,long now){
   float strength=moodUntil<=now?0:Math.min(1,(moodUntil-now)/3000f);
-  if(mood==CONTENT){eye.left*=1-.12f*strength;eye.right*=1-.12f*strength;eye.slantLeft+=.18f*strength;eye.slantRight-=.18f*strength;}
-  else if(mood==ANNOYED){eye.left*=1-.22f*strength;eye.right*=1-.14f*strength;eye.slantLeft-=.3f*strength;eye.slantRight+=.3f*strength;}
-  else if(mood==WARY){eye.left*=1-.18f*strength;eye.right*=1-.08f*strength;eye.slantLeft-=.18f*strength;eye.slantRight+=.12f*strength;}
+  if(mood==CONTENT){eye.left*=1-.12f*strength;eye.right*=1-.12f*strength;eye.slantLeft*=1-.7f*strength;eye.slantRight*=1-.7f*strength;}
+  else if(mood==ANNOYED){eye.left*=1-.22f*strength;eye.right*=1-.14f*strength;eye.slantLeft+=.16f*strength;eye.slantRight-=.16f*strength;}
+  else if(mood==WARY){eye.left*=1-.18f*strength;eye.right*=1-.08f*strength;eye.slantLeft-=.06f*strength;eye.slantRight+=.04f*strength;}
   else if(mood==CURIOUS){eye.slantRight+=.16f*strength;eye.right*=1-.08f*strength;}
  }
 }
