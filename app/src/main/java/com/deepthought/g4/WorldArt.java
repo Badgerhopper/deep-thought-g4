@@ -6,7 +6,7 @@ final class WorldArt {
  final Shader[] fishShaders=new Shader[3];Shader water;int width,height;float followX=.5f,followY=.5f;long lastFrame=-1;
  WorldArt(){
   int[][] colors={{0xffffd08c,0xffd67c43,0xff663c2c},{0xffb9edf1,0xff659cbd,0xff2a4c6e},{0xffe3c5ef,0xff9b78bd,0xff473951}};
-  for(int i=0;i<3;i++)fishShaders[i]=new LinearGradient(-1,-.5f,1,.5f,colors[i],null,Shader.TileMode.CLAMP);
+  for(int i=0;i<3;i++)fishShaders[i]=new LinearGradient(-.3f,-.65f,.25f,.65f,colors[i],null,Shader.TileMode.CLAMP);
  }
  void color(int c){p.setShader(null);p.setColor(c);p.setStyle(Paint.Style.FILL);}
  void back(Canvas c,float w,float h,float fade,float tiltX,float tiltY,float t){
@@ -23,13 +23,7 @@ final class WorldArt {
   for(int i=1;i<6;i++){int id=order[i],j=i-1;while(j>=0&&fishFrames[order[j]*4+2]>fishFrames[id*4+2]){order[j+1]=order[j];j--;}order[j+1]=id;}
   for(int n=0;n<6;n++){int i=order[n];System.arraycopy(fishFrames,i*4,fishPose,0,4);
    float z=fishPose[2],size=h*(.018f+.045f*z),x=w*fishPose[0]+tiltX*w*.025f*z,y=h*fishPose[1]+tiltY*h*.022f*z;
-   c.save();c.translate(x,y);float facing=fishPose[3];c.scale(size*facing,size);
-   p.setAlpha((int)(fade*(155+90*z)));p.setShader(fishShaders[i%3]);
-   path.reset();path.moveTo(-.7f,0);path.cubicTo(-.4f,-.75f,.65f,-.58f,1.1f,0);path.cubicTo(.65f,.58f,-.4f,.75f,-.7f,0);c.drawPath(path,p);
-   float tail=.18f*(float)Math.sin(t*(5+i*.3f)+i);
-   path.reset();path.moveTo(-.58f,0);path.lineTo(-1.35f,-.55f+tail);path.quadTo(-1.08f,tail,-1.35f,.55f+tail);path.close();c.drawPath(path,p);
-   p.setShader(null);p.setColor(0x55e3f1e4);p.setAlpha((int)(fade*70));path.reset();path.moveTo(.05f,-.05f);path.lineTo(-.35f,-.9f);path.lineTo(.45f,-.45f);path.close();c.drawPath(path,p);
-   color(0xff12222c);p.setAlpha((int)(fade*230));c.drawCircle(.65f,-.11f,.075f,p);color(0xffd9eff2);p.setAlpha((int)(fade*170));c.drawCircle(.67f,-.13f,.025f,p);c.restore();
+   drawFish(c,x,y,size,fishPose[3],i%3,t,fade);
   }
   if(feed>=0&&feed<11){
    float reach=HandMotion.ease(feed/1.4f)*HandMotion.ease((7-feed)/1.8f),hx=w*(.48f+.035f*(float)Math.sin(feed*1.6f)),hy=h*(-.08f+.22f*reach);
@@ -40,6 +34,33 @@ final class WorldArt {
   if(now-tank.rippleAt<1200)ripple(c,w*tank.touchX,h*tank.touchY,h*.10f,(now-tank.rippleAt)/1200f,fade);
   p.setAlpha(255);p.setShader(null);
   if(tank.manual){color(0x779bb7bf);p.setStrokeWidth(h*.003f);c.drawLine(w-h*.075f,h*.035f,w-h*.035f,h*.075f,p);c.drawLine(w-h*.035f,h*.035f,w-h*.075f,h*.075f,p);}
+ }
+ // Only scene entry/exit changes opacity. Distance is conveyed by size and layering.
+ void drawFish(Canvas c,float x,float y,float size,float facing,int kind,float t,float fade){
+  float turn=Math.max(-1,Math.min(1,facing)),side=(float)Math.sqrt(turn*turn+.025f),dir=turn/side;
+  float breadth=.28f+.72f*Math.abs(turn),left=-breadth*(.88f-.18f*dir),right=breadth*(.88f+.18f*dir);
+  int alpha=Math.max(0,Math.min(255,Math.round(fade*255)));
+  int fin=kind==0?0xffb76a38:kind==1?0xff467f9e:0xff82619f;
+  int edge=kind==0?0xff704225:kind==1?0xff274e66:0xff49385e;
+  c.save();c.translate(x,y);c.scale(size,size);
+  // Tail and dorsal fin sit behind the solid body.
+  float tail=.14f*(float)Math.sin(t*5.5f+kind)*Math.abs(dir),root=-dir*breadth*.70f,tip=-dir*breadth*1.48f;
+  color(fin);p.setAlpha(alpha);path.reset();path.moveTo(root,0);path.lineTo(tip,-.48f+tail);path.quadTo(tip*.82f,tail,tip,.48f+tail);path.close();c.drawPath(path,p);
+  path.reset();path.moveTo(left*.65f,-.28f);path.quadTo(-dir*breadth*.25f,-.92f,right*.55f,-.35f);path.close();c.drawPath(path,p);
+  // A broad head-on silhouette replaces the old near-zero horizontal scale.
+  path.reset();path.moveTo(left,0);path.cubicTo(left*.78f,-.66f,right*.75f,-.62f,right,0);path.cubicTo(right*.75f,.62f,left*.78f,.66f,left,0);path.close();
+  color(0xffffffff);p.setAlpha(alpha);p.setShader(fishShaders[kind]);c.drawPath(path,p);
+  color(edge);p.setAlpha(alpha);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.04f);c.drawPath(path,p);p.setStyle(Paint.Style.FILL);
+  // Opaque side fin, gill and eyes remain crisp over the companion's bright eyes.
+  color(fin);p.setAlpha(alpha);float finX=-dir*breadth*.08f,finWave=.10f*(float)Math.sin(t*4+kind);
+  path.reset();path.moveTo(finX,-.02f);path.quadTo(finX-dir*breadth*.52f,.17f+finWave,finX-dir*breadth*.25f,.33f);path.close();c.drawPath(path,p);
+  color(edge);p.setAlpha(alpha);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.035f);float gill=dir*breadth*.38f;
+  path.reset();path.moveTo(gill,-.26f);path.quadTo(gill-dir*breadth*.14f,0,gill,.25f);c.drawPath(path,p);p.setStyle(Paint.Style.FILL);
+  float headOn=1-Math.abs(dir),eyeX=dir*breadth*.67f+headOn*breadth*.38f;
+  color(0xff10212a);p.setAlpha(alpha);c.drawCircle(eyeX,-.12f,.077f,p);
+  if(headOn>.1f)c.drawCircle(dir*breadth*.67f-headOn*breadth*.38f,-.12f,.077f*headOn,p);
+  color(0xffe9f4ee);p.setAlpha(alpha);c.drawCircle(eyeX+.018f,-.143f,.024f,p);
+  c.restore();p.setShader(null);p.setStyle(Paint.Style.FILL);p.setAlpha(255);
  }
  void hand(Canvas c,float x,float y,float r,float alpha){
   p.setShader(fishShaders[1]);p.setAlpha((int)(255*alpha));c.save();c.translate(x,y);c.scale(r,r);c.drawOval(-1,-1,1,1,p);c.restore();p.setShader(null);p.setAlpha(255);
