@@ -29,6 +29,6 @@ final class EyeSurface {
   // A broad moving reflection remains a surface highlight, never a pupil.
   float sweep=(float)Math.sin(now*.00035+index*.1)*rx*.5f;
   paint.setColor(Color.argb((int)(18+energy*22),255,255,255));c.drawRoundRect(cx-rx*.72f+sweep,cy-ry*.78f,cx+rx*.2f+sweep,cy-ry*.6f,ry*.08f,ry*.08f,paint);
-  paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(Math.max(1,rx*.012f));paint.setColor(0x66eafff4);c.drawRoundRect(bounds,radius,radius,paint);paint.setStyle(Paint.Style.FILL);float far=Math.max(0,Math.min(1,(1-distance)/.5f));if(far>0){paint.setColor(Color.argb((int)(far*165),8,13,16));c.drawRect(bounds,paint);}c.restore();paint.setShader(null);
+  paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(Math.max(1,rx*.012f));paint.setColor(0x66eafff4);c.drawRoundRect(bounds,radius,radius,paint);paint.setStyle(Paint.Style.FILL);float far=Math.max(0,Math.min(1,(1-distance)/.9f));if(far>0){paint.setColor(Color.argb((int)(far*230),8,13,16));c.drawRect(bounds,paint);}c.restore();paint.setShader(null);
  }
 }
