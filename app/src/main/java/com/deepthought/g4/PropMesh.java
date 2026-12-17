@@ -25,7 +25,7 @@ final class PropMesh {
   for(int n=0;n<count;n++){Face f=faces[n];float[] v=f.v;
    float ax=v[3]-v[0],ay=v[4]-v[1],az=v[5]-v[2],bx=v[6]-v[0],by=v[7]-v[1],bz=v[8]-v[2],nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;
    float len=(float)Math.sqrt(nx*nx+ny*ny+nz*nz),light=.28f+.65f*Math.abs((nx*.4f-ny*.6f-nz*.69f)/Math.max(.001f,len));
-   paint.setColor(Color.rgb((int)(Color.red(f.color)*light),(int)(Color.green(f.color)*light),(int)(Color.blue(f.color)*light)));
+   paint.setColor(Color.argb(Color.alpha(f.color),(int)(Color.red(f.color)*light),(int)(Color.green(f.color)*light),(int)(Color.blue(f.color)*light)));
    path.reset();for(int i=0;i<12;i+=3){float perspective=5/Math.max(2,5+v[i+2]),x=v[i]*scale*perspective,y=v[i+1]*scale*perspective;if(i==0)path.moveTo(x,y);else path.lineTo(x,y);}path.close();canvas.drawPath(path,paint);
   }
  }
