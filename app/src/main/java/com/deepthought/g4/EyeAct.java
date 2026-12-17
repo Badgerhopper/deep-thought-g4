@@ -6,7 +6,7 @@ final class EyeAct {
  void update(int id,float t,int side){dx=dy=asym=slantLeft=slantRight=0;scale=left=right=1;if(id<0||t<0||t>9)return;float p=pulse(t,0,9),a=pulse(t,.2f,2.4f),b=pulse(t,2.5f,5.7f),c=pulse(t,5.8f,8.8f);if(id>=80){float focus=pulse(t,.7f,6.5f),settle=pulse(t,6.7f,8.5f);switch(id){
  case 80:dx=side*.10f*focus;left=1-.50f*focus;right=1-.15f*focus;slantLeft=-.25f*focus;slantRight=.12f*focus;break;
  case 81:dx=side*.08f*a-side*.04f*b;dy=-.06f*focus;left=1+.2f*focus;right=1-.18f*b;slantRight=.18f*b;break;
- case 82:dy=-.035f*focus+.015f*(float)Math.sin(t*3)*focus;left=right=1-.45f*focus;slantLeft=.18f*focus;slantRight=-.18f*focus;break;
+ case 82:dy=-.035f*focus+.015f*(float)Math.sin(t*3)*focus;left=right=1-.45f*focus;slantLeft=slantRight=0;break;
  case 83:dx=side*.07f*a-side*.07f*b;left=right=1-.35f*focus;slantLeft=-.22f*focus;slantRight=.22f*focus;dy=.025f*settle;break;
  case 84:dx=-side*.11f*focus;dy=.055f*focus;left=right=1-.3f*focus;slantLeft=.24f*focus;slantRight=-.24f*focus;break;
  case 85:dx=side*.06f*focus;left=1-.85f*b;right=1+.12f*b;dy=-.025f*c;break;
