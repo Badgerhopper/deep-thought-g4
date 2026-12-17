@@ -17,3 +17,6 @@ jobs:
 
       - name: Check prop geometry (not visual rendering)
         run: python3 tools/test_prop_geometry.py
+
+      - name: Check hobby preparation concurrency (not visual rendering)
+        run: python3 tools/test_hobby_layer.py
