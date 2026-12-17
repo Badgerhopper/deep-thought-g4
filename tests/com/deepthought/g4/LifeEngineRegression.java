@@ -84,7 +84,11 @@ public final class LifeEngineRegression {
    for(int frame=0;frame<=240;frame++){eyes.update(emotion,frame/40f,1);check(eyes.left>.1f&&eyes.right>.1f&&eyes.scale>.5f,"new emotional geometry");check(!Float.isNaN(eyes.dx)&&!Float.isNaN(eyes.dy),"finite emotional pose");}
    eyes.update(emotion,6,1);check(Math.abs(eyes.dx)<.0001&&Math.abs(eyes.dy)<.0001&&Math.abs(eyes.left-1)<.0001,"six-second emotion recovery");
   }
-  System.out.println("PASS contextual emotion queue, cooldown, cancellation and eight performances");
+  eyes.update(90,1,1);check(eyes.dy>.05f,"pride inspects project");eyes.update(90,2.6f,1);check(eyes.dy<0&&eyes.left>1,"pride seeks approval");
+  eyes.update(91,1.7f,1);float noticed=eyes.dx;eyes.update(91,3.0f,1);check(noticed>0&&eyes.dx<0&&eyes.dy>0,"embarrassment checks then looks away");
+  eyes.update(92,1.65f,1);check(eyes.left<.2&&eyes.right<.2,"affection slow blink");eyes.update(92,4,1);check(eyes.scale>1.1,"affection settles close");
+  eyes.update(97,1,1);check(eyes.dy>.08&&eyes.left<.4,"disappointment droop");eyes.update(97,3.8f,1);check(eyes.dy<0&&eyes.left>1,"disappointment recovery");
+  System.out.println("PASS contextual emotion queue, story beats, cooldown, cancellation and eight performances");
 
   for(int frame=0;frame<=400;frame++){float t=frame/40f;eyes.update(-1,t,1);eyes.laugh(t,2,5);check(eyes.left>=.65f&&eyes.left<=1&&eyes.right>=.65f&&eyes.right<=1,"gentle laugh lid range");check(eyes.dy>=-.011f&&eyes.dy<=0,"small laugh bob");}
   eyes.update(-1,6,1);eyes.laugh(6,2,5);check(eyes.left==1&&eyes.right==1&&eyes.dy==0,"laugh recovery");

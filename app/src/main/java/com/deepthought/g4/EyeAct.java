@@ -3,16 +3,7 @@ final class EyeAct {
  float light=1;float dx,dy,asym,slantLeft,slantRight,scale=1,left=1,right=1;
  float e(float v){v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);}
  float pulse(float t,float a,float b){return e((t-a)/.65f)*e((b-t)/.8f);}
- void update(int id,float t,int side){light=1;dx=dy=asym=slantLeft=slantRight=0;scale=left=right=1;if(id<0||t<0||t>9)return;if(id>=90)t*=1.5f;float p=pulse(t,0,9),a=pulse(t,.2f,2.4f),b=pulse(t,2.5f,5.7f),c=pulse(t,5.8f,8.8f);if(id>=90){switch(id){
- case 90:dy=-.065f*b+.014f*(float)Math.sin(t*2.5f)*b;left=right=1-.42f*b;dx=side*.09f*c;right-=.25f*c;break;
- case 91:dx=-side*.16f*a+side*.10f*b;dy=.08f*b;left=1-.55f*b;right=1-.35f*b;asym=.025f*c;break;
- case 92:dx=side*.07f*p;left=right=1-.68f*a-.42f*b-.72f*c;dy=-.03f*b;break;
- case 93:dy=-.075f*a+.055f*b;left=right=1+.48f*a-.65f*b;break;
- case 94:dx=side*.12f*a-side*.08f*b;dy=-.065f*b+.025f*c;left=1-.45f*a+.42f*b;right=1+.12f*a+.42f*b;asym=.022f*a;break;
- case 95:left=1-.48f*a-.24f*b;right=1-.25f*a-.48f*b;dx=side*.07f*a;asym=.014f*b;laugh(t,5.5f,8.8f);break;
- case 96:dx=-side*.15f*a+side*.14f*b;left=1-.25f*b;right=1-.88f*c;asym=.02f*b;break;
- case 97:dy=.11f*a-.05f*c;left=right=1-.62f*a+.25f*c;dx=side*.075f*b;break;
- }return;}if(id>=80){float focus=pulse(t,.7f,6.5f),settle=pulse(t,6.7f,8.5f);switch(id){
+ void update(int id,float t,int side){light=1;dx=dy=asym=slantLeft=slantRight=0;scale=left=right=1;if(id<0||t<0||t>9)return;if(id>=90){EmotionStories.apply(this,id,t,side);return;}float p=pulse(t,0,9),a=pulse(t,.2f,2.4f),b=pulse(t,2.5f,5.7f),c=pulse(t,5.8f,8.8f);if(id>=80){float focus=pulse(t,.7f,6.5f),settle=pulse(t,6.7f,8.5f);switch(id){
  case 80:dx=side*.10f*focus;left=1-.50f*focus;right=1-.15f*focus;slantLeft=-.25f*focus;slantRight=.12f*focus;break;
  case 81:dx=side*.08f*a-side*.04f*b;dy=-.06f*focus;left=1+.2f*focus;right=1-.18f*b;slantRight=.18f*b;break;
  case 82:dy=-.035f*focus+.015f*(float)Math.sin(t*3)*focus;left=right=1-.45f*focus;slantLeft=slantRight=0;break;
