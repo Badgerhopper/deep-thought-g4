@@ -65,6 +65,7 @@ final class EyeAct {
  void scene(int id,float t){
   if(id==2){float focus=pulse(t,.6f,7.5f),hit=tap(t,2.2f)+tap(t,3.1f)+tap(t,4);dx=.09f*focus;dy=.035f*focus;left=right=1-.18f*focus-.18f*hit;}
   else if(id==9){dx=.06f*pulse(t,2,6);right=1-.35f*pulse(t,4,6);float pop=tap(t,6);left=1+.2f*pop;right+=.2f*pop;}
+  else if(id==10){float suppress=pulse(t,5.4f,7.2f);dx+=.025f*suppress;left*=1-.16f*suppress;right*=1-.29f*suppress;}
   else if(id==11){float duck=pulse(t,2.1f,5),peek=pulse(t,4.8f,6.2f),flash=tap(t,6.3f);dx=-.18f*duck-.25f*peek;dy=.65f*duck+.18f*peek;scale=1-.2f*duck;left=1-.75f*peek-.15f*flash;right=1-.2f*peek-.65f*flash;}
   else if(id==12){float sag=pulse(t,1,6.5f),revive=pulse(t,6.6f,8.8f);dy=.12f*sag-.045f*revive;left=right=1-.80f*sag+.12f*revive;light=1-.67f*sag;asym=.012f*(float)Math.sin(t*2)*sag;}
  }
