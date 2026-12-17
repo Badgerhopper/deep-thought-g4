@@ -87,7 +87,7 @@ final class HobbyArt {
   color(0x44000000);c.drawOval(x-r*1.3f,y+r*.3f,x+r*1.3f,y+r*1.3f,p);
   p.setShader(new RadialGradient(x-r*.3f,y-r*.35f,r*1.5f,new int[]{0xfff0fff8,0xff9ee9d5,0xff456e76},new float[]{0,.5f,1},Shader.TileMode.CLAMP));c.drawCircle(x,y,r,p);p.setShader(null);
  }
- void book(Canvas c,float s,float q,int sessions){bookMesh.draw(c,s,q);grip(c,-s*1.3f,-s*.4f,s*.20f);float turn=ease((q-27)/12),reach=ease((q-23)/5)*ease((43-q)/5);grip(c,s*(1.3f-reach*turn*2.4f),-s*(.4f+reach*1.1f),s*.20f);}
+ void book(Canvas c,float s,float q,int sessions){bookMesh.draw(c,s,q);}
  void fly(Canvas c,float w,float h,float t){
   float z=1.6f+1.05f*(float)Math.sin(t*.85f-.8f)+3*ease((t-8)/2),projection=1/z;
   float x=w*.5f+(float)Math.sin(t*1.65f)*w*.20f*projection;
