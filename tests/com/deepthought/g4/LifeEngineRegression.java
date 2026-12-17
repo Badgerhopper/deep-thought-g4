@@ -48,7 +48,7 @@ public final class LifeEngineRegression {
   check(social.tick(90000,true,false,false)==-1,"presence must settle");
   check(social.tick(94000,true,false,false)==85,"attention bid");
   check(social.tick(100000,true,false,false)==-1,"wait before follow-through");
-  check(social.tick(106000,true,false,false)==80,"attention follow-through");
+  check(social.tick(106000,true,false,false)==97,"attention follow-through");
   check(social.tick(110000,true,false,false)==-1,"attention cooldown");
   social.touch(111000,true);
   check(social.mood==CompanionState.CONTENT&&social.stage==0,"gentle attention resolves bid");
@@ -63,7 +63,23 @@ public final class LifeEngineRegression {
   interrupted.tick(95000,true,false,true);
   check(interrupted.stage==0&&interrupted.tick(106000,true,false,false)==-1,"interrupted bids do not resume stale");
   System.out.println("PASS connected companion mood and attention sequences");
+  CompanionState emotions=new CompanionState(0);
+  emotions.touch(1000,true);
+  check(emotions.tick(1500,false,false,false)==-1,"affection waits for beat");
+  check(emotions.tick(2200,false,false,false)==92,"petting leads to affection");
+  emotions.success(3000);
+  check(emotions.pendingEmotion==-1,"emotion cooldown prevents pileup");
+  emotions.request(91,"test mishap",23000);
+  check(emotions.tick(50000,false,false,false)==-1,"stale emotion discarded");
+  emotions.touch(51000,true);emotions.touch(51100,false);
+  check(emotions.pendingEmotion==-1,"poke cancels queued affection");
   EyeAct eyes=new EyeAct();
+  for(int emotion=90;emotion<=97;emotion++){
+   for(int frame=0;frame<=240;frame++){eyes.update(emotion,frame/40f,1);check(eyes.left>.1f&&eyes.right>.1f&&eyes.scale>.5f,"new emotional geometry");check(!Float.isNaN(eyes.dx)&&!Float.isNaN(eyes.dy),"finite emotional pose");}
+   eyes.update(emotion,6,1);check(Math.abs(eyes.dx)<.0001&&Math.abs(eyes.dy)<.0001&&Math.abs(eyes.left-1)<.0001,"six-second emotion recovery");
+  }
+  System.out.println("PASS contextual emotion queue, cooldown, cancellation and eight performances");
+
   for(int frame=0;frame<=400;frame++){float t=frame/40f;eyes.update(-1,t,1);eyes.laugh(t,2,5);check(eyes.left>=.65f&&eyes.left<=1&&eyes.right>=.65f&&eyes.right<=1,"gentle laugh lid range");check(eyes.dy>=-.011f&&eyes.dy<=0,"small laugh bob");}
   eyes.update(-1,6,1);eyes.laugh(6,2,5);check(eyes.left==1&&eyes.right==1&&eyes.dy==0,"laugh recovery");
   System.out.println("PASS subtle laugh envelope and recovery");
