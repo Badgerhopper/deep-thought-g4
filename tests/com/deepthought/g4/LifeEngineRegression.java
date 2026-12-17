@@ -9,6 +9,12 @@ public final class LifeEngineRegression {
   check(Math.abs(DepthJourney.scale(18000)-1)<.001,"journey recovers");
   for(long age=0;age<=18000;age+=25){float size=DepthJourney.scale(age);check(size>=.08&&size<=1.4&&!Float.isNaN(size),"depth bounds");if(age>0)check(Math.abs(size-DepthJourney.scale(age-25))<.08,"continuous depth");}
   System.out.println("PASS deep retreat, charge, braking and recovery");
+  Core.Identity warmIdentity=new Core.Identity();warmIdentity.clear(true);
+  warmIdentity.observe(.7f,0,true,true,true);warmIdentity.observe(.7f,450,true,true,true);warmIdentity.observe(.7f,900,true,true,true);
+  long lastWarm=900;
+  for(long t=1000;t<20000;t+=CameraBudget.trackingInterval(41)){if(t-lastWarm>=CameraBudget.recognitionInterval(41,false,true)){warmIdentity.observe(.7f,t,true,true,true);lastWarm=t;}warmIdentity.expire(t,true);check(warmIdentity.state.equals("Owner"),"warm budget preserves continuous owner state");}
+  warmIdentity.expire(25000,false);check(!warmIdentity.state.equals("Owner"),"warm budget does not keep absent owner");
+  System.out.println("PASS warm camera budget identity continuity and absence expiry");
   ObjectEncounter encounter=new ObjectEncounter();
   check(encounter.observe("cup",0)==null&&encounter.observe("cup",5000)==null,"single sightings ignored");
   check("cup".equals(encounter.observe("cup",10000)),"three sightings confirmed");
