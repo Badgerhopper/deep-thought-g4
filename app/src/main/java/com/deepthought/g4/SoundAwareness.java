@@ -3,7 +3,7 @@ import android.media.AudioRecord;
 import android.media.AudioFormat;
 import android.media.MediaRecorder;
 final class SoundAwareness {
- interface Listener {void loud();}
+ interface Listener {void sound(int kind);}
  volatile boolean running;volatile String status="Off";volatile double level,baseline=.008;
  private AudioRecord recorder;private Thread thread;
  synchronized void start(Listener listener){
@@ -17,15 +17,14 @@ final class SoundAwareness {
     mic=new AudioRecord(MediaRecorder.AudioSource.MIC,8000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,Math.max(min,4096));
     synchronized(this){if(!running)return;recorder=mic;}
     if(mic.getState()!=AudioRecord.STATE_INITIALIZED)throw new IllegalStateException();
-    mic.startRecording();short[] samples=new short[1600];long began=android.os.SystemClock.uptimeMillis(),last=began;
+    mic.startRecording();short[] samples=new short[1600];SoundPattern detector=new SoundPattern();
     while(running){
      int count=mic.read(samples,0,samples.length);if(count<=0)break;
      double power=0;for(int i=0;i<count;i++){double x=samples[i]/32768.;power+=x*x;}
      level=Math.sqrt(power/count);long now=android.os.SystemClock.uptimeMillis();
-     boolean calibrated=now-began>5000;
-     if(calibrated&&level>.06&&level>baseline*3.5&&now-last>45000){last=now;listener.loud();}
-     baseline=Math.max(.003,baseline+(Math.min(level,baseline*2)-baseline)*.04);
-     status=calibrated?"Listening (local levels only)":"Calibrating";
+     int event=detector.sample(level,now);baseline=detector.baseline;
+     if(event!=0&&running)listener.sound(event);
+     status=now-detector.began>=5000?"Listening (local levels only)":"Calibrating";
     }
    }catch(Exception ignored){status="Microphone unavailable";}
    finally{
