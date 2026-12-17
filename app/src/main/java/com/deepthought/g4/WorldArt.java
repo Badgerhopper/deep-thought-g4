@@ -23,7 +23,7 @@ final class WorldArt {
   for(int i=1;i<6;i++){int id=order[i],j=i-1;while(j>=0&&fishFrames[order[j]*4+2]>fishFrames[id*4+2]){order[j+1]=order[j];j--;}order[j+1]=id;}
   for(int n=0;n<6;n++){int i=order[n];System.arraycopy(fishFrames,i*4,fishPose,0,4);
    float z=fishPose[2],size=h*(.018f+.045f*z),x=w*fishPose[0]+tiltX*w*.025f*z,y=h*fishPose[1]+tiltY*h*.022f*z;
-   c.save();c.translate(x,y);float facing=fishPose[3];c.scale(size*(facing>=0?1:-1)*(.25f+.75f*Math.abs(facing)),size);
+   c.save();c.translate(x,y);float facing=fishPose[3];c.scale(size*facing,size);
    p.setAlpha((int)(fade*(155+90*z)));p.setShader(fishShaders[i%3]);
    path.reset();path.moveTo(-.7f,0);path.cubicTo(-.4f,-.75f,.65f,-.58f,1.1f,0);path.cubicTo(.65f,.58f,-.4f,.75f,-.7f,0);c.drawPath(path,p);
    float tail=.18f*(float)Math.sin(t*(5+i*.3f)+i);
