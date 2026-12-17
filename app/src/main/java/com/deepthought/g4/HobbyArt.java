@@ -104,15 +104,15 @@ final class HobbyArt {
    // Only the curling upper edge is visible from this side of the book.
    color(0xffeee7cd);path.reset();path.moveTo(-.03f,-1.3f);path.cubicTo(.8f*(1-turn),-1.4f-arch*.8f,1.1f-turn*2.1f,-1.65f-arch*.7f,1.2f-turn*2.45f,-1.58f);path.lineTo(-.03f,-1.23f);path.close();c.drawPath(path,p);
   }
-  grip(c,-1.36f,-.42f,.14f);
+  grip(c,-1.36f,-.42f,.20f);
   float handX=1.31f,handY=-.5f;
   if(q>23&&q<43){float reach=ease((q-23)/5)*ease((43-q)/5);handY-=reach*(.9f+arch*.45f);handX-=reach*turn*2.4f;}
-  grip(c,handX,handY,.14f);
+  grip(c,handX,handY,.20f);
   c.restore();
  }
 
  void fly(Canvas c,float w,float h,float t){
-  float z=1.6f+1.05f*(float)Math.sin(t*.85f-.8f),projection=1/z;
+  float z=1.6f+1.05f*(float)Math.sin(t*.85f-.8f)+3*ease((t-8)/2),projection=1/z;
   float x=w*.5f+(float)Math.sin(t*1.65f)*w*.20f*projection;
   float y=h*.38f+(float)Math.cos(t*2.1f)*h*.12f*projection;
   float r=h*.024f*projection,near=Math.min(1,projection);
