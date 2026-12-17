@@ -3,6 +3,12 @@ import java.util.Random;
 public final class LifeEngineRegression {
  static void check(boolean ok,String message){if(!ok)throw new AssertionError(message);}
  public static void main(String[] args){
+  check(Math.abs(DepthJourney.scale(0)-1)<.001,"journey starts at normal depth");
+  check(DepthJourney.scale(6000)<.12,"eyes reach deep distance");
+  check(DepthJourney.scale(10400)>1.3,"charge reaches glass");
+  check(Math.abs(DepthJourney.scale(18000)-1)<.001,"journey recovers");
+  for(long age=0;age<=18000;age+=25){float size=DepthJourney.scale(age);check(size>=.08&&size<=1.4&&!Float.isNaN(size),"depth bounds");if(age>0)check(Math.abs(size-DepthJourney.scale(age-25))<.08,"continuous depth");}
+  System.out.println("PASS deep retreat, charge, braking and recovery");
   ObjectEncounter encounter=new ObjectEncounter();
   check(encounter.observe("cup",0)==null&&encounter.observe("cup",5000)==null,"single sightings ignored");
   check("cup".equals(encounter.observe("cup",10000)),"three sightings confirmed");
