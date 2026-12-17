@@ -3,6 +3,16 @@ import java.util.Random;
 public final class LifeEngineRegression {
  static void check(boolean ok,String message){if(!ok)throw new AssertionError(message);}
  public static void main(String[] args){
+  ObjectEncounter encounter=new ObjectEncounter();
+  check(encounter.observe("cup",0)==null&&encounter.observe("cup",5000)==null,"single sightings ignored");
+  check("cup".equals(encounter.observe("cup",10000)),"three sightings confirmed");
+  check(encounter.observe("cup",200000)==null,"stationary object remains latched");
+  encounter.observe("",205000);encounter.observe("",230000);
+  encounter.observe("cell phone",235000);encounter.observe("cell phone",240000);
+  check("cell phone".equals(encounter.observe("cell phone",245000)),"new encounter after absence");
+  ObjectEncounter stale=new ObjectEncounter();stale.observe("cup",0);stale.observe("cup",5000);
+  check(stale.observe("cup",60000)==null,"stale confirmations reset");
+  System.out.println("PASS object confirmation, absence and stale sample gating");
   LightAwareness light=new LightAwareness();
   light.sample(100,0);light.sample(0,1000);
   check(light.tick(16000)==null,"startup changes are silent");
