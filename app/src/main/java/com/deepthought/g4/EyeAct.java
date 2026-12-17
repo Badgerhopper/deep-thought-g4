@@ -60,4 +60,13 @@ final class EyeAct {
   else if(id==12){float sag=pulse(t,1,6.5f),revive=pulse(t,6.6f,8.8f);dy=.12f*sag-.045f*revive;left=right=1-.80f*sag+.12f*revive;light=1-.67f*sag;asym=.012f*(float)Math.sin(t*2)*sag;}
  }
  float tap(float t,float at){return e((t-at)/.06f)*e((at+.28f-t)/.16f);}
+
+ void laugh(float t,float start,float end){
+  float envelope=e((t-start)/.4f)*e((end-t)/.5f);
+  if(envelope<=0)return;
+  float chuckle=.5f-.5f*(float)Math.cos((t-start)*Math.PI*4.4);
+  left*=1-envelope*(.28f+.06f*chuckle);right*=1-envelope*(.28f+.06f*chuckle);
+  dy-=envelope*chuckle*.010f;
+  slantLeft*=1-envelope;slantRight*=1-envelope;
+ }
 }
