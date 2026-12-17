@@ -2,7 +2,7 @@ package com.deepthought.g4;
 import android.graphics.*;
 final class EyeSurface {
  final Paint paint=new Paint(3);final Path clip=new Path();final RectF bounds=new RectF();final Matrix matrix=new Matrix();
- Bitmap texture;BitmapShader shader;int cachedColor;float warmth,energy=.5f;
+ Bitmap texture;BitmapShader shader;int cachedColor;float warmth,energy=.5f;float distance=1;
  int blend(int a,int b,float t){t=Math.max(0,Math.min(1,t));return Color.rgb((int)(Color.red(a)*(1-t)+Color.red(b)*t),(int)(Color.green(a)*(1-t)+Color.green(b)*t),(int)(Color.blue(a)*(1-t)+Color.blue(b)*t));}
  void prepare(int color){
   if(texture!=null&&color==cachedColor)return;cachedColor=color;
@@ -29,6 +29,6 @@ final class EyeSurface {
   // A broad moving reflection remains a surface highlight, never a pupil.
   float sweep=(float)Math.sin(now*.00035+index*.1)*rx*.5f;
   paint.setColor(Color.argb((int)(18+energy*22),255,255,255));c.drawRoundRect(cx-rx*.72f+sweep,cy-ry*.78f,cx+rx*.2f+sweep,cy-ry*.6f,ry*.08f,ry*.08f,paint);
-  paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(Math.max(1,rx*.012f));paint.setColor(0x66eafff4);c.drawRoundRect(bounds,radius,radius,paint);paint.setStyle(Paint.Style.FILL);c.restore();paint.setShader(null);
+  paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(Math.max(1,rx*.012f));paint.setColor(0x66eafff4);c.drawRoundRect(bounds,radius,radius,paint);paint.setStyle(Paint.Style.FILL);float far=Math.max(0,Math.min(1,(1-distance)/.5f));if(far>0){paint.setColor(Color.argb((int)(far*165),8,13,16));c.drawRect(bounds,paint);}c.restore();paint.setShader(null);
  }
 }
