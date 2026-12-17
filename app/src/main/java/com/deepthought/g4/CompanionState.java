@@ -3,7 +3,7 @@ final class CompanionState {
  static final int CALM=0,CONTENT=1,WARY=2,ANNOYED=3,CURIOUS=4;
  int pendingEmotion=-1;long emotionReady,emotionExpires,nextEmotion;String pendingReason;int mood=CALM,stage;long moodUntil,lastTouch,nextBid,pendingSince,ownerSince=-1;boolean ownerBefore;String reason="Settling in";
  CompanionState(long now){lastTouch=now;nextBid=now+90000;}
- void touch(long now,boolean gentle){lastTouch=now;stage=0;nextBid=now+180000;mood=gentle?CONTENT:ANNOYED;moodUntil=now+(gentle?60000:35000);reason=gentle?"Enjoying gentle attention":"Needs a little personal space";if(gentle)request(92,reason,now);}
+ void touch(long now,boolean gentle){lastTouch=now;stage=0;nextBid=now+180000;mood=gentle?CONTENT:ANNOYED;moodUntil=now+(gentle?60000:35000);reason=gentle?"Enjoying gentle attention":"Needs a little personal space";if(gentle)request(92,reason,now);else pendingEmotion=-1;}
  void success(long now){if(mood!=ANNOYED){mood=CONTENT;moodUntil=now+30000;reason="Pleased with completed project";request(90,reason,now);}}
  int tick(long now,boolean owner,boolean stranger,boolean busy){
   if(moodUntil>0&&now>=moodUntil){mood=CALM;moodUntil=0;reason="Settled back into companionship";}
