@@ -5,9 +5,9 @@ import android.media.MediaRecorder;
 final class SoundAwareness {
  interface Listener {void sound(int kind);}
  volatile boolean running;volatile String status="Off";volatile double level,baseline=.008;
- private AudioRecord recorder;private Thread thread;
+ private long nextAttempt;private AudioRecord recorder;private Thread thread;
  synchronized void start(Listener listener){
-  if(thread!=null)return;
+  if(thread!=null||android.os.SystemClock.uptimeMillis()<nextAttempt)return;nextAttempt=android.os.SystemClock.uptimeMillis()+30000;
   running=true;status="Calibrating";
   thread=new Thread(()->{
    AudioRecord mic=null;
