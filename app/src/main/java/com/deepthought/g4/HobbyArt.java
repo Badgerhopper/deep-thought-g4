@@ -1,7 +1,7 @@
 package com.deepthought.g4;
 import android.graphics.*;
 final class HobbyArt {
- final Paint p=new Paint(3);final Path path=new Path();
+ final BookMesh bookMesh=new BookMesh();final Paint p=new Paint(3);final Path path=new Path();
  void color(int color){p.setShader(null);p.setColor(color);}
  float ease(float t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
  void polygon(Canvas c,int color,float... points){color(color);path.reset();path.moveTo(points[0],points[1]);for(int i=2;i<points.length;i+=2)path.lineTo(points[i],points[i+1]);path.close();c.drawPath(path,p);}
@@ -87,30 +87,7 @@ final class HobbyArt {
   color(0x44000000);c.drawOval(x-r*1.3f,y+r*.3f,x+r*1.3f,y+r*1.3f,p);
   p.setShader(new RadialGradient(x-r*.3f,y-r*.35f,r*1.5f,new int[]{0xfff0fff8,0xff9ee9d5,0xff456e76},new float[]{0,.5f,1},Shader.TileMode.CLAMP));c.drawCircle(x,y,r,p);p.setShader(null);
  }
- void book(Canvas c,float s,float q,int sessions){
-  c.save();c.scale(s,s);float breathe=(float)Math.sin(q*.15)*.025f;
-  c.translate(0,breathe);c.rotate(-5+2*(float)Math.sin(q*.08));
-  // The reader is behind the book: viewers see two exterior cover panels and spine.
-  p.setShader(new LinearGradient(-1.35f,-1.5f,1.35f,0,new int[]{0xff334b53,0xff708b88,0xff1e323b},null,Shader.TileMode.CLAMP));
-  path.reset();path.moveTo(-1.4f,-1.5f);path.lineTo(-.05f,-1.27f);path.lineTo(1.28f,-1.64f);path.lineTo(1.38f,-.05f);path.lineTo(0,.18f);path.lineTo(-1.33f,-.14f);path.close();c.drawPath(path,p);
-  polygon(c,0xffd5cfb3,-1.35f,-1.54f,-.05f,-1.32f,1.25f,-1.69f,1.28f,-1.60f,-.05f,-1.22f,-1.4f,-1.44f);
-  p.setStrokeWidth(.018f);color(0xfff1ead2);c.drawLine(-1.3f,-1.5f,-.05f,-1.28f,p);c.drawLine(-.05f,-1.28f,1.2f,-1.61f,p);
-  polygon(c,0xff1c3038,-.10f,-1.26f,.025f,-1.28f,.07f,.17f,-.04f,.17f);
-  color(0xffbfaa73);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.018f);
-  path.reset();path.moveTo(.19f,-1.18f);path.lineTo(1.08f,-1.43f);path.lineTo(1.15f,-.25f);path.lineTo(.24f,-.06f);path.close();c.drawPath(path,p);p.setStyle(Paint.Style.FILL);
-  color(0x338dd5c3);c.drawOval(.48f,-1.02f,.86f,-.59f,p);
-  float turn=ease((q-27)/12),arch=(float)Math.sin(turn*Math.PI);
-  if(q>27&&q<39){
-   // Only the curling upper edge is visible from this side of the book.
-   color(0xffeee7cd);path.reset();path.moveTo(-.03f,-1.3f);path.cubicTo(.8f*(1-turn),-1.4f-arch*.8f,1.1f-turn*2.1f,-1.65f-arch*.7f,1.2f-turn*2.45f,-1.58f);path.lineTo(-.03f,-1.23f);path.close();c.drawPath(path,p);
-  }
-  grip(c,-1.36f,-.42f,.20f);
-  float handX=1.31f,handY=-.5f;
-  if(q>23&&q<43){float reach=ease((q-23)/5)*ease((43-q)/5);handY-=reach*(.9f+arch*.45f);handX-=reach*turn*2.4f;}
-  grip(c,handX,handY,.20f);
-  c.restore();
- }
-
+ void book(Canvas c,float s,float q,int sessions){bookMesh.draw(c,s,q);grip(c,-s*1.3f,-s*.4f,s*.20f);float turn=ease((q-27)/12),reach=ease((q-23)/5)*ease((43-q)/5);grip(c,s*(1.3f-reach*turn*2.4f),-s*(.4f+reach*1.1f),s*.20f);}
  void fly(Canvas c,float w,float h,float t){
   float z=1.6f+1.05f*(float)Math.sin(t*.85f-.8f)+3*ease((t-8)/2),projection=1/z;
   float x=w*.5f+(float)Math.sin(t*1.65f)*w*.20f*projection;
