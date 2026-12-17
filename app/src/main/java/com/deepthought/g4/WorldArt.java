@@ -2,7 +2,7 @@ package com.deepthought.g4;
 import android.graphics.*;
 /** Reused paths and shaders; no mesh sorting or bitmap capture on the draw thread. */
 final class WorldArt {
- final Paint p=new Paint(3);final Path path=new Path();final float[] fishPose=new float[4],fishFrames=new float[24];final int[] order=new int[6];
+ final Paint p=new Paint(3);final Path path=new Path(),pixelPath=new Path();final Matrix fishMatrix=new Matrix();final float[] fishPose=new float[4],fishFrames=new float[24];final int[] order=new int[6];
  final Shader[] fishShaders=new Shader[3];Shader water;int width,height;float followX=.5f,followY=.5f;long lastFrame=-1;
  WorldArt(){
   int[][] colors={{0xffffd08c,0xffd67c43,0xff663c2c},{0xffb9edf1,0xff659cbd,0xff2a4c6e},{0xffe3c5ef,0xff9b78bd,0xff473951}};
@@ -48,26 +48,28 @@ final class WorldArt {
   int alpha=Math.max(0,Math.min(255,Math.round(fade*255)));
   int fin=kind==0?0xffb76a38:kind==1?0xff467f9e:0xff82619f;
   int edge=kind==0?0xff704225:kind==1?0xff274e66:0xff49385e;
-  c.save();c.translate(x,y);c.scale(size,size);
+  c.save();c.translate(x,y);fishMatrix.setScale(size,size);
   // Tail and dorsal fin sit behind the solid body.
   float tail=.14f*(float)Math.sin(t*5.5f+kind)*Math.abs(dir),root=-dir*breadth*.70f,tip=-dir*breadth*1.48f;
-  color(fin);p.setAlpha(alpha);path.reset();path.moveTo(root,0);path.lineTo(tip,-.48f+tail);path.quadTo(tip*.82f,tail,tip,.48f+tail);path.close();c.drawPath(path,p);
-  path.reset();path.moveTo(left*.65f,-.28f);path.quadTo(-dir*breadth*.25f,-.92f,right*.55f,-.35f);path.close();c.drawPath(path,p);
+  color(fin);p.setAlpha(alpha);path.reset();path.moveTo(root,0);path.lineTo(tip,-.48f+tail);path.quadTo(tip*.82f,tail,tip,.48f+tail);path.close();fishPath(c);
+  path.reset();path.moveTo(left*.65f,-.28f);path.quadTo(-dir*breadth*.25f,-.92f,right*.55f,-.35f);path.close();fishPath(c);
   // A broad head-on silhouette replaces the old near-zero horizontal scale.
   path.reset();path.moveTo(left,0);path.cubicTo(left*.78f,-.66f,right*.75f,-.62f,right,0);path.cubicTo(right*.75f,.62f,left*.78f,.66f,left,0);path.close();
-  color(0xffffffff);p.setAlpha(alpha);p.setShader(fishShaders[kind]);c.drawPath(path,p);
-  color(edge);p.setAlpha(alpha);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.04f);c.drawPath(path,p);p.setStyle(Paint.Style.FILL);
+  color(0xffffffff);p.setAlpha(alpha);fishShaders[kind].setLocalMatrix(fishMatrix);p.setShader(fishShaders[kind]);fishPath(c);fishShaders[kind].setLocalMatrix(null);
+  color(edge);p.setAlpha(alpha);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,size*.04f));fishPath(c);p.setStyle(Paint.Style.FILL);
   // Opaque side fin, gill and eyes remain crisp over the companion's bright eyes.
   color(fin);p.setAlpha(alpha);float finX=-dir*breadth*.08f,finWave=.10f*(float)Math.sin(t*4+kind);
-  path.reset();path.moveTo(finX,-.02f);path.quadTo(finX-dir*breadth*.52f,.17f+finWave,finX-dir*breadth*.25f,.33f);path.close();c.drawPath(path,p);
-  color(edge);p.setAlpha(alpha);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.035f);float gill=dir*breadth*.38f;
-  path.reset();path.moveTo(gill,-.26f);path.quadTo(gill-dir*breadth*.14f,0,gill,.25f);c.drawPath(path,p);p.setStyle(Paint.Style.FILL);
+  path.reset();path.moveTo(finX,-.02f);path.quadTo(finX-dir*breadth*.52f,.17f+finWave,finX-dir*breadth*.25f,.33f);path.close();fishPath(c);
+  color(edge);p.setAlpha(alpha);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,size*.035f));float gill=dir*breadth*.38f;
+  path.reset();path.moveTo(gill,-.26f);path.quadTo(gill-dir*breadth*.14f,0,gill,.25f);fishPath(c);p.setStyle(Paint.Style.FILL);
   float headOn=1-Math.abs(dir),eyeX=dir*breadth*.67f+headOn*breadth*.38f;
-  color(0xff10212a);p.setAlpha(alpha);c.drawCircle(eyeX,-.12f,.077f,p);
-  if(headOn>.1f)c.drawCircle(dir*breadth*.67f-headOn*breadth*.38f,-.12f,.077f*headOn,p);
-  color(0xffe9f4ee);p.setAlpha(alpha);c.drawCircle(eyeX+.018f,-.143f,.024f,p);
+  color(0xff10212a);p.setAlpha(alpha);c.drawCircle(eyeX*size,-.12f*size,.077f*size,p);
+  if(headOn>.1f)c.drawCircle((dir*breadth*.67f-headOn*breadth*.38f)*size,-.12f*size,.077f*headOn*size,p);
+  color(0xffe9f4ee);p.setAlpha(alpha);c.drawCircle((eyeX+.018f)*size,-.143f*size,.024f*size,p);
   c.restore();p.setShader(null);p.setStyle(Paint.Style.FILL);p.setAlpha(255);
  }
+ // Android 6 caches paths before Canvas scaling. Transform geometry itself so masks are full resolution.
+ void fishPath(Canvas c){path.transform(fishMatrix,pixelPath);c.drawPath(pixelPath,p);}
  void hand(Canvas c,float x,float y,float r,float alpha){
   p.setShader(fishShaders[1]);p.setAlpha((int)(255*alpha));c.save();c.translate(x,y);c.scale(r,r);c.drawOval(-1,-1,1,1,p);c.restore();p.setShader(null);p.setAlpha(255);
  }

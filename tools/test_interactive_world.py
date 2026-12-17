@@ -4,11 +4,12 @@ from pathlib import Path
 import subprocess,tempfile
 root=Path(__file__).resolve().parents[1]
 stubs={
-"Shader":'public class Shader { public enum TileMode {CLAMP} public static int created; }',
+"Matrix":'public class Matrix {public float sx=1,sy=1;public void setScale(float x,float y){sx=x;sy=y;}}',
+"Shader":'public class Shader {public void setLocalMatrix(Matrix m){} public enum TileMode {CLAMP} public static int created; }',
 "LinearGradient":'public class LinearGradient extends Shader { public LinearGradient(float a,float b,float c,float d,int[] colors,float[] stops,TileMode mode){created++;} }',
 "Paint":'public class Paint { public enum Style {FILL,STROKE} public int alpha=255; public Shader shader; public Style style=Style.FILL; public Paint(int flags){} public void setShader(Shader s){shader=s;} public void setColor(int c){alpha=c>>>24;} public void setStyle(Style s){style=s;} public void setStrokeWidth(float f){Canvas.valid(f);} public void setAlpha(int a){if(a<0||a>255)throw new AssertionError("alpha "+a);alpha=a;} }',
-"Path":'public class Path {public void reset(){} public void moveTo(float x,float y){Canvas.valid(x,y);} public void lineTo(float x,float y){Canvas.valid(x,y);} public void quadTo(float a,float b,float c,float d){Canvas.valid(a,b,c,d);} public void cubicTo(float a,float b,float c,float d,float e,float f){Canvas.valid(a,b,c,d,e,f);} public void close(){} }',
-"Canvas":'public class Canvas { public int stack,draws,bodyAlpha=-1; public float minScale=Float.MAX_VALUE; public static void valid(float... a){for(float v:a)if(!Float.isFinite(v)||Math.abs(v)>100000)throw new AssertionError("coordinate "+v);} public int save(){return ++stack;} public void restore(){if(--stack<0)throw new AssertionError("restore");} public void translate(float a,float b){valid(a,b);} public void scale(float a,float b){valid(a,b);minScale=Math.min(minScale,Math.min(Math.abs(a),Math.abs(b)));} public void drawRect(float a,float b,float c,float d,Paint p){valid(a,b,c,d);draws++;} public void drawOval(float a,float b,float c,float d,Paint p){valid(a,b,c,d);draws++;} public void drawCircle(float x,float y,float r,Paint p){valid(x,y,r);if(r<0)throw new AssertionError("radius");draws++;} public void drawPath(Path path,Paint p){draws++;if(p.shader!=null&&p.style==Paint.Style.FILL)bodyAlpha=p.alpha;} public void drawLine(float a,float b,float c,float d,Paint p){valid(a,b,c,d);draws++;} }'
+"Path":'public class Path {public boolean pixelSized;public void transform(Matrix m,Path dst){dst.pixelSized=true;}public void reset(){pixelSized=false;} public void moveTo(float x,float y){Canvas.valid(x,y);} public void lineTo(float x,float y){Canvas.valid(x,y);} public void quadTo(float a,float b,float c,float d){Canvas.valid(a,b,c,d);} public void cubicTo(float a,float b,float c,float d,float e,float f){Canvas.valid(a,b,c,d,e,f);} public void close(){} }',
+"Canvas":'public class Canvas { public boolean legacyGuard;public int stack,draws,bodyAlpha=-1; public float minScale=Float.MAX_VALUE; public static void valid(float... a){for(float v:a)if(!Float.isFinite(v)||Math.abs(v)>100000)throw new AssertionError("coordinate "+v);} public int save(){return ++stack;} public void restore(){if(--stack<0)throw new AssertionError("restore");} public void translate(float a,float b){valid(a,b);} public void scale(float a,float b){if(legacyGuard&&(Math.abs(a)>1.01f||Math.abs(b)>1.01f))throw new AssertionError("legacy GPU path upscaling");valid(a,b);minScale=Math.min(minScale,Math.min(Math.abs(a),Math.abs(b)));} public void drawRect(float a,float b,float c,float d,Paint p){valid(a,b,c,d);draws++;} public void drawOval(float a,float b,float c,float d,Paint p){valid(a,b,c,d);draws++;} public void drawCircle(float x,float y,float r,Paint p){valid(x,y,r);if(r<0)throw new AssertionError("radius");draws++;} public void drawPath(Path path,Paint p){if(legacyGuard&&!path.pixelSized)throw new AssertionError("fish path was not transformed to pixel coordinates");draws++;if(p.shader!=null&&p.style==Paint.Style.FILL)bodyAlpha=p.alpha;} public void drawLine(float a,float b,float c,float d,Paint p){valid(a,b,c,d);draws++;} }'
 }
 harness=r'''
 package com.deepthought.g4;
@@ -24,7 +25,7 @@ public class WorldDrawingRegression {
   }
   // Seed a translucent paint state, as water plants, bubbles and ripples do.
   for(int kind=0;kind<3;kind++)for(float facing:new float[]{-1,-.2f,-.001f,0,.001f,.2f,1}){
-   art.p.setColor(0x22447788);art.p.setAlpha(55);canvas.bodyAlpha=-1;canvas.minScale=Float.MAX_VALUE;
+   canvas.legacyGuard=true;art.p.setColor(0x22447788);art.p.setAlpha(55);canvas.bodyAlpha=-1;canvas.minScale=Float.MAX_VALUE;
    art.drawFish(canvas,300,200,24,facing,kind,4,1);
    if(canvas.bodyAlpha!=255)throw new AssertionError("fish body must occlude bright eyes, alpha="+canvas.bodyAlpha);
    if(canvas.minScale<24||canvas.stack!=0)throw new AssertionError("collapsed turn or unbalanced fish canvas");
@@ -32,11 +33,11 @@ public class WorldDrawingRegression {
    art.drawFish(canvas,300,200,24,facing,kind,4,.5f);
    if(canvas.bodyAlpha!=128)throw new AssertionError("only transition fade may reduce opacity");
   }
-  int shaders=Shader.created;if(shaders!=6)throw new AssertionError("shader recreation "+shaders);
+  canvas.legacyGuard=false;int shaders=Shader.created;if(shaders!=6)throw new AssertionError("shader recreation "+shaders);
   TouchPlay touch=new TouchPlay();touch.down(.8f,.5f,0);for(int t=0;t<1600;t+=90){touch.move(.8f,.5f,t>500?2:1,t);art.contact(canvas,960,540,touch,t);}touch.up(1700,false);art.contact(canvas,960,540,touch,1800);
   RhythmPlay game=new RhythmPlay(0,"");game.tap(100);game.tap(500);for(int t=1800;t<5000;t+=90){game.tick(t);art.rhythm(canvas,960,540,game,t);}
   if(Shader.created!=shaders||canvas.stack!=0)throw new AssertionError("contact allocations or canvas state");
-  System.out.println("PASS "+frames+" aquarium draw contracts at three resolutions, opaque fish bodies, head-on turns, shader reuse and contact canvas balance (not pixel validation)");
+  System.out.println("PASS "+frames+" aquarium draw contracts at three resolutions, opaque fish bodies, native-size path drawing for legacy GPUs, head-on turns, shader reuse and contact canvas balance (not pixel validation)");
  }
 }
 '''
