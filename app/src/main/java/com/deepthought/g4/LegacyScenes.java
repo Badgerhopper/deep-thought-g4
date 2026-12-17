@@ -7,7 +7,7 @@ final class LegacyScenes {
  void bubbleTexture(){
   if(bubble!=null)return;bubble=Bitmap.createBitmap(128,128,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(bubble);
   p.setShader(new RadialGradient(52,43,67,new int[]{0x087ed6e4,0x117eaaca,0x559bddc8},new float[]{0,.72f,1},Shader.TileMode.CLAMP));c.drawCircle(64,64,60,p);
-  p.setShader(new SweepGradient(64,64,new int[]{0x99d5a9eb,0x99a9e9d4,0x99e8c994,0x99d5a9eb}));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);c.drawCircle(64,64,60,p);p.setShader(null);p.setColor(0xbbf3fff9);p.setStrokeWidth(3);c.drawArc(20,18,108,108,205,65,false,p);p.setStyle(Paint.Style.FILL);
+  p.setShader(new SweepGradient(64,64,new int[]{0x99d5a9eb,0x99a9e9d4,0x99e8c994,0x99d5a9eb},null));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);c.drawCircle(64,64,60,p);p.setShader(null);p.setColor(0xbbf3fff9);p.setStrokeWidth(3);c.drawArc(20,18,108,108,205,65,false,p);p.setStyle(Paint.Style.FILL);
  }
  void draw(Canvas c,float w,float h,float t,int id){
   p.setShader(null);p.setAlpha(255);
