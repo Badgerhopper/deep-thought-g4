@@ -29,4 +29,11 @@ final class PropMesh {
    path.reset();for(int i=0;i<12;i+=3){float perspective=5/Math.max(2,5+v[i+2]),x=v[i]*scale*perspective,y=v[i+1]*scale*perspective;if(i==0)path.moveTo(x,y);else path.lineTo(x,y);}path.close();canvas.drawPath(path,paint);
   }
  }
+
+ void box(int color,float x,float y,float z,float w,float h,float d){
+  float a=x-w/2,b=x+w/2,c=y-h/2,e=y+h/2,f=z-d/2,g=z+d/2;
+  quad(color,a,c,f,b,c,f,b,e,f,a,e,f);quad(color,b,c,g,a,c,g,a,e,g,b,e,g);
+  quad(color,a,c,g,a,c,f,a,e,f,a,e,g);quad(color,b,c,f,b,c,g,b,e,g,b,e,f);
+  quad(color,a,c,g,b,c,g,b,c,f,a,c,f);quad(color,a,e,f,b,e,f,b,e,g,a,e,g);
+ }
 }
