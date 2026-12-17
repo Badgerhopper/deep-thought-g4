@@ -22,7 +22,7 @@ final class WorldArt {
   for(int i=0;i<6;i++){AquariumLife.fish(t,i,Math.max(touch*.65f,eating),targetX,targetY,fishPose);System.arraycopy(fishPose,0,fishFrames,i*4,4);order[i]=i;}
   for(int i=1;i<6;i++){int id=order[i],j=i-1;while(j>=0&&fishFrames[order[j]*4+2]>fishFrames[id*4+2]){order[j+1]=order[j];j--;}order[j+1]=id;}
   for(int n=0;n<6;n++){int i=order[n];System.arraycopy(fishFrames,i*4,fishPose,0,4);
-   float z=fishPose[2],size=h*(.018f+.045f*z),x=w*fishPose[0]+tiltX*w*.025f*z,y=h*fishPose[1]+tiltY*h*.022f*z;
+   float z=fishPose[2],size=h*(.030f+.045f*z),x=w*fishPose[0]+tiltX*w*.025f*z,y=h*fishPose[1]+tiltY*h*.022f*z;
    drawFish(c,x,y,size,fishPose[3],i%3,t,fade);
   }
   if(feed>=0&&feed<11){
@@ -36,9 +36,15 @@ final class WorldArt {
   if(tank.manual){color(0x779bb7bf);p.setStrokeWidth(h*.003f);c.drawLine(w-h*.075f,h*.035f,w-h*.035f,h*.075f,p);c.drawLine(w-h*.035f,h*.035f,w-h*.075f,h*.075f,p);}
  }
  // Only scene entry/exit changes opacity. Distance is conveyed by size and layering.
+ void glass(Canvas c,float w,float h,float fade){
+  // Glass reflections lie over the distant eyes but under the solid foreground fish.
+  p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(0xffa5cbd3);p.setAlpha(Math.round(16*fade));
+  path.reset();path.moveTo(w*.13f,0);path.lineTo(w*.20f,0);path.lineTo(w*.39f,h);path.lineTo(w*.32f,h);path.close();c.drawPath(path,p);
+  p.setAlpha(Math.round(9*fade));path.reset();path.moveTo(w*.70f,0);path.lineTo(w*.72f,0);path.lineTo(w*.91f,h);path.lineTo(w*.89f,h);path.close();c.drawPath(path,p);p.setAlpha(255);
+ }
  void drawFish(Canvas c,float x,float y,float size,float facing,int kind,float t,float fade){
   float turn=Math.max(-1,Math.min(1,facing)),side=(float)Math.sqrt(turn*turn+.025f),dir=turn/side;
-  float breadth=.28f+.72f*Math.abs(turn),left=-breadth*(.88f-.18f*dir),right=breadth*(.88f+.18f*dir);
+  float breadth=.52f+.48f*Math.abs(turn),left=-breadth*(.88f-.18f*dir),right=breadth*(.88f+.18f*dir);
   int alpha=Math.max(0,Math.min(255,Math.round(fade*255)));
   int fin=kind==0?0xffb76a38:kind==1?0xff467f9e:0xff82619f;
   int edge=kind==0?0xff704225:kind==1?0xff274e66:0xff49385e;
