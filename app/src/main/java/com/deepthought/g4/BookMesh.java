@@ -43,6 +43,18 @@ final class BookMesh {
    float light=.38f+.60f*Math.abs((nx*.3f-ny*.55f-nz*.78f)/Math.max(.001f,len));
    paint.setColor(Color.rgb((int)(Color.red(f.color)*light),(int)(Color.green(f.color)*light),(int)(Color.blue(f.color)*light)));
    path.reset();for(int i=0;i<12;i+=3){float perspective=5/(5+v[i+2]),x=v[i]*size*perspective,y=v[i+1]*size*perspective;if(i==0)path.moveTo(x,y);else path.lineTo(x,y);}path.close();c.drawPath(path,paint);
-  }c.restore();
+  }
+  float turn=Math.max(0,Math.min(1,(q-27)/12)),reach=Math.min(1,Math.max(0,(q-23)/5))*Math.min(1,Math.max(0,(43-q)/5));
+  hand(c,size,-1.30f*(float)Math.cos(hinge),.40f,.05f+1.30f*(float)Math.sin(hinge));
+  hand(c,size,1.30f*(float)Math.cos(hinge)-reach*turn*2.6f,.40f-reach*1.22f,.05f+1.30f*(float)Math.sin(hinge)+reach*(float)Math.sin(turn*Math.PI)*1.0f);
+  c.restore();
+ }
+
+ void hand(Canvas c,float size,float x,float y,float z){
+  float xx=x*(float)Math.cos(yaw)+z*(float)Math.sin(yaw),zz=-x*(float)Math.sin(yaw)+z*(float)Math.cos(yaw);
+  float yy=y*(float)Math.cos(pitch)-zz*(float)Math.sin(pitch);zz=y*(float)Math.sin(pitch)+zz*(float)Math.cos(pitch);
+  float projection=5/(5+zz),px=xx*size*projection,py=yy*size*projection,r=size*.18f*projection;
+  paint.setShader(new RadialGradient(px-r*.3f,py-r*.3f,r*1.5f,new int[]{0xfff0fff5,0xffa5dccf,0xff375f6c},null,Shader.TileMode.CLAMP));
+  c.drawCircle(px,py,r,paint);paint.setShader(null);
  }
 }
