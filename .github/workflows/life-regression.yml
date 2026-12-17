@@ -1,0 +1,16 @@
+name: Life regression
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  life:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile and simulate life engine
+        run: |
+          mkdir -p /tmp/life-tests
+          javac --release 8 -d /tmp/life-tests app/src/main/java/com/deepthought/g4/LifeEngine.java tests/com/deepthought/g4/LifeEngineRegression.java
+          java -cp /tmp/life-tests com.deepthought.g4.LifeEngineRegression
