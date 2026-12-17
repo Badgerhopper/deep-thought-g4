@@ -12,5 +12,5 @@ jobs:
       - name: Compile and simulate life engine
         run: |
           mkdir -p /tmp/life-tests
-          javac --release 8 -d /tmp/life-tests app/src/main/java/com/deepthought/g4/CompanionState.java app/src/main/java/com/deepthought/g4/SoundPattern.java app/src/main/java/com/deepthought/g4/EyeAct.java app/src/main/java/com/deepthought/g4/LifeEngine.java tests/com/deepthought/g4/LifeEngineRegression.java
+          javac --release 8 -d /tmp/life-tests app/src/main/java/com/deepthought/g4/LightAwareness.java app/src/main/java/com/deepthought/g4/CompanionState.java app/src/main/java/com/deepthought/g4/SoundPattern.java app/src/main/java/com/deepthought/g4/EyeAct.java app/src/main/java/com/deepthought/g4/LifeEngine.java tests/com/deepthought/g4/LifeEngineRegression.java
           java -cp /tmp/life-tests com.deepthought.g4.LifeEngineRegression
