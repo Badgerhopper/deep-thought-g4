@@ -40,6 +40,6 @@ final class EyeAct {
   else if(id==26){dx+=.10f*(float)Math.sin(t*.6)*work;dy-=.06f*(float)Math.cos(t*.9)*work;left=right=1+.12f*focus;}
   else if(id==27){dy=-.12f*work;dx+=.06f*(float)Math.cos(t*.16)*work;left=right=1-.12f*focus;}
   dy-=.055f*finish;left+=.18f*finish;right+=.18f*finish;
-  dx*=enter;dy*=enter;asym*=enter;
+  dx*=enter;dy*=enter;asym*=enter;left=1+(left-1)*enter;right=1+(right-1)*enter;scale=1+(scale-1)*enter;
  }
 }
