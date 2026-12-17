@@ -20,12 +20,13 @@ public final class LifeEngineRegression {
   System.out.println("PASS sound calibration, onsets, cadence and cooldown");
   EyeAct eyes=new EyeAct();
   for(int id=19;id<=27;id++){
-   for(int frame=0;frame<=3000;frame++){
+   for(int frame=0;frame<=(int)(EyeAct.duration(id)*40);frame++){
     eyes.hobby(id,frame/40f);
     check(!Float.isNaN(eyes.dx)&&!Float.isInfinite(eyes.dy),"finite choreography");
     check(eyes.left>.1f&&eyes.right>.1f&&eyes.scale>.5f,"eye geometry");
    }
-   eyes.hobby(id,75);
+   check(EyeAct.duration(id)<=20,"activity duration cap");
+   eyes.hobby(id,EyeAct.duration(id));
    check(Math.abs(eyes.dx)<.0001&&Math.abs(eyes.dy)<.0001&&Math.abs(eyes.left-1)<.0001,"recovery");
   }
   System.out.println("PASS nine hobby choreographies at 40 fps");
