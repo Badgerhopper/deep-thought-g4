@@ -40,7 +40,7 @@ final class EyeAct {
   dx=dy=asym=slantLeft=slantRight=0;scale=left=right=1;
   float enter=e(t/2)*e((75-t)/3), work=pulse(t,3,66), finish=pulse(t,67,73);
   float cycle=t%12, focus=pulse(cycle,1,9);
-  dx=.14f*enter;dy=.10f*work;left=right=1-.15f*focus;
+  dx=0;dy=-.04f*work;left=right=1-.15f*focus;
   if(id==19){dy+=.035f*(float)Math.sin(t*.6)*work;dx+=.025f*(float)Math.sin(t*.4)*work;}
   else if(id==20){dx+=.045f*(float)Math.sin(t*1.1)*work;dy+=.025f*(float)Math.cos(t*1.7)*work;asym=.012f*focus;}
   else if(id==21){dx+=.035f*(float)Math.sin(t*.45)*work;left+=.15f*focus;}
