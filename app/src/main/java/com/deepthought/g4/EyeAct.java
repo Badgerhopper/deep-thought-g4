@@ -25,4 +25,21 @@ final class EyeAct {
  case 18: left=1-.8f*a;right=1-.8f*b;left-=.6f*c;right-=.6f*c;break;
  case 19: dy=-.08f*a+.09f*b;left=right=1-.5f*c;break;
  }if(id>=20&&id<40){dx=-dx;float z=left;left=right;right=z;scale*=1-.18f*b;dy+=.11f*a-.08f*c;}else if(id>=40){dx*=.65f;dy-=.16f*b;scale*=1+.22f*a;left*=1-.35f*c;right*=1-.35f*c;}}
+
+ void hobby(int id,float t){
+  dx=dy=asym=0;scale=left=right=1;
+  float enter=e(t/2)*e((75-t)/3), work=pulse(t,3,66), finish=pulse(t,67,73);
+  float cycle=t%12, focus=pulse(cycle,1,9);
+  dx=.14f*enter;dy=.10f*work;left=right=1-.15f*focus;
+  if(id==19){dy+=.035f*(float)Math.sin(t*.6)*work;dx+=.025f*(float)Math.sin(t*.4)*work;}
+  else if(id==20){dx+=.045f*(float)Math.sin(t*1.1)*work;dy+=.025f*(float)Math.cos(t*1.7)*work;asym=.012f*focus;}
+  else if(id==21){dx+=.035f*(float)Math.sin(t*.45)*work;left+=.15f*focus;}
+  else if(id==22){float surprise=pulse(t%18,11,15)*work;dy-=.12f*surprise;left+=.3f*surprise;right+=.3f*surprise;scale+=.04f*surprise;}
+  else if(id==23){dx+=.055f*(1-2*(t%5)/5)*work;dy+=.02f*((int)(t/5)%5)*work;left=right=1-.22f*focus;}
+  else if(id==24||id==25){float effort=pulse(t%10,4,7)*work;dy+=.025f*effort;left-=.23f*effort;right-=.1f*effort;asym=.018f*effort;}
+  else if(id==26){dx+=.10f*(float)Math.sin(t*.6)*work;dy-=.06f*(float)Math.cos(t*.9)*work;left=right=1+.12f*focus;}
+  else if(id==27){dy=-.12f*work;dx+=.06f*(float)Math.cos(t*.16)*work;left=right=1-.12f*focus;}
+  dy-=.055f*finish;left+=.18f*finish;right+=.18f*finish;
+  dx*=enter;dy*=enter;asym*=enter;
+ }
 }
