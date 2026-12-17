@@ -14,7 +14,7 @@ final class HobbyLayer {
   final long version=epoch;final HobbyRenderer.Stage snapshot=stage;
   worker.execute(()->{android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);long began=System.nanoTime();
    try{Picture result=new Picture();Canvas canvas=result.beginRecording(w,h);try{renderer.draw(canvas,w,h,q,id,snapshot);}finally{result.endRecording();}
-    if(version==epoch){ready=result;status=String.format(java.util.Locale.US,"%.1f ms (background CPU)",(System.nanoTime()-began)/1000000.);}
+    if(version==epoch){ready=result;status=String.format(java.util.Locale.US,"%.1f ms (background preparation)",(System.nanoTime()-began)/1000000.);}
    }catch(RuntimeException ex){if(version==epoch)status="Render error: "+ex.toString();}
    finally{busy.set(false);}
   });
