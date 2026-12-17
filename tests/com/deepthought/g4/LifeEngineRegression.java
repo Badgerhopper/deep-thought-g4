@@ -14,6 +14,20 @@ public final class LifeEngineRegression {
    check(Math.abs(eyes.dx)<.0001&&Math.abs(eyes.dy)<.0001&&Math.abs(eyes.left-1)<.0001,"recovery");
   }
   System.out.println("PASS nine hobby choreographies at 40 fps");
+  LifeEngine learned=new LifeEngine(0,new Random(4),"books=7\ncustomLegacyKey=preserved\n");
+  int before=learned.preference(23);
+  for(int i=0;i<200;i++)learned.complete(23,1800000000000L+i);
+  check(learned.preference(23)>before&&learned.preference(23)<=100,"experience preference bounds");
+  LifeEngine loaded=new LifeEngine(0,new Random(4),learned.save());
+  check(loaded.preference(23)==learned.preference(23),"preference restore");
+  check("preserved".equals(loaded.memory.getProperty("customLegacyKey")),"legacy memory retained");
+  check(learned.hobbyWeight(19)>0&&learned.hobbyWeight(27)>0,"all hobbies eligible");
+  java.util.Calendar day=java.util.Calendar.getInstance();
+  day.setTimeInMillis(1800000000000L);learned.reflect(day);
+  learned.touch(true);learned.touch(true);day.add(java.util.Calendar.DATE,1);learned.reflect(day);
+  check(learned.memory.getProperty("reflectionNote","").contains("Gentle"),"interaction reflection");
+  long reflections=learned.num("reflections",0);learned.reflect(day);
+  check(learned.num("reflections",0)==reflections,"one reflection per observed day");
   long wall=1800000000000L;
   LifeEngine corrupt=new LifeEngine(0,new Random(1),"play=9000\npatience=-100\ncuriosity=2000\nfamiliar=-20\n");
   check(corrupt.play==1&&corrupt.patience==0&&corrupt.curiosity==1&&corrupt.familiarity==0,"trait bounds");
