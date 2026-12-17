@@ -2,7 +2,7 @@ package com.deepthought.g4;
 import android.graphics.*;
 final class PaintingMesh {
  final PropMesh frame=new PropMesh(),tool=new PropMesh();final HobbyArt art=new HobbyArt();
- final Bitmap picture=Bitmap.createBitmap(192,160,Bitmap.Config.ARGB_8888);final Canvas textureCanvas=new Canvas(picture);
+ Bitmap picture=Bitmap.createBitmap(192,160,Bitmap.Config.ARGB_8888);Canvas textureCanvas=new Canvas(picture);
  final Matrix mapping=new Matrix();final Paint paint=new Paint(3);final float[] src={0,0,192,0,192,160,0,160},dst=new float[8];int cachedSession=-1,cachedPhase=-1;
  void point(int index,float x,float y,float z,float size,float yaw,float pitch){
   float xx=x*(float)Math.cos(yaw)+z*(float)Math.sin(yaw),zz=-x*(float)Math.sin(yaw)+z*(float)Math.cos(yaw),yy=y*(float)Math.cos(pitch)-zz*(float)Math.sin(pitch);zz=y*(float)Math.sin(pitch)+zz*(float)Math.cos(pitch);float perspective=5/(5+zz);dst[index]=xx*size*perspective;dst[index+1]=yy*size*perspective;
@@ -10,7 +10,7 @@ final class PaintingMesh {
  void draw(Canvas c,float size,float q,int sessions){
   int phase=(int)(q/8);
   if(sessions!=cachedSession||phase!=cachedPhase){
-   cachedSession=sessions;cachedPhase=phase;textureCanvas.drawColor(Color.TRANSPARENT,PorterDuff.Mode.CLEAR);textureCanvas.save();textureCanvas.translate(96,160);art.painting(textureCanvas,80,q,sessions);textureCanvas.restore();
+   cachedSession=sessions;cachedPhase=phase;picture=Bitmap.createBitmap(192,160,Bitmap.Config.ARGB_8888);textureCanvas=new Canvas(picture);textureCanvas.drawColor(Color.TRANSPARENT,PorterDuff.Mode.CLEAR);textureCanvas.save();textureCanvas.translate(96,160);art.painting(textureCanvas,80,q,sessions);textureCanvas.restore();
   }
   float yaw=-.30f+.07f*(float)Math.sin(q*.05f),pitch=.05f;
   frame.begin();frame.box(0xff8b6544,-1.18f,-.75f,.1f,.12f,2.8f,.14f);frame.box(0xff8b6544,1.18f,-.75f,.1f,.12f,2.8f,.14f);
