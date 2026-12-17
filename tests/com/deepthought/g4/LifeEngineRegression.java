@@ -3,6 +3,21 @@ import java.util.Random;
 public final class LifeEngineRegression {
  static void check(boolean ok,String message){if(!ok)throw new AssertionError(message);}
  public static void main(String[] args){
+  SoundPattern noise=new SoundPattern();
+  for(long t=0;t<6000;t+=200)check(noise.sample(.008,t)==0,"quiet calibration");
+  check(noise.sample(.2,6000)==1,"loud onset");
+  check(noise.sample(.2,6200)==0,"steady noise does not repeat");
+  noise.sample(.008,6400);
+  check(noise.sample(.2,7000)==0,"sound cooldown");
+  SoundPattern cadence=new SoundPattern();
+  for(long t=0;t<6000;t+=200)cadence.sample(.008,t);
+  check(cadence.sample(.04,6000)==0,"moderate pulse one");
+  cadence.sample(.008,6400);
+  check(cadence.sample(.04,7400)==0,"moderate pulse two");
+  cadence.sample(.008,7800);
+  check(cadence.sample(.04,8800)==2,"repeated cadence");
+  check(cadence.sample(Double.NaN,9000)==0,"invalid sound level");
+  System.out.println("PASS sound calibration, onsets, cadence and cooldown");
   EyeAct eyes=new EyeAct();
   for(int id=19;id<=27;id++){
    for(int frame=0;frame<=3000;frame++){
