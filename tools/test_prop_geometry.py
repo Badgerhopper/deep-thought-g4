@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 root = Path(__file__).resolve().parents[1]
 stubs = {
-"Canvas": "public class Canvas { public void drawPath(Path p,Paint q){} }",
+"Canvas": "public class Canvas { public void drawPath(Path p,Paint q){} public void drawCircle(float x,float y,float r,Paint p){} }",
 "Path": "public class Path {public void reset(){} public void moveTo(float x,float y){} public void lineTo(float x,float y){} public void close(){} }",
 "Paint": "public class Paint {public Paint(int flags){} public void setColor(int c){} }",
 "Color": "public class Color {public static int alpha(int c){return c>>>24;}public static int red(int c){return c>>16&255;}public static int green(int c){return c>>8&255;}public static int blue(int c){return c&255;}public static int argb(int a,int r,int g,int b){return a<<24|r<<16|g<<8|b;} }"
