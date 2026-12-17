@@ -26,7 +26,8 @@ final class EyeAct {
  case 19: dy=-.08f*a+.09f*b;left=right=1-.5f*c;break;
  }if(id>=20&&id<40){dx=-dx;float z=left;left=right;right=z;scale*=1-.18f*b;dy+=.11f*a-.08f*c;}else if(id>=40){dx*=.65f;dy-=.16f*b;scale*=1+.22f*a;left*=1-.35f*c;right*=1-.35f*c;}}
 
- void hobby(int id,float t){
+ static float duration(int id){switch(id){case 19:return 16;case 20:return 20;case 21:return 12;case 22:return 16;case 23:return 20;case 24:return 20;case 25:return 18;case 26:return 12;case 27:return 16;default:return 10;}}
+ void hobby(int id,float t){t=t*75/duration(id);
   dx=dy=asym=0;scale=left=right=1;
   float enter=e(t/2)*e((75-t)/3), work=pulse(t,3,66), finish=pulse(t,67,73);
   float cycle=t%12, focus=pulse(cycle,1,9);
