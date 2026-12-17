@@ -64,6 +64,12 @@ public final class LifeEngineRegression {
   check(interrupted.stage==0&&interrupted.tick(106000,true,false,false)==-1,"interrupted bids do not resume stale");
   System.out.println("PASS connected companion mood and attention sequences");
   EyeAct eyes=new EyeAct();
+  for(int scene:new int[]{2,9,11,12}){
+   for(int frame=0;frame<=400;frame++){float t=frame/40f;eyes.update(-1,t,1);eyes.scene(scene,t);check(eyes.left>0&&eyes.right>0&&eyes.scale>0,"legacy scene eye geometry");check(eyes.light>0&&eyes.light<=1,"legacy scene light bounds");}
+   eyes.update(-1,10,1);eyes.scene(scene,10);check(Math.abs(eyes.dx)<.0001&&Math.abs(eyes.dy)<.0001&&Math.abs(eyes.light-1)<.0001,"legacy scene recovery");
+  }
+  System.out.println("PASS knock, bubbles, hiding and pretend-energy choreography");
+
   for(int emotion=80;emotion<=87;emotion++){
    for(int frame=0;frame<=360;frame++){
     eyes.update(emotion,frame/40f,1);
