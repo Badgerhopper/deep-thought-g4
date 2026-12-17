@@ -34,7 +34,7 @@ final class PlantMesh {
   if(pouring>0){float x=-1.35f-(1-pouring)*1.2f,y=-1.8f-(1-pouring)*.6f;
    tube(0xff8fb8b8,x,y,0,x+.10f,y-.55f,0,.32f,.29f,12);
    tube(0xffa9d0ca,x+.2f,y-.14f,0,-.35f,y-.05f,0,.12f,.06f,8);
-   mesh.sphere(0xffb9e7d5,x-.32f,y-.20f,-.1f,.17f);
+   mesh.sphere(0xffb9e7d5,x-.32f-HandMotion.gap(pouring)*.4f,y-.20f+HandMotion.adjust(q,1),-.1f,.17f);
    for(int i=0;i<3;i++){float fall=(q*.10f+i/3f)%1;mesh.sphere(0xff91d3dd,-.35f+fall*.25f,y-.05f+fall*(-y-.05f),.04f+i*.045f,.035f);}
   }
   mesh.draw(c,size,-.22f+.08f*(float)Math.sin(q*.05),.23f);

@@ -45,8 +45,8 @@ final class BookMesh {
    path.reset();for(int i=0;i<12;i+=3){float perspective=5/(5+v[i+2]),x=v[i]*size*perspective,y=v[i+1]*size*perspective;if(i==0)path.moveTo(x,y);else path.lineTo(x,y);}path.close();c.drawPath(path,paint);
   }
   float turn=Math.max(0,Math.min(1,(q-27)/12)),reach=Math.min(1,Math.max(0,(q-23)/5))*Math.min(1,Math.max(0,(43-q)/5));
-  hand(c,size,-1.30f*(float)Math.cos(hinge),.40f,.05f+1.30f*(float)Math.sin(hinge));
-  hand(c,size,1.30f*(float)Math.cos(hinge)-reach*turn*2.6f,.40f-reach*1.22f,.05f+1.30f*(float)Math.sin(hinge)+reach*(float)Math.sin(turn*Math.PI)*1.0f);
+  hand(c,size,-1.30f*(float)Math.cos(hinge)-HandMotion.gap(HandMotion.reach(q,3,72)),.40f+HandMotion.adjust(q,0),.05f+1.30f*(float)Math.sin(hinge));
+  hand(c,size,1.30f*(float)Math.cos(hinge)-reach*turn*2.6f+HandMotion.gap(HandMotion.reach(q,5,70)),.40f-reach*1.22f+HandMotion.adjust(q,2),.05f+1.30f*(float)Math.sin(hinge)+reach*(float)Math.sin(turn*Math.PI)*1.0f);
   c.restore();
  }
 

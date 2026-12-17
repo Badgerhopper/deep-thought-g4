@@ -23,7 +23,7 @@ final class ExperimentMesh {
    // Reusable ring geometry is translated as a unit for the dropper.
    int start=mesh.count;ring(0xffa8bbb7,-3.0f-offset,.09f,-2.45f-offset,.045f,12);
    for(int i=start;i<mesh.count;i++)for(int v=0;v<12;v+=3)mesh.faces[i].v[v]+=.04f;
-   mesh.sphere(0xffb9e7d5,.18f,-2.85f-offset,-.05f,.16f);
+   mesh.sphere(0xffb9e7d5,.18f+HandMotion.gap(approach)*.5f,-2.85f-offset+HandMotion.adjust(q,0),-.05f,.16f);
    float drop=ease((q-15)/9);if(q>=15&&q<24)mesh.sphere(0xffd7e3a5,.04f,-2.40f+drop*1.55f,0,.05f);
   }
   if(q>39&&q<62){

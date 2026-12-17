@@ -29,7 +29,7 @@ final class ConstructionMesh {
   if(stage>=5){mesh.sphere(0xff6b9761,-1.08f,-.15f,-.65f,.20f);mesh.sphere(0xff6b9761,1.08f,-.15f,-.65f,.20f);}
   float use=ease((q-8)/7)*ease((60-q)/8);
   if(use>0){float tx=1.25f,ty=-2.3f+.12f*(float)Math.sin(q*1.5f)-(1-use);
-   mesh.box(0xffba955f,tx,ty+.4f,-.20f,.09f,.7f,.09f);mesh.box(0xffb5c6c2,tx,ty,-.20f,.56f,.18f,.22f);mesh.sphere(0xffc1ecda,tx,ty+.52f,-.30f,.15f);
+   mesh.box(0xffba955f,tx,ty+.4f,-.20f,.09f,.7f,.09f);mesh.box(0xffb5c6c2,tx,ty,-.20f,.56f,.18f,.22f);mesh.sphere(0xffc1ecda,tx+HandMotion.gap(use)*.4f,ty+.52f+HandMotion.adjust(q,2),-.30f,.15f);
   }
   mesh.draw(c,size,-.38f+.16f*ease((q-55)/12),.13f);
  }

@@ -1,8 +1,27 @@
 package com.deepthought.g4;
 import java.util.Random;
 public final class LifeEngineRegression {
+ static void batchChecks(){
+ long wall=1800000000000L;LifeEngine b=new LifeEngine(0,new Random(4),"");
+ b.beginBehavior(101,wall);check(b.feedback(true,wall+100),"feedback accepted");check(!b.feedback(true,wall+200),"one vote per performance");
+ check(b.feedbackScore(101)==1,"explicit positive score");b=new LifeEngine(0,new Random(4),b.save());check(b.feedbackScore(101)==1,"feedback survives restart");
+ b.beginBehavior(23,wall);check(!b.feedback(false,wall+11*LifeEngine.MIN),"stale feedback rejected");check(!b.feedback(false,wall-1),"backward clock rejected");
+ long likes=b.num("encouraged",0);b.complete(23,wall);check(b.num("encouraged",0)==likes&&b.feedbackScore(23)==0,"completion does not infer enjoyment");
+ for(int i=0;i<100;i++){b.beginBehavior(101,wall);b.feedback(false,wall);}check(b.feedbackScore(101)==-8&&b.behaviorWeight(101)>=.25,"negative feedback bounded");
+ for(int id:SurpriseEngine.IDS){check(SurprisePose.duration(id)<=20,"short performances");for(int variant=0;variant<2;variant++)for(float time=0;time<=SurprisePose.duration(id)+.2f;time+=.0896f){EyeAct eye=new EyeAct();SurprisePose pose=new SurprisePose();pose.apply(eye,id,time,variant);check(Float.isFinite(eye.left)&&Float.isFinite(eye.right)&&Float.isFinite(pose.distance)&&pose.distance>=.09f,"finite bounded pose");}EyeAct eye=new EyeAct();SurprisePose pose=new SurprisePose();pose.apply(eye,id,SurprisePose.duration(id),0);check(eye.left==1&&eye.right==1&&pose.distance==1,"neutral recovery");}
+ EyeAct eye=new EyeAct();SurprisePose pose=new SurprisePose();pose.apply(eye,101,6.5f,0);check(eye.right-eye.left>.15f,"sleeping eye cracks visibly");pose.apply(eye,101,9.7f,0);check(eye.left>1&&eye.right>1,"wake opens both eyes");
+ b.put("completed",100);b.put("sharedDays",10);b.put("ownerMinutes",1000);SurpriseEngine scheduler=new SurpriseEngine(0,new Random(2));
+ scheduler.next=0;check(scheduler.choose(b,0,wall,false,false)==0,"no owner no surprise");check(scheduler.choose(b,4000,wall,true,true)==0,"busy suppresses");scheduler.next=0;
+ int first=scheduler.choose(b,8000,wall,false,true);check(first>=101&&first<=105,"unlocked surprise starts");check(b.num("surprise.today",0)==1,"start reserves daily cap");
+ SurpriseEngine restarted=new SurpriseEngine(0,new Random(2));check(!restarted.eligible(b,first,wall+LifeEngine.MIN),"per scene cooldown persists");check(restarted.choose(b,1,wall,false,true)==0,"restart does not immediately play");
+ b.put("surprise.today",3);restarted.next=0;restarted.ownerSince=0;check(restarted.choose(b,900000,wall+30*LifeEngine.MIN,false,true)==0,"daily cap");
+ check(HandMotion.reach(0,3,72)==0&&HandMotion.reach(75,3,72)==0&&HandMotion.reach(30,3,72)>.99,"hands reach hold release");
+ for(int i=0;i<10000;i++)b.touch(true);check(b.play<.9&&b.patience<.9,"personality does not saturate from repetition");
+ System.out.println("PASS feedback persistence, bounded adaptation, hidden scheduler and performance recovery");
+ }
  static void check(boolean ok,String message){if(!ok)throw new AssertionError(message);}
  public static void main(String[] args){
+  batchChecks();
   check(Math.abs(DepthJourney.scale(0)-1)<.001,"journey starts at normal depth");
   check(DepthJourney.scale(6000)<.12,"eyes reach deep distance");
   check(DepthJourney.scale(10400)>1.3,"charge reaches glass");
@@ -124,7 +143,7 @@ public final class LifeEngineRegression {
   LifeEngine learned=new LifeEngine(0,new Random(4),"books=7\ncustomLegacyKey=preserved\n");
   int before=learned.preference(23);
   for(int i=0;i<200;i++)learned.complete(23,1800000000000L+i);
-  check(learned.preference(23)>before&&learned.preference(23)<=100,"experience preference bounds");
+  check(learned.preference(23)==before,"completion preserves explicit preference");
   LifeEngine loaded=new LifeEngine(0,new Random(4),learned.save());
   check(loaded.preference(23)==learned.preference(23),"preference restore");
   check("preserved".equals(loaded.memory.getProperty("customLegacyKey")),"legacy memory retained");

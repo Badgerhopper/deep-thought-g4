@@ -50,6 +50,6 @@ with tempfile.TemporaryDirectory() as directory:
     test = work / "PropGeometryRegression.java"
     test.write_text(harness)
     sources = root / "app/src/main/java/com/deepthought/g4"
-    names = ["PropMesh","MugMesh","CollectionMesh","PlantMesh","ExperimentMesh","ConstructionMesh","PuzzleMesh","TelescopeMesh"]
+    names = ["HandMotion","PropMesh","MugMesh","CollectionMesh","PlantMesh","ExperimentMesh","ConstructionMesh","PuzzleMesh","TelescopeMesh"]
     subprocess.run(["javac","--release","8","-d",str(work),*files,str(test),*[str(sources/(name+".java")) for name in names]],check=True)
     subprocess.run(["java","-cp",str(work),"com.deepthought.g4.PropGeometryRegression"],check=True)

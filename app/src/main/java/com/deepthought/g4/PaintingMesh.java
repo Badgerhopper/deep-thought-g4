@@ -20,7 +20,7 @@ final class PaintingMesh {
   mapping.reset();if(mapping.setPolyToPoly(src,0,dst,0,4))c.drawBitmap(picture,mapping,paint);
   float working=Math.max(0,Math.min(1,(q-6)/7))*Math.max(0,Math.min(1,(66-q)/8));
   if(working>0){float x=.8f*(float)Math.sin(q*.19f),y=-1.0f+.55f*(float)Math.cos(q*.27f);
-   tool.begin();tool.box(0xffb58c50,x,y+.30f,-.25f,.06f,.65f,.07f);tool.box(0xffb4c7bd,x,y-.03f,-.25f,.10f,.16f,.09f);tool.box(0xff7da6a1,x,y-.15f,-.23f,.10f,.12f,.07f);tool.sphere(0xffc1e9d8,x,y+.43f,-.30f,.15f);
+   tool.begin();tool.box(0xffb58c50,x,y+.30f,-.25f,.06f,.65f,.07f);tool.box(0xffb4c7bd,x,y-.03f,-.25f,.10f,.16f,.09f);tool.box(0xff7da6a1,x,y-.15f,-.23f,.10f,.12f,.07f);tool.sphere(0xffc1e9d8,x+HandMotion.gap(working)*.5f,y+.43f+HandMotion.adjust(q,3),-.30f,.15f);
    tool.draw(c,size,yaw,pitch);
   }
  }

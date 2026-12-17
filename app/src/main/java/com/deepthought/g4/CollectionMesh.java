@@ -32,8 +32,8 @@ final class CollectionMesh {
   }
   if(lift>0){
    float originalX=-1.15f+selected*.57f,objectX=originalX*(1-lift),objectY=-.13f-lift*1.25f,z=(selected%2==0?.13f:-.13f)-lift*.25f;
-   mesh.sphere(0xffbce9d7,objectX-.28f,objectY+.02f,z-.1f,.15f);
-   mesh.sphere(0xffbce9d7,objectX+.28f,objectY+.02f,z-.1f,.15f);
+   mesh.sphere(0xffbce9d7,objectX-.28f-HandMotion.gap(HandMotion.reach(q,10,62)),objectY+.02f+HandMotion.adjust(q,0),z-.1f,.15f);
+   mesh.sphere(0xffbce9d7,objectX+.28f+HandMotion.gap(HandMotion.reach(q,12,65)),objectY+.02f+HandMotion.adjust(q,2),z-.1f,.15f);
   }
   mesh.draw(c,size,-.20f+.10f*(float)Math.sin(q*.055f),.31f);
  }
