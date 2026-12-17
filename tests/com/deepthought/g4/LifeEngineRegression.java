@@ -3,6 +3,16 @@ import java.util.Random;
 public final class LifeEngineRegression {
  static void check(boolean ok,String message){if(!ok)throw new AssertionError(message);}
  public static void main(String[] args){
+  LightAwareness light=new LightAwareness();
+  light.sample(100,0);light.sample(0,1000);
+  check(light.tick(16000)==null,"startup changes are silent");
+  light.reset();light.sample(100,0);check(light.tick(15000)==null,"baseline silent");
+  light.sample(2,181000);check(light.tick(183000)==null,"brief shadow ignored");
+  light.sample(100,184000);check(light.tick(190000)==null,"recovered shadow silent");
+  light.sample(2,200000);check(light.tick(206000)!=null,"sustained dark change");
+  light.sample(9,210000);check(light.tick(220000)==null,"dark threshold hysteresis");
+  light.reset();light.sample(1,230000);check(light.tick(250000)==null,"resume baseline silent");
+  System.out.println("PASS startup light, sustained change and hysteresis");
   SoundPattern noise=new SoundPattern();
   for(long t=0;t<6000;t+=200)check(noise.sample(.008,t)==0,"quiet calibration");
   check(noise.sample(.2,6000)==1,"loud onset");
