@@ -37,7 +37,7 @@ final class HobbyArt {
   }
   if(progress>5){color(0xff54785a);c.drawOval(-1.3f,-.35f,-.85f,-.05f,p);c.drawOval(.8f,-.35f,1.3f,-.05f,p);}
   // Tool enters, taps twice, then withdraws before the reveal.
-  float tool=ease((q-7)/5)*ease((57-q)/6);if(tool>0){c.save();c.translate(1.25f,-2.8f+(1-tool)*-1.5f);c.rotate((float)Math.sin(q*.8)*18);color(0xffb48953);c.drawRoundRect(-.04f,0,.04f,.8f,.03f,.03f,p);color(0xffa7b6b9);c.drawRoundRect(-.32f,-.12f,.28f,.1f,.04f,.04f,p);color(0xffe2eeee);c.drawRect(-.28f,-.12f,.22f,-.07f,p);c.restore();}
+  float tool=ease((q-7)/5)*ease((57-q)/6);if(tool>0){c.save();c.translate(1.25f,-2.8f+(1-tool)*-1.5f);c.rotate((float)Math.sin(q*.8)*18);color(0xffb48953);c.drawRoundRect(-.04f,0,.04f,.8f,.03f,.03f,p);color(0xffa7b6b9);c.drawRoundRect(-.32f,-.12f,.28f,.1f,.04f,.04f,p);color(0xffe2eeee);c.drawRect(-.28f,-.12f,.22f,-.07f,p);grip(c,0,.55f,.12f);c.restore();}
   c.restore();
  }
  void painting(Canvas c,float s,float q,int sessions){
@@ -63,7 +63,7 @@ final class HobbyArt {
   for(int i=0;i<Math.min(7,2+days);i++){float y=-height*(i+1)/8,dir=i%2==0?-1:1;c.save();c.translate(sway,y);c.rotate(dir*(25+3*(float)Math.sin(q*.17+i)));p.setShader(new LinearGradient(0,0,dir*.65f,-.3f,0xff467448,0xffa6c87a,Shader.TileMode.CLAMP));c.drawOval(dir<0?-.7f:0,-.22f,dir<0?0:.7f,.02f,p);color(0x6680ae6a);p.setStrokeWidth(.015f);c.drawLine(0,0,dir*.6f,-.13f,p);c.restore();}
   if(days>=7){color(0xffe9bc78);for(int i=0;i<5;i++){double a=i*Math.PI*2/5;c.drawCircle(sway+(float)Math.cos(a)*.16f,-height+(float)Math.sin(a)*.16f,.12f,p);}color(0xff88623a);c.drawCircle(sway,-height,.1f,p);}
   float pour=ease((q-10)/8)*ease((45-q)/8);
-  if(pour>0){c.save();c.translate(-1.1f,-2.3f-(1-pour));c.rotate(20*pour);p.setShader(new LinearGradient(-.4f,0,.4f,0,0xff466a73,0xffbed3cd,Shader.TileMode.CLAMP));c.drawRoundRect(-.4f,-.3f,.4f,.25f,.07f,.07f,p);polygon(c,0xff91b3b5,.35f,-.12f,.9f,.05f,.9f,.17f,.3f,.08f);c.restore();color(0xff8dd3df);for(int i=0;i<7;i++){float fall=(q*.12f+i*.16f)%1;c.drawOval(-.25f+fall*.2f,-2+fall*1.9f,-.20f+fall*.2f,-1.90f+fall*1.9f,p);}}
+  if(pour>0){c.save();c.translate(-1.1f,-2.3f-(1-pour));c.rotate(20*pour);p.setShader(new LinearGradient(-.4f,0,.4f,0,0xff466a73,0xffbed3cd,Shader.TileMode.CLAMP));c.drawRoundRect(-.4f,-.3f,.4f,.25f,.07f,.07f,p);polygon(c,0xff91b3b5,.35f,-.12f,.9f,.05f,.9f,.17f,.3f,.08f);grip(c,-.38f,0,.12f);c.restore();color(0xff8dd3df);for(int i=0;i<7;i++){float fall=(q*.12f+i*.16f)%1;c.drawOval(-.25f+fall*.2f,-2+fall*1.9f,-.20f+fall*.2f,-1.90f+fall*1.9f,p);}}
   if(q>48&&q<62){float t=(q-48)/14;color(0x6696cbd0);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.015f);c.drawOval(-.4f-t*.4f,-.06f,.4f+t*.4f,.06f,p);p.setStyle(Paint.Style.FILL);}
   c.restore();
  }
@@ -82,4 +82,32 @@ final class HobbyArt {
   p.setShader(null);c.restore();
  }
  int blendDark(int color){return Color.rgb(Color.red(color)*2/3,Color.green(color)*2/3,Color.blue(color)*2/3);}
+
+ void grip(Canvas c,float x,float y,float r){
+  color(0x44000000);c.drawOval(x-r*1.3f,y+r*.3f,x+r*1.3f,y+r*1.3f,p);
+  p.setShader(new RadialGradient(x-r*.3f,y-r*.35f,r*1.5f,new int[]{0xffe1fff0,0xff80bcb1,0xff34585b},new float[]{0,.5f,1},Shader.TileMode.CLAMP));c.drawCircle(x,y,r,p);p.setShader(null);
+ }
+ void book(Canvas c,float s,float q,int sessions){
+  c.save();c.scale(s,s);float breathe=(float)Math.sin(q*.15)*.025f;
+  c.translate(0,breathe);c.rotate(-5+2*(float)Math.sin(q*.08));
+  // The reader is behind the book: viewers see two exterior cover panels and spine.
+  p.setShader(new LinearGradient(-1.35f,-1.5f,1.35f,0,new int[]{0xff334b53,0xff708b88,0xff1e323b},null,Shader.TileMode.CLAMP));
+  path.reset();path.moveTo(-1.4f,-1.5f);path.lineTo(-.05f,-1.27f);path.lineTo(1.28f,-1.64f);path.lineTo(1.38f,-.05f);path.lineTo(0,.18f);path.lineTo(-1.33f,-.14f);path.close();c.drawPath(path,p);
+  polygon(c,0xffd5cfb3,-1.35f,-1.54f,-.05f,-1.32f,1.25f,-1.69f,1.28f,-1.60f,-.05f,-1.22f,-1.4f,-1.44f);
+  p.setStrokeWidth(.018f);color(0xfff1ead2);c.drawLine(-1.3f,-1.5f,-.05f,-1.28f,p);c.drawLine(-.05f,-1.28f,1.2f,-1.61f,p);
+  polygon(c,0xff1c3038,-.10f,-1.26f,.025f,-1.28f,.07f,.17f,-.04f,.17f);
+  color(0xffbfaa73);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.018f);
+  path.reset();path.moveTo(.19f,-1.18f);path.lineTo(1.08f,-1.43f);path.lineTo(1.15f,-.25f);path.lineTo(.24f,-.06f);path.close();c.drawPath(path,p);p.setStyle(Paint.Style.FILL);
+  color(0x338dd5c3);c.drawOval(.48f,-1.02f,.86f,-.59f,p);
+  float turn=ease((q-27)/12),arch=(float)Math.sin(turn*Math.PI);
+  if(q>27&&q<39){
+   // Only the curling upper edge is visible from this side of the book.
+   color(0xffeee7cd);path.reset();path.moveTo(-.03f,-1.3f);path.cubicTo(.8f*(1-turn),-1.4f-arch*.8f,1.1f-turn*2.1f,-1.65f-arch*.7f,1.2f-turn*2.45f,-1.58f);path.lineTo(-.03f,-1.23f);path.close();c.drawPath(path,p);
+  }
+  grip(c,-1.36f,-.42f,.14f);
+  float handX=1.31f,handY=-.5f;
+  if(q>23&&q<43){float reach=ease((q-23)/5)*ease((43-q)/5);handY-=reach*(.9f+arch*.45f);handX-=reach*turn*2.4f;}
+  grip(c,handX,handY,.14f);
+  c.restore();
+ }
 }
