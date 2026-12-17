@@ -23,6 +23,9 @@ jobs:
       - name: Check aquarium drawing contracts (not pixel rendering)
         run: python3 tools/test_interactive_world.py
 
+      - name: Check aquarium eye soft focus (desktop raster)
+        run: python3 tools/test_aquarium_optics.py
+
       - name: Check prop geometry (not visual rendering)
         run: python3 tools/test_prop_geometry.py
 
