@@ -18,6 +18,25 @@ public final class LifeEngineRegression {
   check(cadence.sample(.04,8800)==2,"repeated cadence");
   check(cadence.sample(Double.NaN,9000)==0,"invalid sound level");
   System.out.println("PASS sound calibration, onsets, cadence and cooldown");
+  CompanionState social=new CompanionState(0);
+  check(social.tick(90000,true,false,false)==-1,"presence must settle");
+  check(social.tick(94000,true,false,false)==85,"attention bid");
+  check(social.tick(100000,true,false,false)==-1,"wait before follow-through");
+  check(social.tick(106000,true,false,false)==80,"attention follow-through");
+  check(social.tick(110000,true,false,false)==-1,"attention cooldown");
+  social.touch(111000,true);
+  check(social.mood==CompanionState.CONTENT&&social.stage==0,"gentle attention resolves bid");
+  social.touch(112000,false);
+  check(social.mood==CompanionState.ANNOYED,"poke changes mood");
+  social.success(113000);
+  check(social.mood==CompanionState.ANNOYED,"success respects irritation");
+  social.tick(150000,false,false,true);
+  check(social.mood==CompanionState.CALM,"mood expires");
+  CompanionState interrupted=new CompanionState(0);
+  interrupted.tick(90000,true,false,false);interrupted.tick(94000,true,false,false);
+  interrupted.tick(95000,true,false,true);
+  check(interrupted.stage==0&&interrupted.tick(106000,true,false,false)==-1,"interrupted bids do not resume stale");
+  System.out.println("PASS connected companion mood and attention sequences");
   EyeAct eyes=new EyeAct();
   for(int emotion=80;emotion<=87;emotion++){
    for(int frame=0;frame<=360;frame++){
