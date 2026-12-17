@@ -1,9 +1,9 @@
 package com.deepthought.g4;
 final class EyeAct {
- float dx,dy,asym,slantLeft,slantRight,scale=1,left=1,right=1;
+ float light=1;float dx,dy,asym,slantLeft,slantRight,scale=1,left=1,right=1;
  float e(float v){v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);}
  float pulse(float t,float a,float b){return e((t-a)/.65f)*e((b-t)/.8f);}
- void update(int id,float t,int side){dx=dy=asym=slantLeft=slantRight=0;scale=left=right=1;if(id<0||t<0||t>9)return;float p=pulse(t,0,9),a=pulse(t,.2f,2.4f),b=pulse(t,2.5f,5.7f),c=pulse(t,5.8f,8.8f);if(id>=80){float focus=pulse(t,.7f,6.5f),settle=pulse(t,6.7f,8.5f);switch(id){
+ void update(int id,float t,int side){light=1;dx=dy=asym=slantLeft=slantRight=0;scale=left=right=1;if(id<0||t<0||t>9)return;float p=pulse(t,0,9),a=pulse(t,.2f,2.4f),b=pulse(t,2.5f,5.7f),c=pulse(t,5.8f,8.8f);if(id>=80){float focus=pulse(t,.7f,6.5f),settle=pulse(t,6.7f,8.5f);switch(id){
  case 80:dx=side*.10f*focus;left=1-.50f*focus;right=1-.15f*focus;slantLeft=-.25f*focus;slantRight=.12f*focus;break;
  case 81:dx=side*.08f*a-side*.04f*b;dy=-.06f*focus;left=1+.2f*focus;right=1-.18f*b;slantRight=.18f*b;break;
  case 82:dy=-.035f*focus+.015f*(float)Math.sin(t*3)*focus;left=right=1-.45f*focus;slantLeft=slantRight=0;break;
@@ -52,4 +52,12 @@ final class EyeAct {
   dy-=.055f*finish;left+=.18f*finish;right+=.18f*finish;
   dx*=enter;dy*=enter;asym*=enter;left=1+(left-1)*enter;right=1+(right-1)*enter;scale=1+(scale-1)*enter;
  }
+
+ void scene(int id,float t){
+  if(id==2){float focus=pulse(t,.6f,7.5f),hit=tap(t,2.2f)+tap(t,3.1f)+tap(t,4);dx=.09f*focus;dy=.035f*focus;left=right=1-.18f*focus-.18f*hit;}
+  else if(id==9){dx=.06f*pulse(t,2,6);right=1-.35f*pulse(t,4,6);float pop=tap(t,6);left=right=1+.2f*pop;}
+  else if(id==11){float duck=pulse(t,2.1f,5),peek=pulse(t,4.8f,6.2f),flash=tap(t,6.3f);dx=-.18f*duck-.25f*peek;dy=.65f*duck+.18f*peek;scale=1-.2f*duck;left=1-.75f*peek-.15f*flash;right=1-.2f*peek-.65f*flash;}
+  else if(id==12){float sag=pulse(t,1,6.5f),revive=pulse(t,6.6f,8.8f);dy=.12f*sag-.045f*revive;left=right=1-.80f*sag+.12f*revive;light=1-.67f*sag;asym=.012f*(float)Math.sin(t*2)*sag;}
+ }
+ float tap(float t,float at){return e((t-at)/.06f)*e((at+.28f-t)/.16f);}
 }
