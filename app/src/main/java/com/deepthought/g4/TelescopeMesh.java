@@ -27,5 +27,14 @@ final class TelescopeMesh {
  static float look(float q){return Math.max(0,Math.min(1,(q-12)/9))*Math.max(0,Math.min(1,(66-q)/8));}
  static float eyeX(float q){float z=.87f,xx=z*(float)Math.sin(yaw(q)),zz=z*(float)Math.cos(yaw(q));float depth=-1.05f*(float)Math.sin(-.23f)+zz*(float)Math.cos(-.23f);return xx*5/(5+depth);}
  static float eyeY(float q){float zz=.87f*(float)Math.cos(yaw(q)),y=-1.05f*(float)Math.cos(-.23f)-zz*(float)Math.sin(-.23f),depth=-1.05f*(float)Math.sin(-.23f)+zz*(float)Math.cos(-.23f);return y*5/(5+depth);}
- void stars(Canvas c,float w,float h,float q){float fade=look(q);for(int i=0;i<22;i++){float x=w*(.06f+(i*37%97)/97f*.88f),y=h*(.08f+(i*53%89)/89f*.47f),distance=.35f+(i%4)*.15f;int alpha=(int)(fade*(55+70*(.5f+.5f*(float)Math.sin(q*.14f+i)))*distance);starPaint.setColor((alpha<<24)|0xc9dfeb);c.drawCircle(x,y,h*.003f*distance,starPaint);}}
+ void stars(Canvas c,float w,float h,float q){
+  float fade=look(q);
+  for(int i=0;i<22;i++){
+   float x=w*(.06f+(i*37%97)/97f*.88f),y=h*(.08f+(i*53%89)/89f*.47f),depth=.65f+(i%4)*.12f;
+   float twinkle=.5f+.5f*(float)Math.sin(q*.14f+i),radius=Math.max(1.5f,h*.004f*depth);
+   int alpha=(int)(fade*(155+85*twinkle)*depth);
+   starPaint.setColor(((int)(alpha*.18f)<<24)|0x9bcfe8);c.drawCircle(x,y,radius*2.5f,starPaint);
+   starPaint.setColor((alpha<<24)|0xe5f5ff);c.drawCircle(x,y,radius,starPaint);
+  }
+ }
 }
