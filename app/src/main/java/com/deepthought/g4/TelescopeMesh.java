@@ -1,7 +1,7 @@
 package com.deepthought.g4;
-import android.graphics.Canvas;
+import android.graphics.Canvas;import android.graphics.Paint;
 final class TelescopeMesh {
- final PropMesh mesh=new PropMesh();
+ final PropMesh mesh=new PropMesh();final Paint starPaint=new Paint(3);
  void tube(int color,float y,float z0,float z1,float radius,int steps){
   for(int i=0;i<steps;i++){double a=i*Math.PI*2/steps,b=(i+1)*Math.PI*2/steps;
    float x=radius*(float)Math.cos(a),yy=y+radius*(float)Math.sin(a),xx=radius*(float)Math.cos(b),yyy=y+radius*(float)Math.sin(b);
@@ -19,7 +19,13 @@ final class TelescopeMesh {
   mesh.box(0xff526a71,0,-.42f,0,.13f,.8f,.13f);
   mesh.box(0xff566d6b,0,.02f,0,1.5f,.12f,.65f);
   mesh.box(0xffb0a47a,.38f,-1.04f,.10f,.16f,.20f,.17f);
-  if(adjust>0)mesh.sphere(0xffbde6d6,.51f+(1-adjust)*.7f,-1.04f,.10f,.16f);
-  mesh.draw(c,size,-.50f+.20f*(float)Math.sin(q*.055f),-.23f);
+  if(adjust>0)mesh.sphere(0xffbde6d6,.51f+(1-adjust)*.7f,-1.04f+.045f*(float)Math.sin(q*.45f)*adjust,.10f-.04f*(float)Math.cos(q*.45f)*adjust,.16f);
+  mesh.draw(c,size,yaw(q),-.23f);
  }
+
+ static float yaw(float q){return -.50f+.20f*(float)Math.sin(q*.055f);}
+ static float look(float q){return Math.max(0,Math.min(1,(q-12)/9))*Math.max(0,Math.min(1,(66-q)/8));}
+ static float eyeX(float q){float z=.87f,xx=z*(float)Math.sin(yaw(q)),zz=z*(float)Math.cos(yaw(q));float depth=-1.05f*(float)Math.sin(-.23f)+zz*(float)Math.cos(-.23f);return xx*5/(5+depth);}
+ static float eyeY(float q){float zz=.87f*(float)Math.cos(yaw(q)),y=-1.05f*(float)Math.cos(-.23f)-zz*(float)Math.sin(-.23f),depth=-1.05f*(float)Math.sin(-.23f)+zz*(float)Math.cos(-.23f);return y*5/(5+depth);}
+ void stars(Canvas c,float w,float h,float q){float fade=look(q);for(int i=0;i<22;i++){float x=w*(.06f+(i*37%97)/97f*.88f),y=h*(.08f+(i*53%89)/89f*.47f),distance=.35f+(i%4)*.15f;int alpha=(int)(fade*(55+70*(.5f+.5f*(float)Math.sin(q*.14f+i)))*distance);starPaint.setColor((alpha<<24)|0xc9dfeb);c.drawCircle(x,y,h*.003f*distance,starPaint);}}
 }
