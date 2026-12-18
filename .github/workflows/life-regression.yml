@@ -17,7 +17,7 @@ jobs:
 
       - name: Check interactive world policies
         run: |
-          javac --release 8 -d /tmp/life-tests app/src/main/java/com/deepthought/g4/LifeEngine.java app/src/main/java/com/deepthought/g4/HandMotion.java app/src/main/java/com/deepthought/g4/SurpriseEngine.java app/src/main/java/com/deepthought/g4/AquariumLife.java app/src/main/java/com/deepthought/g4/TouchPlay.java app/src/main/java/com/deepthought/g4/MotionPlay.java app/src/main/java/com/deepthought/g4/RhythmPlay.java app/src/main/java/com/deepthought/g4/SoundMotif.java tests/com/deepthought/g4/InteractiveRegression.java
+          javac --release 8 -d /tmp/life-tests app/src/main/java/com/deepthought/g4/LifeEngine.java app/src/main/java/com/deepthought/g4/HandMotion.java app/src/main/java/com/deepthought/g4/SurpriseEngine.java app/src/main/java/com/deepthought/g4/AquariumFamily.java app/src/main/java/com/deepthought/g4/AquariumLife.java app/src/main/java/com/deepthought/g4/TouchPlay.java app/src/main/java/com/deepthought/g4/MotionPlay.java app/src/main/java/com/deepthought/g4/RhythmPlay.java app/src/main/java/com/deepthought/g4/SoundMotif.java tests/com/deepthought/g4/InteractiveRegression.java
           java -cp /tmp/life-tests com.deepthought.g4.InteractiveRegression
 
       - name: Check aquarium drawing contracts (not pixel rendering)

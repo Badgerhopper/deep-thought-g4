@@ -1,27 +1,45 @@
 package com.deepthought.g4;
 import java.util.Random;
 public final class InteractiveRegression {
+ static long at(int offset,int hour,int minute){java.util.Calendar c=java.util.Calendar.getInstance();c.clear();c.set(2026,java.util.Calendar.DECEMBER,21+offset,hour,minute);return c.getTimeInMillis();}
+ static void familyChecks(){
+  LifeEngine family=new LifeEngine(0,new Random(1),"");AquariumFamily.observe(family,at(0,9,0),100000000);check(AquariumFamily.stage(family)==0,"offline gap cannot advance family");
+  for(int day=0;day<121;day++){
+   family.put("aquarium.family.day",SurpriseEngine.day(at(day,9,0)));family.put("aquarium.family.dayMs",20*LifeEngine.MIN-250);
+   AquariumFamily.observe(family,at(day,9,0),250);long count=family.num("aquarium.family.days",0);AquariumFamily.observe(family,at(day,10,0),250);check(count==day+1&&family.num("aquarium.family.days",0)==count,"one family day after actual use");
+   if(day==18)check(AquariumFamily.stage(family)==0,"no rushed pairing");if(day==19)check(AquariumFamily.stage(family)==1,"pairing after weeks");if(day==59)check(AquariumFamily.stage(family)==3,"eggs after months");if(day==67)check(AquariumFamily.stage(family)==5,"free swimming babies");if(day==89)check(AquariumFamily.stage(family)==6,"gradual juvenile growth");
+   family=new LifeEngine(0,new Random(1),family.save());check(AquariumFamily.stage(family)==AquariumFamily.stageFor(day+1),"family restores");
+  }check(AquariumFamily.stage(family)==7,"bounded grown family");AquariumFamily.observe(family,at(0,9,0),250);check(family.num("aquarium.family.days",0)==121,"clock rollback cannot fast forward family");
+  System.out.println("PASS months-long family progression, observed-day gating, persistence and bounded population");
+ }
  static void check(boolean value,String message){if(!value)throw new AssertionError(message);}
  public static void main(String[] args){
-  long wall=1800000000000L;LifeEngine life=new LifeEngine(0,new Random(1),"");
+  familyChecks();long wall=at(0,9,0);LifeEngine life=new LifeEngine(0,new Random(1),"");
   AquariumLife tank=new AquariumLife(0,new Random(1));
-  check(!tank.due(0,false,true)&&!tank.due(60*LifeEngine.MIN,true,true)&&!tank.due(60*LifeEngine.MIN,false,false),"aquarium gated by startup, busy and owner");
+  check(!tank.due(0,false,true)&&!tank.due(60*LifeEngine.MIN,true,true)&&!tank.due(60*LifeEngine.MIN,false,false),"casual visits require startup, idle and owner");
   tank.observe(life,0,true);tank.observe(life,100,true);tank.observe(life,900000,true);check(tank.activeMs==100,"stalled time not accrued");
-  tank.observe(life,900100,false);tank.observe(life,9999999,true);check(tank.activeMs==100,"background time not accrued");
-  tank.flush(life);check(life.num("aquarium.activeMs",0)==100,"foreground time persisted");
-  tank.start(life,0,wall,false,false);check(!tank.tick(life,5000,wall+5000,false),"no early feeding");tank.tick(life,20000,wall+20000,false);check(tank.started<0,"automatic visit short and exits");
-  life.put("aquarium.activeMs",45*LifeEngine.MIN);tank.start(life,30000,wall,true,false);
-  check(tank.tick(life,35000,wall+35000,false),"first scheduled feeding");check(life.num("aquarium.feedCount",0)==1,"first feed reserved");
-  check(!tank.tick(life,35100,wall+35100,false),"one feed per event");tank.tick(life,50000,wall+50000,true);check(tank.started<0,"pause cancels");
-  life=new LifeEngine(0,new Random(1),life.save());tank=new AquariumLife(0,new Random(1));
-  check(!tank.canFeed(life,wall+60000),"restart preserves feed cooldown");
-  long later=wall+4*60*LifeEngine.MIN;tank.start(life,60000,later,true,false);check(tank.tick(life,65000,later+5000,false),"second feed later in day");
-  check(life.num("aquarium.feedCount",0)==2&&!tank.canFeed(life,wall+8*60*LifeEngine.MIN),"two per local day cap");
-  check(!tank.canFeed(life,wall-1000),"clock rollback does not feed");
-  check(tank.canFeed(life,wall+86400000L),"new observed day eligible without catch-up debt");
+  tank.observe(life,900100,false);tank.observe(life,9999999,true);check(tank.activeMs==100,"background time not accrued");tank.flush(life);
+  check(!tank.canFeed(life,at(0,8,59))&&tank.canFeed(life,wall),"morning schedule");
+  check(tank.shouldVisit(life,0,wall,false,false,false),"scheduled feeding independent of casual visit timer and owner certainty");
+  check(!tank.shouldVisit(life,0,wall,true,true,false),"feeding waits for idle");
+  tank.start(life,0,wall,false,false);check(!tank.tick(life,1000,wall+1000,false),"feeding anticipation");check(tank.tick(life,2000,wall+2000,false),"morning feeding starts");
+  check(life.num("aquarium.feedCount",0)==1&&!tank.tick(life,2100,wall+2100,false),"feed reserved once");tank.tick(life,20000,wall+20000,false);check(tank.started<0,"automatic visit stays short");
+  life=new LifeEngine(0,new Random(1),life.save());tank=new AquariumLife(0,new Random(1));check(!tank.canFeed(life,at(0,11,30)),"same morning slot survives restart");
+  check(tank.canFeed(life,at(0,13,0)),"afternoon schedule");tank.start(life,30000,at(0,13,0),false,false);check(tank.tick(life,32000,at(0,13,0)+2000,false),"afternoon feeding starts");
+  check(life.num("aquarium.feedCount",0)==2&&!tank.canFeed(life,at(0,15,30)),"two workday feeds maximum");
+  check(!tank.canFeed(life,at(0,16,0))&&!tank.canFeed(life,at(5,9,0))&&!tank.canFeed(life,at(6,13,0)),"no after-work or weekend feeds");
+  check(tank.canFeed(life,at(1,9,0))&&!tank.canFeed(life,wall-1000),"new weekday and rollback safety");
+  LifeEngine late=new LifeEngine(0,new Random(1),"");AquariumLife lateTank=new AquariumLife(0,new Random(1));lateTank.start(late,0,at(0,14,0),false,false);
+  check(lateTank.tick(late,2000,at(0,14,0)+2000,false)&&late.num("aquarium.slotMask",0)==2,"late launch skips missed morning rather than catching up twice");
+  check(!lateTank.canFeed(late,at(0,15,59)),"no duplicate late meal");
+  late.put("aquarium.feedingEnabled",0);check(!lateTank.canFeed(late,at(1,9,0)),"feeding switch");
+  LifeEngine legacy=new LifeEngine(0,new Random(1),"");legacy.put("aquarium.feedDay",SurpriseEngine.day(wall));legacy.put("aquarium.feedCount",1);legacy.put("aquarium.lastFeed",wall);
+  check(!tank.canFeed(legacy,at(0,11,0))&&tank.canFeed(legacy,at(0,13,0)),"legacy morning feed migrates to morning slot");legacy.put("aquarium.feedCount",2);check(!tank.canFeed(legacy,at(0,13,0)),"legacy daily cap preserved");
+  LifeEngine delayed=new LifeEngine(0,new Random(1),"");AquariumLife delayedTank=new AquariumLife(0,new Random(1));delayedTank.start(delayed,0,at(0,12,30),false,false);delayedTank.tick(delayed,2000,at(0,12,30),false);
+  check(!delayedTank.canFeed(delayed,at(0,13,0))&&delayedTank.canFeed(delayed,at(0,14,31)),"delayed meals do not bunch together");
   long feeds=life.num("aquarium.feedCount",0),visits=life.num("aquarium.visits",0);
-  tank.start(life,100000,wall,true,true);check(tank.tick(life,105000,wall,false),"preview shows feeding");check(!tank.tick(life,120000,wall,false),"preview does not feed repeatedly");
-  check(life.num("aquarium.feedCount",0)==feeds&&life.num("aquarium.visits",0)==visits,"preview leaves history unchanged");
+  tank.start(life,100000,wall,true,true);check(tank.tick(life,102000,wall,false),"feeding preview anytime");check(!tank.tick(life,120000,wall,false),"preview feeds once");
+  check(life.num("aquarium.feedCount",0)==feeds&&life.num("aquarium.visits",0)==visits,"preview does not change history");
   check(tank.started>=0,"manual aquarium stays open");tank.tap(20,-10,121000);check(tank.touchX<=.95f&&tank.touchY>=.08f,"tap bounds");
   float[] f=new float[4],prior=new float[4];int fishChecks=0;
   for(int i=0;i<6;i++)for(int tick=0;tick<6000;tick++){float time=tick*.0896f;AquariumLife.fish(time,i,0,.5f,.5f,f);for(float v:f)check(Float.isFinite(v),"finite fish pose");

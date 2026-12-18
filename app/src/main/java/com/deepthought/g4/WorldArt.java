@@ -2,7 +2,7 @@ package com.deepthought.g4;
 import android.graphics.*;
 /** Reused paths and shaders; no mesh sorting or bitmap capture on the draw thread. */
 final class WorldArt {
- final Paint p=new Paint(3);final Path path=new Path(),pixelPath=new Path();final Matrix fishMatrix=new Matrix();final float[] fishPose=new float[4],fishFrames=new float[24];final int[] order=new int[6];
+ final FreshwaterFish freshwater=new FreshwaterFish();final Paint p=new Paint(3);final Path path=new Path(),pixelPath=new Path();final Matrix fishMatrix=new Matrix();final float[] fishPose=new float[4],fishFrames=new float[24];final int[] order=new int[6];
  final Shader[] fishShaders=new Shader[3];Shader water;int width,height;float followX=.5f,followY=.5f;long lastFrame=-1;
  WorldArt(){
   int[][] colors={{0xffffd08c,0xffd67c43,0xff663c2c},{0xffb9edf1,0xff659cbd,0xff2a4c6e},{0xffe3c5ef,0xff9b78bd,0xff473951}};
@@ -17,18 +17,21 @@ final class WorldArt {
  void front(Canvas c,float w,float h,long now,AquariumLife tank,float tiltX,float tiltY){
   float fade=tank.fade(now),t=(now-tank.started)/1000f,feed=tank.feed(now);
   float touch=HandMotion.ease((5000-(now-tank.lastContact))/1700f)*HandMotion.ease((now-tank.touchAt)/650f);
-  float eating=feed>=1&&feed<9?HandMotion.ease((feed-1)/1.5f)*HandMotion.ease((9-feed)/2):0;
+  float eating=feed>=3&&feed<12?HandMotion.ease((feed-3)/1.5f)*HandMotion.ease((12-feed)/2):0;
   float dt=lastFrame<0?16:Math.max(1,Math.min(100,now-lastFrame));lastFrame=now;float ease=1-(float)Math.exp(-dt/450);followX+=(tank.touchX-followX)*ease;followY+=(tank.touchY-followY)*ease;float targetX=followX+(.48f-followX)*eating,targetY=followY+(.20f-followY)*eating;
-  for(int i=0;i<6;i++){AquariumLife.fish(t,i,Math.max(touch*.65f,eating),targetX,targetY,fishPose);System.arraycopy(fishPose,0,fishFrames,i*4,4);order[i]=i;}
+  for(int i=0;i<6;i++){tank.pose(t,i,Math.max(touch*.65f,eating),targetX,targetY,fishPose);System.arraycopy(fishPose,0,fishFrames,i*4,4);order[i]=i;}
   for(int i=1;i<6;i++){int id=order[i],j=i-1;while(j>=0&&fishFrames[order[j]*4+2]>fishFrames[id*4+2]){order[j+1]=order[j];j--;}order[j+1]=id;}
+  freshwater.habitat(c,w,h,tank.familyStage,t,fade);
   for(int n=0;n<6;n++){int i=order[n];System.arraycopy(fishFrames,i*4,fishPose,0,4);
    float z=fishPose[2],size=h*(.030f+.045f*z),x=w*fishPose[0]+tiltX*w*.025f*z,y=h*fishPose[1]+tiltY*h*.022f*z;
-   drawFish(c,x,y,size,fishPose[3],i%3,t,fade);
+   if(i<2)freshwater.angel(c,x,y,size,fishPose[3],t,fade,i);else if(i==2||i==3)freshwater.tetra(c,x,y,size*.78f,fishPose[3],t,fade);else if(i==4)freshwater.cory(c,x,y,size*.85f,fishPose[3],t,fade);else drawFish(c,x,y,size,fishPose[3],i%3,t,fade);
   }
-  if(feed>=0&&feed<11){
-   float reach=HandMotion.ease(feed/1.4f)*HandMotion.ease((7-feed)/1.8f),hx=w*(.48f+.035f*(float)Math.sin(feed*1.6f)),hy=h*(-.08f+.22f*reach);
-   hand(c,hx,hy,h*.022f,fade);hand(c,hx+h*.065f,hy-h*.035f+HandMotion.adjust(feed*4,0)*h*.08f,h*.018f,fade);
-   for(int i=0;i<10;i++){float age=feed-1.6f-i*.17f;if(age>=0&&age<5){float yy=h*(.13f+age*.075f),xx=w*(.48f+(i%3-1)*.013f+.013f*(float)Math.sin(age+i));color(0xffc6ac7a);p.setAlpha((int)(fade*220*HandMotion.ease((5-age)/1.5f)));c.drawOval(xx-h*.002f,yy-h*.003f,xx+h*.002f,yy+h*.003f,p);}}
+  freshwater.offspring(c,w,h,tank.familyStage,t,fade);
+  if(feed>=0&&feed<14){
+   float reach=HandMotion.ease(feed/1.8f)*HandMotion.ease((11-feed)/2),jarX=w*.57f,jarY=h*(.43f-.27f*reach),pinchX=w*(.38f+.10f*reach+.008f*(float)Math.sin(feed*2)),pinchY=h*(.43f-.27f*reach);
+   if(reach>0){color(0xffb5a074);p.setAlpha(Math.round(fade*255));c.drawRect(jarX-h*.031f,jarY-h*.039f,jarX+h*.031f,jarY+h*.039f,p);color(0xff6b8a82);p.setAlpha(Math.round(fade*255));c.drawRect(jarX-h*.037f,jarY-h*.053f,jarX+h*.037f,jarY-h*.033f,p);color(0xffe4d5a5);p.setAlpha(Math.round(fade*255));c.drawCircle(jarX,jarY,h*.012f,p);
+    hand(c,jarX+h*.043f,jarY+h*.015f,h*.021f,fade*reach);hand(c,pinchX,pinchY+HandMotion.adjust(feed*4,0)*h*.1f,h*.019f,fade*reach);}
+   for(int i=0;i<10;i++){float age=feed-3.2f-i*.17f;if(age>=0&&age<5){float yy=h*(.17f+age*.075f),xx=w*(.48f+(i%3-1)*.012f+.009f*(float)Math.sin(age+i));color(0xffd9bd83);p.setAlpha(Math.round(fade*240*HandMotion.ease((5-age)/1.5f)));c.drawOval(xx-h*.002f,yy-h*.003f,xx+h*.002f,yy+h*.003f,p);}}
   }
   for(int i=0;i<5;i++){float age=(t*.045f+i*.19f)%1,x=w*(.10f+i*.19f)+tiltX*w*.02f;float y=h*(1-age);color(0x5588c1d0);p.setAlpha((int)(fade*55));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*.001f));c.drawCircle(x,y,h*(.003f+(i%2)*.002f),p);p.setStyle(Paint.Style.FILL);}
   if(now-tank.rippleAt<1200)ripple(c,w*tank.touchX,h*tank.touchY,h*.10f,(now-tank.rippleAt)/1200f,fade);
