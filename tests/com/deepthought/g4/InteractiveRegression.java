@@ -37,6 +37,9 @@ public final class InteractiveRegression {
   check(!tank.canFeed(legacy,at(0,11,0))&&tank.canFeed(legacy,at(0,13,0)),"legacy morning feed migrates to morning slot");legacy.put("aquarium.feedCount",2);check(!tank.canFeed(legacy,at(0,13,0)),"legacy daily cap preserved");
   LifeEngine delayed=new LifeEngine(0,new Random(1),"");AquariumLife delayedTank=new AquariumLife(0,new Random(1));delayedTank.start(delayed,0,at(0,12,30),false,false);delayedTank.tick(delayed,2000,at(0,12,30),false);
   check(!delayedTank.canFeed(delayed,at(0,13,0))&&delayedTank.canFeed(delayed,at(0,14,31)),"delayed meals do not bunch together");
+  LifeEngine crossing=new LifeEngine(0,new Random(1),"");AquariumLife crossingTank=new AquariumLife(0,new Random(1));crossingTank.start(crossing,0,at(0,8,59),false,false);
+  check(!crossingTank.tick(crossing,15000,at(0,9,0),false),"ending casual visit cannot start a truncated feeding");crossingTank.tick(crossing,20000,at(0,9,0),false);
+  check(crossingTank.shouldVisit(crossing,20000,at(0,9,0),false,true,true),"due feeding follows casual visit");crossingTank.start(crossing,20000,at(0,9,0),false,false);check(crossingTank.tick(crossing,22000,at(0,9,0)+2000,false),"fresh scene gives full feeding time");
   long feeds=life.num("aquarium.feedCount",0),visits=life.num("aquarium.visits",0);
   tank.start(life,100000,wall,true,true);check(tank.tick(life,102000,wall,false),"feeding preview anytime");check(!tank.tick(life,120000,wall,false),"preview feeds once");
   check(life.num("aquarium.feedCount",0)==feeds&&life.num("aquarium.visits",0)==visits,"preview does not change history");

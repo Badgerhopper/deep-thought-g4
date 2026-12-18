@@ -32,7 +32,7 @@ final class AquariumLife {
   if(paused){stop(life,now);return false;}
   if(!manual&&now-started>=20000){stop(life,now);return false;}
   if(feeding&&now-feedAt>=12000)feeding=false;
-  if(!feeding&&now-started>=2000&&((preview&&feedAt<0)||(!preview&&canFeed(life,wall)))){
+  if(!feeding&&now-started>=2000&&(manual||preview||now-started<=5000)&&((preview&&feedAt<0)||(!preview&&canFeed(life,wall)))){
    feeding=true;feedAt=now;
    if(!preview){int slot=slot(life,wall);long mask=fedMask(life,wall)|(1L<<slot);long day=SurpriseEngine.day(wall);life.put("aquarium.slotDay",day);life.put("aquarium.slotMask",mask);if(life.num("aquarium.feedDay",-1)!=day){life.put("aquarium.feedDay",day);life.put("aquarium.feedCount",0);}
     life.put("aquarium.feedCount",life.num("aquarium.feedCount",0)+1);life.put("aquarium.lastFeed",wall);life.remember("Shared a quiet aquarium visit",wall);}
