@@ -2,9 +2,12 @@ package com.deepthought.g4;
 import java.util.*;
 /** Foreground-time aquarium scheduling. No missed-feed debt or offline accrual. */
 final class AquariumLife {
- final AquariumPlay play=new AquariumPlay();boolean demoPlay;
- int updatePlay(LifeEngine life,long now,boolean owner,boolean quiet,boolean stranger){if(started<0){play.cancel();return 0;}boolean blocked=(feedAt>=0&&now-feedAt<16000)||(stranger&&!demoPlay);int event=play.tick(now,blocked,owner&&!quiet&&(manual||now-started<=12000));if(event<0){if(!demoPlay)life.put("aquarium.play.completed",life.num("aquarium.play.completed",0)+1);else{demoPlay=false;play.demo=false;play.next=now+60000;}}return event;}
- boolean greet(float x,float y,long now){boolean accepted=play.respond(x,y,now,feedAt>=0&&now-feedAt<16000);if(accepted)manual=true;return accepted;}
+ final AquariumPlay play=new AquariumPlay();final AquariumPreview studioPreview=new AquariumPreview();boolean demoPlay;
+ void requestPreview(int kind,long now){demoPlay=true;play.cancel();studioPreview.request(kind,now);}
+ int advancePreview(LifeEngine life,long now,boolean visible){int action=studioPreview.tick(now,visible);long held=studioPreview.heldMillis;if(held>0){if(play.active())play.started+=held;if(feedAt>=0)feedAt+=held;started+=held;}if(action!=0){if(action==AquariumPreview.FEED){preview=true;feeding=true;feedAt=now;}else{preview=false;play.preview(action,now);}life.memory.setProperty("aquarium.preview.last",studioPreview.summary(now));}return action;}
+
+ int updatePlay(LifeEngine life,long now,boolean owner,boolean quiet,boolean stranger){if(started<0){play.cancel();return 0;}if(studioPreview.pending())return 0;if(studioPreview.active==AquariumPreview.FEED&&now-studioPreview.started>=14000){studioPreview.complete(now);demoPlay=false;life.memory.setProperty("aquarium.preview.last",studioPreview.summary(now));}boolean blocked=(feedAt>=0&&now-feedAt<16000)||(stranger&&!demoPlay);int event=play.tick(now,blocked,owner&&!quiet&&(manual||now-started<=9000));if(event<0){if(!demoPlay)life.put("aquarium.play.completed",life.num("aquarium.play.completed",0)+1);else{studioPreview.complete(now);life.memory.setProperty("aquarium.preview.last",studioPreview.summary(now));demoPlay=false;play.demo=false;play.next=now+60000;}}return event;}
+ boolean greet(float x,float y,long now){if(studioPreview.pending()||studioPreview.running())return false;boolean accepted=play.respond(x,y,now,feedAt>=0&&now-feedAt<16000);if(accepted)manual=true;return accepted;}
 
  long activeMs,lastTick=-1,nextVisit,started=-1,feedAt=-1,rippleAt=-10000;boolean manual,feeding,preview;
  int familyStage;float touchX=.5f,touchY=.5f;long touchAt=-10000,lastContact=-10000;
@@ -28,7 +31,7 @@ final class AquariumLife {
  }
  boolean due(long now,boolean busy,boolean owner){return started<0&&!busy&&owner&&now>=nextVisit;}
  void start(LifeEngine life,long now,long wall,boolean manual,boolean preview){
-  play.enter(now);demoPlay=false;familyStage=AquariumFamily.stage(life);this.manual=manual;this.preview=preview;started=now;feedAt=-1;feeding=false;nextVisit=now+(long)Math.max(20*LifeEngine.MIN,Math.min(90*LifeEngine.MIN,35*LifeEngine.MIN/life.behaviorWeight(109)));
+  studioPreview.reset();play.enter(now);demoPlay=false;familyStage=AquariumFamily.stage(life);this.manual=manual;this.preview=preview;started=now;feedAt=-1;feeding=false;nextVisit=now+(long)Math.max(20*LifeEngine.MIN,Math.min(90*LifeEngine.MIN,35*LifeEngine.MIN/life.behaviorWeight(109)));
   if(!preview){life.beginBehavior(109,wall);life.put("aquarium.visits",life.num("aquarium.visits",0)+1);}
  }
  boolean tick(LifeEngine life,long now,long wall,boolean paused){
@@ -44,7 +47,7 @@ final class AquariumLife {
   }
   return false;
  }
- void stop(LifeEngine life,long now){play.cancel();demoPlay=false;if(started>=0){started=-1;feeding=false;nextVisit=Math.max(nextVisit,now+20*LifeEngine.MIN);}flush(life);touchAt=lastContact=-10000;}
+ void stop(LifeEngine life,long now){studioPreview.cancel(now,"tank closed");if(studioPreview.last!=0)life.memory.setProperty("aquarium.preview.last",studioPreview.summary(now));play.cancel();demoPlay=false;if(started>=0){started=-1;feeding=false;nextVisit=Math.max(nextVisit,now+20*LifeEngine.MIN);}flush(life);touchAt=lastContact=-10000;}
  void flush(LifeEngine life){life.put("aquarium.activeMs",life.num("aquarium.activeMs",0)+activeMs);activeMs=0;}
  void tap(float x,float y,long now){touchX=Math.max(.05f,Math.min(.95f,x));touchY=Math.max(.08f,Math.min(.9f,y));if(now-lastContact>700)touchAt=now;lastContact=rippleAt=now;}
  void pose(float t,int i,float attraction,float targetX,float targetY,float[] out){

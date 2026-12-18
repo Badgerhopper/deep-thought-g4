@@ -2,6 +2,10 @@ package com.deepthought.g4;
 import java.util.Random;
 public final class InteractiveRegression {
  static void aquariumPlayChecks(){
+  AquariumPreview state=new AquariumPreview();state.request(AquariumPlay.CLEAN,1000);
+  check(state.tick(12000,false)==0&&state.pending(),"hidden menu cannot consume preview time");check(state.tick(20000,true)==0&&state.tick(20449,true)==0,"preview waits for visible menu dismissal");check(state.tick(20450,true)==AquariumPlay.CLEAN&&state.age(20450)==0,"clock starts on visible frame");
+  state.tick(80450,true);check(state.running()&&state.age(80450)<=.201f,"a stalled UI cannot skip the preview");
+  state.recordAction();state.complete(90450);check(!state.running()&&state.result.equals("Complete")&&state.actionFrames==1,"preview completion recorded");state.request(AquariumPreview.FEED,40000);state.cancel(40010,"pause");check(!state.pending()&&state.result.contains("pause"),"pending preview cancels cleanly");
   AquariumPlay p=new AquariumPlay(new Random(4));p.enter(0);check(p.tick(3000,false,true)==0,"no immediate aquarium act");
   check(p.tick(7000,false,false)==0&&!p.active(),"no autonomous act without owner");
   int event=p.tick(7000,false,true);check(event==AquariumPlay.CURIOUS||event==AquariumPlay.CLEAN,"short autonomous aquarium moment");
@@ -21,8 +25,8 @@ public final class InteractiveRegression {
   check(tank.greet(.5f,.4f,18000)&&tank.manual,"engaging with a short visit keeps it open for the full reply");tank.stop(brain,19000);check(!tank.play.active(),"closing tank cancels moment");
   tank.start(brain,20000,at(0,9,0),true,false);tank.demoPlay=true;tank.play.preview(AquariumPlay.CLEAN,20000);
   check(!tank.tick(brain,23000,at(0,9,0),false),"moment preview does not consume a meal");
-  tank.updatePlay(brain,28000,true,false,false);check(!tank.demoPlay&&brain.num("aquarium.feedCount",0)==0,"preview hands control back to feeding");
-  check(tank.tick(brain,28100,at(0,9,0),false),"feeding resumes after preview");tank.updatePlay(brain,28100,true,false,false);check(!tank.play.active(),"feeding owns the pose");
+  tank.updatePlay(brain,31000,true,false,false);check(!tank.demoPlay&&brain.num("aquarium.feedCount",0)==0,"preview hands control back to feeding");
+  check(tank.tick(brain,31100,at(0,9,0),false),"feeding resumes after preview");tank.updatePlay(brain,31100,true,false,false);check(!tank.play.active(),"feeding owns the pose");
   System.out.println("PASS aquarium play gating, three short eye/fish performances, tap reply, feeding priority, previews and cancellation");
  }
  static long at(int offset,int hour,int minute){java.util.Calendar c=java.util.Calendar.getInstance();c.clear();c.set(2026,java.util.Calendar.DECEMBER,21+offset,hour,minute);return c.getTimeInMillis();}

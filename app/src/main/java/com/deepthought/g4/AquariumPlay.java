@@ -6,7 +6,7 @@ final class AquariumPlay {
  final Random random;int kind,last=-1;long started,next,lastTap=-10000;boolean demo;
  float targetX=.5f,targetY=.5f,eyeX,eyeY,left=1,right=1;
  AquariumPlay(){this(new Random());}AquariumPlay(Random random){this.random=random;}
- static float duration(int kind){return kind==CURIOUS?6:kind==TAP?5:kind==CLEAN?7:0;}
+ static float duration(int kind){return kind==CURIOUS?8:kind==TAP?8:kind==CLEAN?10:0;}
  void enter(long now){kind=0;demo=false;next=now+4500+random.nextInt(1501);reset();}
  void cancel(){kind=0;reset();}
  void reset(){eyeX=eyeY=0;left=right=1;}
