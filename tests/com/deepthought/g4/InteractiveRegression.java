@@ -17,6 +17,7 @@ public final class InteractiveRegression {
   p.enter(0);check(p.respond(.7f,.4f,1000,false),"glass tap receives reply");check(!p.respond(.7f,.4f,1100,false),"tap debounce");check(!p.respond(.7f,.4f,3000,true),"feeding blocks a new tap act");
   p.tick(3000,true,true);check(!p.active(),"feeding cancels tap act");
   LifeEngine brain=new LifeEngine(0,new Random(1),"");AquariumLife tank=new AquariumLife(0,new Random(1));tank.start(brain,0,at(0,8,0),false,false);
+  tank.updatePlay(brain,15000,true,false,false);check(!tank.play.active(),"late owner recognition cannot start a truncated automatic moment");
   check(tank.greet(.5f,.4f,18000)&&tank.manual,"engaging with a short visit keeps it open for the full reply");tank.stop(brain,19000);check(!tank.play.active(),"closing tank cancels moment");
   tank.start(brain,20000,at(0,9,0),true,false);tank.demoPlay=true;tank.play.preview(AquariumPlay.CLEAN,20000);
   check(!tank.tick(brain,23000,at(0,9,0),false),"moment preview does not consume a meal");

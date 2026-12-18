@@ -3,7 +3,7 @@ import java.util.*;
 /** Foreground-time aquarium scheduling. No missed-feed debt or offline accrual. */
 final class AquariumLife {
  final AquariumPlay play=new AquariumPlay();boolean demoPlay;
- int updatePlay(LifeEngine life,long now,boolean owner,boolean quiet,boolean stranger){if(started<0){play.cancel();return 0;}boolean blocked=(feedAt>=0&&now-feedAt<16000)||(stranger&&!demoPlay);int event=play.tick(now,blocked,owner&&!quiet);if(event<0){if(!demoPlay)life.put("aquarium.play.completed",life.num("aquarium.play.completed",0)+1);else{demoPlay=false;play.demo=false;play.next=now+60000;}}return event;}
+ int updatePlay(LifeEngine life,long now,boolean owner,boolean quiet,boolean stranger){if(started<0){play.cancel();return 0;}boolean blocked=(feedAt>=0&&now-feedAt<16000)||(stranger&&!demoPlay);int event=play.tick(now,blocked,owner&&!quiet&&(manual||now-started<=12000));if(event<0){if(!demoPlay)life.put("aquarium.play.completed",life.num("aquarium.play.completed",0)+1);else{demoPlay=false;play.demo=false;play.next=now+60000;}}return event;}
  boolean greet(float x,float y,long now){boolean accepted=play.respond(x,y,now,feedAt>=0&&now-feedAt<16000);if(accepted)manual=true;return accepted;}
 
  long activeMs,lastTick=-1,nextVisit,started=-1,feedAt=-1,rippleAt=-10000;boolean manual,feeding,preview;
