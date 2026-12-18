@@ -36,6 +36,7 @@ public class WorldDrawingRegression {
   canvas.legacyGuard=true;
   for(float facing:new float[]{-1,0,1}){art.freshwater.angel(canvas,300,200,30,facing,2,1,0);art.freshwater.angel(canvas,300,200,30,facing,2,1,1);art.freshwater.tetra(canvas,300,200,25,facing,2,1);art.freshwater.cory(canvas,300,200,25,facing,2,1);}
   canvas.legacyGuard=false;for(int stage=0;stage<=7;stage++){tank.familyStage=stage;art.front(canvas,960,540,24000,tank,0,0);if(canvas.stack!=0)throw new AssertionError("family canvas leak");}
+  for(int kind=1;kind<=3;kind++){tank.play.preview(kind,30000);for(long now=30000;now<38000;now+=90){tank.play.tick(now,false,false);art.front(canvas,960,540,now,tank,0,0);if(canvas.stack!=0)throw new AssertionError("play canvas leak");}}
   int shaders=Shader.created;if(shaders!=7)throw new AssertionError("shader recreation "+shaders);
   TouchPlay touch=new TouchPlay();touch.down(.8f,.5f,0);for(int t=0;t<1600;t+=90){touch.move(.8f,.5f,t>500?2:1,t);art.contact(canvas,960,540,touch,t);}touch.up(1700,false);art.contact(canvas,960,540,touch,1800);
   RhythmPlay game=new RhythmPlay(0,"");game.tap(100);game.tap(500);for(int t=1800;t<5000;t+=90){game.tick(t);art.rhythm(canvas,960,540,game,t);}
@@ -50,6 +51,6 @@ with tempfile.TemporaryDirectory() as directory:
   path=graphics/(name+".java");path.write_text("package android.graphics;\n"+body);files.append(str(path))
  test=work/"WorldDrawingRegression.java";test.write_text(harness)
  sources=root/"app/src/main/java/com/deepthought/g4"
- names=["WorldArt","FreshwaterFish","AquariumFamily","AquariumLife","LifeEngine","SurpriseEngine","HandMotion","TouchPlay","RhythmPlay"]
+ names=["WorldArt","FreshwaterFish","AquariumFamily","AquariumPlay","AquariumLife","LifeEngine","SurpriseEngine","HandMotion","TouchPlay","RhythmPlay"]
  subprocess.run(["javac","--release","8","-d",str(work),*files,str(test),*[str(sources/(name+".java")) for name in names]],check=True)
  subprocess.run(["java","-cp",str(work),"com.deepthought.g4.WorldDrawingRegression"],check=True)

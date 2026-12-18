@@ -1,6 +1,29 @@
 package com.deepthought.g4;
 import java.util.Random;
 public final class InteractiveRegression {
+ static void aquariumPlayChecks(){
+  AquariumPlay p=new AquariumPlay(new Random(4));p.enter(0);check(p.tick(3000,false,true)==0,"no immediate aquarium act");
+  check(p.tick(7000,false,false)==0&&!p.active(),"no autonomous act without owner");
+  int event=p.tick(7000,false,true);check(event==AquariumPlay.CURIOUS||event==AquariumPlay.CLEAN,"short autonomous aquarium moment");
+  check(p.tick(7200,true,true)==0&&!p.active(),"feeding preempts aquarium play");check(p.tick(7300,false,true)==0,"quiet recovery after feeding");
+  for(int id=1;id<=3;id++){
+   p.enter(0);p.preview(id,0);float[] pose={.4f,.5f,.6f,1};for(long now=0;now<AquariumPlay.duration(id)*1000;now+=90){
+    p.tick(now,false,false);check(Float.isFinite(p.eyeX)&&Float.isFinite(p.eyeY)&&p.left>.5f&&p.right>.5f,"finite readable eye play pose");
+    pose[0]=.4f;pose[1]=.5f;pose[2]=.6f;pose[3]=1;p.fish(5,now,pose);for(float v:pose)check(Float.isFinite(v),"finite fish interaction");check(pose[0]>.1f&&pose[0]<.9f&&pose[1]>.1f&&pose[1]<.9f,"interactive fish remains in tank");
+   }
+   check(p.tick((long)(AquariumPlay.duration(id)*1000),false,false)==-id&&!p.active()&&p.left==1&&p.eyeX==0,"aquarium moment recovers to neutral");
+   check(p.tick(120000,false,true)==0,"preview does not repeat");
+  }
+  p.enter(0);check(p.respond(.7f,.4f,1000,false),"glass tap receives reply");check(!p.respond(.7f,.4f,1100,false),"tap debounce");check(!p.respond(.7f,.4f,3000,true),"feeding blocks a new tap act");
+  p.tick(3000,true,true);check(!p.active(),"feeding cancels tap act");
+  LifeEngine brain=new LifeEngine(0,new Random(1),"");AquariumLife tank=new AquariumLife(0,new Random(1));tank.start(brain,0,at(0,8,0),false,false);
+  check(tank.greet(.5f,.4f,18000)&&tank.manual,"engaging with a short visit keeps it open for the full reply");tank.stop(brain,19000);check(!tank.play.active(),"closing tank cancels moment");
+  tank.start(brain,20000,at(0,9,0),true,false);tank.demoPlay=true;tank.play.preview(AquariumPlay.CLEAN,20000);
+  check(!tank.tick(brain,23000,at(0,9,0),false),"moment preview does not consume a meal");
+  tank.updatePlay(brain,28000,true,false,false);check(!tank.demoPlay&&brain.num("aquarium.feedCount",0)==0,"preview hands control back to feeding");
+  check(tank.tick(brain,28100,at(0,9,0),false),"feeding resumes after preview");tank.updatePlay(brain,28100,true,false,false);check(!tank.play.active(),"feeding owns the pose");
+  System.out.println("PASS aquarium play gating, three short eye/fish performances, tap reply, feeding priority, previews and cancellation");
+ }
  static long at(int offset,int hour,int minute){java.util.Calendar c=java.util.Calendar.getInstance();c.clear();c.set(2026,java.util.Calendar.DECEMBER,21+offset,hour,minute);return c.getTimeInMillis();}
  static void familyChecks(){
   LifeEngine family=new LifeEngine(0,new Random(1),"");AquariumFamily.observe(family,at(0,9,0),100000000);check(AquariumFamily.stage(family)==0,"offline gap cannot advance family");
@@ -14,7 +37,7 @@ public final class InteractiveRegression {
  }
  static void check(boolean value,String message){if(!value)throw new AssertionError(message);}
  public static void main(String[] args){
-  familyChecks();long wall=at(0,9,0);LifeEngine life=new LifeEngine(0,new Random(1),"");
+  aquariumPlayChecks();familyChecks();long wall=at(0,9,0);LifeEngine life=new LifeEngine(0,new Random(1),"");
   AquariumLife tank=new AquariumLife(0,new Random(1));
   check(!tank.due(0,false,true)&&!tank.due(60*LifeEngine.MIN,true,true)&&!tank.due(60*LifeEngine.MIN,false,false),"casual visits require startup, idle and owner");
   tank.observe(life,0,true);tank.observe(life,100,true);tank.observe(life,900000,true);check(tank.activeMs==100,"stalled time not accrued");

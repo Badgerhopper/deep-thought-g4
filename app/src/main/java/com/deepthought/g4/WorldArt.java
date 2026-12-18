@@ -19,7 +19,7 @@ final class WorldArt {
   float touch=HandMotion.ease((5000-(now-tank.lastContact))/1700f)*HandMotion.ease((now-tank.touchAt)/650f);
   float eating=feed>=3&&feed<12?HandMotion.ease((feed-3)/1.5f)*HandMotion.ease((12-feed)/2):0;
   float dt=lastFrame<0?16:Math.max(1,Math.min(100,now-lastFrame));lastFrame=now;float ease=1-(float)Math.exp(-dt/450);followX+=(tank.touchX-followX)*ease;followY+=(tank.touchY-followY)*ease;float targetX=followX+(.48f-followX)*eating,targetY=followY+(.20f-followY)*eating;
-  for(int i=0;i<6;i++){tank.pose(t,i,Math.max(touch*.65f,eating),targetX,targetY,fishPose);System.arraycopy(fishPose,0,fishFrames,i*4,4);order[i]=i;}
+  for(int i=0;i<6;i++){tank.pose(t,i,Math.max(touch*.65f,eating),targetX,targetY,fishPose);tank.play.fish(i,now,fishPose);System.arraycopy(fishPose,0,fishFrames,i*4,4);order[i]=i;}
   for(int i=1;i<6;i++){int id=order[i],j=i-1;while(j>=0&&fishFrames[order[j]*4+2]>fishFrames[id*4+2]){order[j+1]=order[j];j--;}order[j+1]=id;}
   freshwater.habitat(c,w,h,tank.familyStage,t,fade);
   for(int n=0;n<6;n++){int i=order[n];System.arraycopy(fishFrames,i*4,fishPose,0,4);
@@ -33,10 +33,27 @@ final class WorldArt {
     hand(c,jarX+h*.043f,jarY+h*.015f,h*.021f,fade*reach);hand(c,pinchX,pinchY+HandMotion.adjust(feed*4,0)*h*.1f,h*.019f,fade*reach);}
    for(int i=0;i<10;i++){float age=feed-3.2f-i*.17f;if(age>=0&&age<5){float yy=h*(.17f+age*.075f),xx=w*(.48f+(i%3-1)*.012f+.009f*(float)Math.sin(age+i));color(0xffd9bd83);p.setAlpha(Math.round(fade*240*HandMotion.ease((5-age)/1.5f)));c.drawOval(xx-h*.002f,yy-h*.003f,xx+h*.002f,yy+h*.003f,p);}}
   }
+  playArt(c,w,h,now,tank);
   for(int i=0;i<5;i++){float age=(t*.045f+i*.19f)%1,x=w*(.10f+i*.19f)+tiltX*w*.02f;float y=h*(1-age);color(0x5588c1d0);p.setAlpha((int)(fade*55));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*.001f));c.drawCircle(x,y,h*(.003f+(i%2)*.002f),p);p.setStyle(Paint.Style.FILL);}
   if(now-tank.rippleAt<1200)ripple(c,w*tank.touchX,h*tank.touchY,h*.10f,(now-tank.rippleAt)/1200f,fade);
   p.setAlpha(255);p.setShader(null);
   if(tank.manual){color(0x779bb7bf);p.setStrokeWidth(h*.003f);c.drawLine(w-h*.075f,h*.035f,w-h*.035f,h*.075f,p);c.drawLine(w-h*.035f,h*.035f,w-h*.075f,h*.075f,p);}
+ }
+ void playArt(Canvas c,float w,float h,long now,AquariumLife tank){
+  AquariumPlay play=tank.play;if(!play.active())return;float t=play.age(now),e=play.envelope(now)*tank.fade(now);
+  if(play.kind==AquariumPlay.TAP){
+   float reach=HandMotion.ease(t/1.3f)*HandMotion.ease((5-t)/1.1f),x=w*(.5f+(play.targetX-.5f)*reach),y=h*(.68f+(play.targetY-.68f)*reach);
+   float tap=HandMotion.ease((t-1.4f)/.12f)*HandMotion.ease((1.9f-t)/.2f)+HandMotion.ease((t-2.5f)/.12f)*HandMotion.ease((3.0f-t)/.2f);
+   hand(c,x,y-h*.012f*tap,h*.022f,e);if(t>1.5f&&t<2.3f)ripple(c,w*play.targetX,h*play.targetY,h*.08f,(t-1.5f)/.8f,e);
+   if(t>2.6f&&t<3.4f)ripple(c,w*play.targetX,h*play.targetY,h*.08f,(t-2.6f)/.8f,e);
+  }else if(play.kind==AquariumPlay.CLEAN){
+   float reach=HandMotion.ease(t/1.2f)*HandMotion.ease((7-t)/1.2f),sweep=HandMotion.ease((t-1.2f)/3.6f),x=w*(.40f+.22f*sweep),y=h*(.40f+.025f*(float)Math.sin(sweep*Math.PI*4)),r=h*.032f;
+   for(int i=0;i<3;i++){float gone=HandMotion.ease((t-(2.0f+i*.8f))/.45f);color(0xff6c8a8c);p.setAlpha(Math.round(e*(1-gone)*100));c.drawOval(w*(.44f+i*.065f)-h*.009f,h*.39f-h*.005f,w*(.44f+i*.065f)+h*.009f,h*.39f+h*.005f,p);}
+   if(reach>0){color(0xff728d91);p.setAlpha(Math.round(e*220));c.drawOval(x-r,y-r*.65f,x+r,y+r*.65f,p);color(0xffb3c9c8);p.setAlpha(Math.round(e*240));c.drawOval(x-r*.82f,y-r*.54f,x+r*.86f,y+r*.40f,p);
+    color(0xff526e75);p.setAlpha(Math.round(e*120));p.setStrokeWidth(Math.max(1,h*.0015f));c.drawLine(x-r*.45f,y-r*.35f,x+r*.55f,y+r*.18f,p);
+    hand(c,x-r*.55f+HandMotion.adjust(t*8,0)*h*.08f,y+r*.70f,h*.021f,e*reach);}
+  }
+  p.setAlpha(255);p.setShader(null);p.setStyle(Paint.Style.FILL);
  }
  // Only scene entry/exit changes opacity. Distance is conveyed by size and layering.
  void glass(Canvas c,float w,float h,float fade){
