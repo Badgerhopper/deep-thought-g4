@@ -4,7 +4,7 @@ import android.media.AudioFormat;
 import android.media.MediaRecorder;
 final class SoundAwareness {
  interface Listener {void sound(int kind);}
- volatile boolean running;volatile String status="Off";volatile double level,baseline=.008;
+ volatile long sampledAt=-1;volatile boolean running;volatile String status="Off";volatile double level,baseline=.008;
  private long nextAttempt;private AudioRecord recorder;private Thread thread;
  synchronized void start(Listener listener){
   if(thread!=null||android.os.SystemClock.uptimeMillis()<nextAttempt)return;nextAttempt=android.os.SystemClock.uptimeMillis()+30000;
@@ -21,7 +21,7 @@ final class SoundAwareness {
     while(running){
      int count=mic.read(samples,0,samples.length);if(count<=0)break;
      double power=0;for(int i=0;i<count;i++){double x=samples[i]/32768.;power+=x*x;}
-     level=Math.sqrt(power/count);long now=android.os.SystemClock.uptimeMillis();
+     level=Math.sqrt(power/count);long now=android.os.SystemClock.uptimeMillis();sampledAt=now;
      int event=detector.sample(level,now);baseline=detector.baseline;
      if(event!=0&&running)listener.sound(event);
      status=now-detector.began>=5000?"Listening (local levels only)":"Calibrating";

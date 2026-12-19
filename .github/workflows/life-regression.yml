@@ -31,3 +31,9 @@ jobs:
 
       - name: Check hobby preparation concurrency (not visual rendering)
         run: python3 tools/test_hobby_layer.py
+
+      - name: Check little-world progression and interaction
+        run: |
+          javac --release 8 -d /tmp/life-tests app/src/main/java/com/deepthought/g4/LittleWorld.java app/src/main/java/com/deepthought/g4/BeatAwareness.java app/src/main/java/com/deepthought/g4/EyeAct.java app/src/main/java/com/deepthought/g4/EmotionStories.java app/src/main/java/com/deepthought/g4/Core.java app/src/main/java/com/deepthought/g4/LifeEngine.java tests/com/deepthought/g4/LittleWorldRegression.java
+          java -cp /tmp/life-tests com.deepthought.g4.LittleWorldRegression
+          python3 tools/test_little_world.py
