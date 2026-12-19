@@ -1,0 +1,69 @@
+name: Clean obsolete APK downloads
+on:
+  push:
+    branches: [maintenance/apk-artifact-cleanup]
+    paths: [.github/workflows/cleanup-obsolete-apks.yml]
+permissions:
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Delete only the reviewed obsolete APK artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DELETE_IDS: '[17182911878,17160127299,17158784947,17156184014,17158232257,17157395994,17156514396,17153114059,17153530317,17148656698,17150000368,17148836077,17148851157,17148126998,17148865945,17149001380,17149155520,17148238035,17148640789,17139716353,17140160922,17139391468,17138688570,17139601519,17138613637,17137924490,17138727936,17139586099,17139476223,17138400859,17136429591,17136169911,17137978155,17136354324,17136409489,17136004816,17133549947,17131944229,17131804184,17133804431,17134455787,17132423403,17131617817,17131362988,17131537376,17129864049,17132185266,17131058989,17131213494,17128464953,17131690281,17129664069,17128724449,17131446510,17128864118,17131431250,17130632807,17130254535,17129867428,17129512572,17129652529,17129691895,17129213858,17130375593,17130340468,17129905721,17128768256,17129795705,17128911256,17128128900,17127723970,17126027960,17125799762,17126417254,17127461118,17127575588,17126237483,17125129516,17124988504,17125289445,17126915485,17124747524,17123898621,17124631729,17124083374,17123282968,17124023312,17123789013,17122896796,17123985851,17123116619,17123547326,17121494067,17122077100,17120549698,17122316055,17120614419,17120386399,17119831506,17121040483,17120150482,17119082868,17119303850,17118557098,17117622634,17116823194,17116963047,17116313499,17115454561,17116208279,17117160457,17115883729,17116985411,17065533643,17065742641,17065208616,17067050676,17066481351,17065262804,17065597839,17066017840,17065257698,17065043392,17064064709,17065092584,17065981907,17065136825,17065491248,17064898535,17064839488,17065850804,17064942816,17066200237,17066020377,17066195304,17065390684,17063922455,17062579128,17063573548,17063655602,17061973226,17063160002,17060793124,17060781017,17041113118,17033793409,17030946108,17022188765,17021983423,17023231331,17018390228,17010853710,17007755100,17005407434,17002163408,17001130884,16998498669]'
+          KEEP_IDS: '[17185283632,17186157342,17182664403]'
+          CUTOFF: '2026-12-18T01:08:04Z'
+        run: |
+          python3 - <<'PY'
+          import json,os,time,urllib.request,urllib.error
+          repo=os.environ["GITHUB_REPOSITORY"]
+          base=os.environ["GITHUB_API_URL"]+"/repos/"+repo
+          headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}
+          def api(path,method="GET"):
+              req=urllib.request.Request(base+path,headers=headers,method=method)
+              with urllib.request.urlopen(req,timeout=30) as response:
+                  body=response.read()
+                  return json.loads(body) if body else None
+          keep=set(json.loads(os.environ["KEEP_IDS"]))
+          requested=json.loads(os.environ["DELETE_IDS"])
+          artifacts={}
+          page=1
+          while True:
+              batch=api("/actions/artifacts?per_page=100&page="+str(page))["artifacts"]
+              artifacts.update({a["id"]:a for a in batch})
+              if len(batch)<100:break
+              page+=1
+          for artifact_id in keep:
+              assert artifact_id in artifacts,"Retained APK is missing"
+          deleted=[];removed_bytes=0
+          for artifact_id in requested:
+              assert artifact_id not in keep
+              artifact=artifacts.get(artifact_id)
+              if artifact is None:
+                  print("Already absent:",artifact_id,flush=True)
+                  continue
+              assert artifact["name"]=="DeepThought-G4-debug","Unexpected artifact name"
+              assert artifact["created_at"]<os.environ["CUTOFF"],"Artifact is newer than the reviewed cutoff"
+              api("/actions/artifacts/"+str(artifact_id),"DELETE")
+              deleted.append(artifact_id);removed_bytes+=artifact["size_in_bytes"]
+              print("Deleted obsolete APK:",artifact_id,flush=True)
+              time.sleep(1)
+          remaining={}
+          page=1
+          while True:
+              batch=api("/actions/artifacts?per_page=100&page="+str(page))["artifacts"]
+              remaining.update({a["id"]:a for a in batch})
+              if len(batch)<100:break
+              page+=1
+          assert keep.issubset(remaining),"A retained APK disappeared"
+          assert not set(requested).intersection(remaining),"Some reviewed obsolete APKs remain"
+          result={"deleted_count":len(deleted),"deleted_bytes":removed_bytes,"kept_ids":sorted(keep),"remaining_count":len(remaining)}
+          print("CLEANUP_RESULT="+json.dumps(result),flush=True)
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"w") as output:
+              output.write("Removed "+str(len(deleted))+" obsolete APK downloads ("+str(round(removed_bytes/1e9,2))+" GB). Kept the three newest successful APK packages. Source code and build logs were not deleted.")
+          PY
