@@ -1,0 +1,75 @@
+name: Prepare G4 APK draft download
+on:
+  push:
+    branches: [maintenance/apk-draft-download]
+    paths: [.github/workflows/apk-draft-download.yml]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 33377ced73817ada0c2ac8d4d257007910c537ae
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install SDK
+        shell: pwsh
+        run: |
+          $sdk = Join-Path $env:ANDROID_HOME "cmdline-tools/latest/bin/sdkmanager.bat"
+          & $sdk "platforms;android-35" "build-tools;35.0.0"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare verified neural models
+        shell: pwsh
+        run: ./tools/Prepare-Neural.ps1
+      - name: Core tests
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force test-classes
+          javac -d test-classes app/src/main/java/com/deepthought/g4/Core.java tests/CoreTests.java app/src/main/java/com/deepthought/g4/LifeEngine.java tests/LifeTests.java
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          java -cp test-classes com.deepthought.g4.CoreTests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          java -cp test-classes com.deepthought.g4.LifeTests
+      - name: Restore permanent signing key if configured
+        shell: pwsh
+        env:
+          DT_KEY: ${{ secrets.DT_DEBUG_KEY_BASE64 }}
+        run: |
+          if ($env:DT_KEY) {
+            $dir = Join-Path $env:USERPROFILE ".android"
+            New-Item -ItemType Directory -Force $dir | Out-Null
+            [IO.File]::WriteAllBytes((Join-Path $dir "debug.keystore"), [Convert]::FromBase64String($env:DT_KEY))
+          } else { throw "Permanent signing key is required for an update APK." }
+      - name: Build APK
+        run: .\gradlew.bat assembleDebug --no-daemon --stacktrace
+      - name: Attach APK to an unpublished draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "g4-v0.19.2-build170"
+          $apk = "DeepThought-G4-v0.19.2.apk"
+          Copy-Item "app/build/outputs/apk/debug/app-debug.apk" $apk
+          $notes = @"
+          Test APK for the LG G4, built from commit 33377ced73817ada0c2ac8d4d257007910c537ae.
+          Includes aquarium Studio preview fixes and fourteen new little-world previews, persistent projects and keepsakes, touch challenges and physical comedy.
+          Existing regression checks passed. LG G4 visual and performance testing is still needed.
+          Install as an update over the existing app to preserve enrollment, preferences and saved progress.
+          "@
+          $notes | Set-Content -Encoding utf8 "draft-notes.txt"
+          $existing = gh release view $tag --repo $env:GITHUB_REPOSITORY --json isDraft,targetCommitish
+          if ($LASTEXITCODE -eq 0) {
+            $release = $existing | ConvertFrom-Json
+            if (-not $release.isDraft -or $release.targetCommitish -ne "33377ced73817ada0c2ac8d4d257007910c537ae") { throw "Refusing to change an unexpected or published release." }
+            gh release upload $tag $apk --clobber --repo $env:GITHUB_REPOSITORY
+          } else {
+            gh release create $tag $apk --draft --target "33377ced73817ada0c2ac8d4d257007910c537ae" --title "Deep Thought G4 v0.19.2 - test build" --notes-file "draft-notes.txt" --repo $env:GITHUB_REPOSITORY
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Draft APK attachment failed." }
+          Get-FileHash $apk -Algorithm SHA256
+          gh release view $tag --repo $env:GITHUB_REPOSITORY --json url,assets,isDraft,targetCommitish,tagName
+          if ($LASTEXITCODE -ne 0) { throw "Draft download verification failed." }
