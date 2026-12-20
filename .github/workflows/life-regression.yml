@@ -42,3 +42,9 @@ jobs:
         run: |
           javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/GlassInvitation.java tests/com/deepthought/g4/PolishRegression.java
           java -cp /tmp/life-tests com.deepthought.g4.PolishRegression
+
+      - name: Check expressive face timing and texture reuse
+        run: |
+          javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/FaceExpression.java tests/com/deepthought/g4/FaceExpressionRegression.java
+          java -cp /tmp/life-tests com.deepthought.g4.FaceExpressionRegression
+          python3 tools/test_face_rendering.py
