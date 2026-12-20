@@ -21,6 +21,10 @@ public class LittleWorldDrawingRegression {
 main=(root/'app/src/main/java/com/deepthought/g4/MainActivity.java').read_text()
 for text in ['LittleWorld.studioKind(i)','face.startLittleWorld(worldPreview,true)','littleWorld.tick(brain,now,wallTime','littleWorld.choose(brain,now,wallTime,busy,known)','littleArt.front(c,w,h,littleWorld,now)','littleWorld.catchEye(hit,now)','!littleWorld.busy()']:
  assert text in main,text
+for text in ['glassInvitation.tap(downX/h,downY/h,now,glassTapEligible)','if(kind!=TouchPlay.TAP)glassInvitation.cancel()','hit=true;glassInvitation.cancel()','fingers==0&&glassInvitation.singleDue(now)','face.showSomething()','face.aquarium.feedingStatus(']:
+ assert text in main,text
+assert main.index('if(aquarium.shouldVisit(')<main.index('int worldChoice='), 'feeding should take the first idle opportunity'
+
 with tempfile.TemporaryDirectory() as directory:
  work=Path(directory);graphics=work/'android/graphics';graphics.mkdir(parents=True);files=[]
  for name,body in stubs.items():

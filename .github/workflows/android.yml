@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -41,11 +41,41 @@ jobs:
             $dir = Join-Path $env:USERPROFILE ".android"
             New-Item -ItemType Directory -Force $dir | Out-Null
             [IO.File]::WriteAllBytes((Join-Path $dir "debug.keystore"), [Convert]::FromBase64String($env:DT_KEY))
-          } else { Write-Warning "Temporary signing key; updates require permanent key setup." }
+          } else { throw "Permanent signing key is required for an update APK." }
       - name: Build APK
         run: .\gradlew.bat assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: DeepThought-G4-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 2
+      - name: Prepare direct APK download as an unpublished draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = "0.19.3"
+          $tag = "g4-v$version-$($env:GITHUB_SHA.Substring(0,7))"
+          $apk = "DeepThought-G4-v$version.apk"
+          Copy-Item "app/build/outputs/apk/debug/app-debug.apk" $apk
+          $notes = @"
+          LG G4 companion polish update, built from commit $env:GITHUB_SHA.
+          Adds clearer play invitations, a response pause, gentle scene endings, double-tap empty-glass performances, deeper welcome-backs, and feeding status in Life Journal.
+          Install as an update over the existing app to retain enrollment, settings and saved progress.
+          Phone visual and performance testing remains necessary.
+          "@
+          $notes | Set-Content -Encoding utf8 "draft-notes.txt"
+          $existing = gh release view $tag --repo $env:GITHUB_REPOSITORY --json isDraft,targetCommitish
+          if ($LASTEXITCODE -eq 0) {
+            $release = $existing | ConvertFrom-Json
+            if (-not $release.isDraft -or $release.targetCommitish -ne $env:GITHUB_SHA) { throw "Refusing to change a published release or different build." }
+            gh release upload $tag $apk --clobber --repo $env:GITHUB_REPOSITORY
+          } else {
+            gh release create $tag $apk --draft --target $env:GITHUB_SHA --title "Deep Thought G4 v$version - polish update" --notes-file "draft-notes.txt" --repo $env:GITHUB_REPOSITORY
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Draft APK attachment failed." }
+          Get-FileHash $apk -Algorithm SHA256
+          gh release view $tag --repo $env:GITHUB_REPOSITORY --json url,assets,isDraft,targetCommitish,tagName
+          if ($LASTEXITCODE -ne 0) { throw "Draft verification failed." }

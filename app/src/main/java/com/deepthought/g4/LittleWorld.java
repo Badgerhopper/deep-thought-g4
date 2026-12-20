@@ -4,19 +4,23 @@ import java.util.*;
 final class LittleWorld {
  static final int EXPEDITION=111,PROJECT=112,FOLLOW=113,DODGE=114,STARE=115,COLLECTION=116,FREEZE=117,CORNER=118,GLASS=119,REFLECTION=120,CONDUCT=121,WELCOME=122,MISHAP=123,PRANK=124;
  final Random random;final BeatAwareness beat=new BeatAwareness();
- int requested,id,lastId,item,stage,outcome,actionFrames;boolean preview,touching,engaged,ownerEver,ownerWas,returnPending,windingDown;
- long visibleSince=-1,started=-1,lastFrame=-1,next,ownerSince=-1,lastOwner=-1,returnAt=-1,resultAt=-1,windDownAt=-1;
+ int requested,id,lastId,item,stage,outcome,actionFrames;boolean preview,touching,engaged,ownerEver,ownerWas,returnPending,windingDown,invitationPassed,welcomeHasProject,welcomeHasItem;
+ long visibleSince=-1,started=-1,lastFrame=-1,next,ownerSince=-1,lastOwner=-1,returnAt=-1,resultAt=-1,windDownAt=-1,invitationAt=-1;
  float pointerX=.5f,pointerY=.5f,travel;String status="Idle";
  LittleWorld(long now,Random r){random=r;next=now+(4+r.nextInt(4))*LifeEngine.MIN;}
  static boolean valid(int id){return id>=111&&id<=124;}
  static int studioKind(int row){return row>=43&&row<=56?111+row-43:0;}
- static int duration(int id){switch(id){case EXPEDITION:return 18;case PROJECT:return 16;case FOLLOW:case DODGE:return 16;case STARE:return 13;case COLLECTION:return 12;case FREEZE:return 11;case CORNER:return 13;case GLASS:return 12;case REFLECTION:return 14;case CONDUCT:return 12;case WELCOME:return 12;case MISHAP:return 14;case PRANK:return 16;default:return 0;}}
- static String name(int id){String[] n={"Distant discovery","Workbench project","Follow my hand","Catch me","Staring contest","Show a keepsake","Frozen prank","Around the corner","At the glass","Chasing a reflection","A little conducting","Look what I made","A small mishap","A secret performance"};return valid(id)?n[id-111]:"Little world";}
+ static int duration(int id){switch(id){case EXPEDITION:return 18;case PROJECT:return 16;case FOLLOW:case DODGE:return 16;case STARE:return 13;case COLLECTION:return 12;case FREEZE:return 11;case CORNER:return 13;case GLASS:return 12;case REFLECTION:return 14;case CONDUCT:return 12;case WELCOME:return 14;case MISHAP:return 14;case PRANK:return 16;default:return 0;}}
+ static final String[] NAMES={"Distant discovery","Workbench project","Follow my hand","Catch me","Staring contest","Show a keepsake","Frozen prank","Around the corner","At the glass","Chasing a reflection","A little conducting","Look what I made","A small mishap","A secret performance"};
+ static String name(int id){return valid(id)?NAMES[id-111]:"Little world";}
  static long date(long wall){Calendar c=Calendar.getInstance();c.setTimeInMillis(wall);return c.get(Calendar.YEAR)*1000L+c.get(Calendar.DAY_OF_YEAR);}
  static float ease(float x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
  static float hold(float t,float a,float b){return ease((t-a)/.7f)*ease((b-t)/.9f);}
  boolean busy(){return requested!=0||id!=0;}
  boolean game(){return id==FOLLOW||id==DODGE||id==STARE;}
+ boolean inviting(long now){return game()&&outcome==0&&!invitationPassed&&age(now)<2.3f;}
+ int fromGlass(LifeEngine life){int[] pool={FREEZE,CORNER,GLASS,REFLECTION,FOLLOW,DODGE};double total=0;for(int k:pool)if(k!=lastId)total+=life.behaviorWeight(k);double roll=random.nextDouble()*total;for(int k:pool)if(k!=lastId){roll-=life.behaviorWeight(k);if(roll<0)return k;}return GLASS;}
+ float propExit(long now){return ease((duration(id)-age(now))/1.8f);}
  float age(long now){return started<0?0:windingDown?duration(id)-2+Math.max(0,(now-windDownAt)/1000f):Math.max(0,(now-started)/1000f);}
  void request(int kind,boolean demo,long now){if(!valid(kind))return;cancel("Replaced");requested=kind;preview=demo;status="Waiting for display";lastFrame=now;}
  void observeOwner(boolean owner,long now){
@@ -27,12 +31,18 @@ final class LittleWorld {
  boolean tick(LifeEngine life,long now,long wall,boolean visible,boolean blocked){
   if(blocked){cancel("Interrupted");return false;}
   if(requested!=0){if(!visible){visibleSince=-1;return false;}if(visibleSince<0)visibleSince=now;if(now-visibleSince<450)return false;
-   id=requested;requested=0;started=lastFrame=now;item=(int)Math.max(0,Math.min(7,life.num("world.favorite",0)));stage=(int)Math.max(0,Math.min(5,life.num("world.stage",0)));outcome=0;engaged=touching=windingDown=false;travel=0;actionFrames=0;resultAt=-1;
-   if(id==EXPEDITION)item=random.nextInt(8);if(id==WELCOME&&stage==0&&life.num("world.finished",0)>0)stage=6;status=name(id);if(!preview){life.beginBehavior(id,wall);life.lastMajor=wall;}
+   id=requested;requested=0;started=lastFrame=now;item=(int)Math.max(0,Math.min(7,life.num("world.favorite",0)));stage=(int)Math.max(0,Math.min(5,life.num("world.stage",0)));outcome=0;engaged=touching=windingDown=invitationPassed=false;invitationAt=-1;travel=0;actionFrames=0;resultAt=-1;
+   if(id==EXPEDITION)item=random.nextInt(8);if(id==WELCOME&&stage==0&&life.num("world.finished",0)>0)stage=6;welcomeHasProject=stage>0;welcomeHasItem=life.num("world.items",0)!=0;status=name(id);if(!preview){life.beginBehavior(id,wall);life.lastMajor=wall;}
   }
   if(id==0)return false;
   long delta=Math.max(0,now-lastFrame),held=visible?Math.max(0,delta-200):delta;started+=held;if(windingDown)windDownAt+=held;lastFrame=now;
-  if(!visible)return false;
+  if(!visible){if(invitationAt>=0)invitationAt+=delta;return false;}
+  if(game()&&!invitationPassed&&outcome==0){
+   if(touching){invitationPassed=true;}
+   else if(age(now)>=2){if(invitationAt<0)invitationAt=now;
+    long remaining=2500-(now-invitationAt);if(remaining>0)started+=Math.min(Math.max(0,now-started-2000),Math.min(delta,200));else invitationPassed=true;
+   }
+  }
   float t=age(now);if(id==STARE&&t>=7&&outcome==0){outcome=1;resultAt=now;}
   if(id==CONDUCT&&t>4&&!preview&&!windingDown&&!beat.ready(now)){windDownAt=now;windingDown=true;}
   if(age(now)<duration(id))return false;
@@ -72,7 +82,7 @@ final class LittleWorld {
   if(k>=MISHAP&&(life.num("sharedDays",0)<3||life.num("sharedDays",0)-life.num("world.rareDay",-3)<3))return false;
   return true;
  }
- void down(float x,float y,long now){pointerX=x;pointerY=y;touching=true;travel=0;if(age(now)>=1.5f&&id==STARE&&outcome==0){outcome=2;resultAt=now;}}
+ void down(float x,float y,long now){invitationPassed=true;pointerX=x;pointerY=y;touching=true;travel=0;if(age(now)>=1.5f&&id==STARE&&outcome==0){outcome=2;resultAt=now;}}
  void catchEye(boolean hit,long now){if(hit&&id==DODGE&&age(now)>=1.5f&&outcome==0){outcome=1;resultAt=now;}}
  void move(float x,float y){travel+=(float)Math.hypot(x-pointerX,y-pointerY);pointerX=x;pointerY=y;}
  void up(long now,boolean canceled){touching=false;if(canceled)return;if(game()&&age(now)>1.5f){engaged=true;if(id==FOLLOW&&travel>.10f){outcome=1;resultAt=now;}}else if(!game())engaged=true;}
@@ -84,7 +94,8 @@ final class LittleWorld {
    case FOLLOW:if(touching){e.dx=Math.max(-.23f,Math.min(.23f,(pointerX-.5f)*.55f));e.dy=Math.max(-.16f,Math.min(.16f,(pointerY-.5f)*.4f));}else e.dx=.12f*(float)Math.sin(t*1.3f)*f;e.right=1-.35f*hold(t,1,3);if(outcome==1)e.laugh((now-resultAt)/1000f,0,2.5f);break;
    case DODGE:e.dx=(touching?(pointerX>.5f?-.20f:.20f):.15f*(float)Math.sin(t*1.5f))*f;e.dy=-.06f*(float)Math.abs(Math.sin(t*2))*f;if(outcome==1){e.left=e.right=.45f;e.laugh((now-resultAt)/1000f,.4f,2.7f);}break;
    case STARE:e.left=e.right=1+.15f*hold(t,1,5);if(outcome!=0)e.laugh((now-resultAt)/1000f,.7f,3.5f);else e.dy=-.02f*hold(t,3,6);break;
-   case COLLECTION:case WELCOME:e.dy=.11f*hold(t,1,5)-.04f*hold(t,6,10);e.dx=-.09f*hold(t,2,4);e.left=e.right=1-.4f*hold(t,7,10.5f);break;
+   case COLLECTION:e.dy=.11f*hold(t,1,5)-.04f*hold(t,6,10);e.dx=-.09f*hold(t,2,4);e.left=e.right=1-.4f*hold(t,7,10.5f);break;
+   case WELCOME:e.left=e.right=1+.18f*hold(t,.3f,3)-.35f*hold(t,8,11);e.dy=.11f*hold(t,4,7)-.035f*hold(t,8,11);e.dx=-.065f*hold(t,4,6);e.asym=.018f*hold(t,6.5f,8);break;
    case FREEZE:e.dx=.07f*ease(t/.7f);if(t>6){e.right=1-.85f*hold(t,6.2f,7.2f);e.laugh(t,7.5f,10.5f);}break;
    case CORNER:e.dx=.96f*ease(t/2)-.32f*hold(t,4,7)-.96f*ease((t-8)/3);e.right=1-.8f*hold(t,4,7);e.laugh(t,10,12.7f);break;
    case GLASS:e.dy=.08f*hold(t,1,6);e.left=e.right=1-.45f*hold(t,2,6);e.dy-=.06f*hold(t,6.3f,7.2f);e.left=e.right=1+.30f*hold(t,6.3f,7.2f)-.4f*end;e.laugh(t,8.2f,11.5f);break;
@@ -93,9 +104,11 @@ final class LittleWorld {
    case MISHAP:e.dy=.13f*hold(t,2,6);e.left=e.right=1+.35f*hold(t,5,6.5f);e.dx=-.12f*hold(t,7,10);e.right=1-.6f*hold(t,8,10);e.laugh(t,11,13.7f);break;
    case PRANK:e.dx=.18f*(float)Math.sin(t*.8f)*hold(t,2,11);e.left=e.right=1-.7f*hold(t,7,9);e.laugh(t,12,15.7f);break;
   }
+  if(inviting(now)){float invite=hold(t,.3f,2.8f);e.dx*=.35f;e.dy=-.025f*invite;e.left=1+.14f*invite;e.right=1-.18f*invite;}
+  float settle=ease((t-(duration(id)-1.8f))/1.8f);e.dx*=1-settle;e.dy*=1-settle;e.asym*=1-settle;e.left=1+(e.left-1)*(1-settle);e.right=1+(e.right-1)*(1-settle);e.scale=1+(e.scale-1)*(1-settle);e.light=1+(e.light-1)*(1-settle);
  }
- float distance(long now){float t=age(now);if(id==EXPEDITION)return 1-.92f*ease(t/4)+.92f*ease((t-10)/4);if(id==PRANK)return 1-.80f*ease(t/4)+.98f*ease((t-8)/1.3f)-.18f*ease((t-10)/2);if(id==GLASS)return 1+.20f*hold(t,1,6)-.10f*hold(t,6,8);return 1;}
+ float distance(long now){float t=age(now);if(id==WELCOME)return .45f+.55f*ease(t/3);if(id==EXPEDITION)return 1-.92f*ease(t/4)+.92f*ease((t-10)/4);if(id==PRANK)return 1-.80f*ease(t/4)+.98f*ease((t-8)/1.3f)-.18f*ease((t-10)/2);if(id==GLASS)return 1+.20f*hold(t,1,6)-.10f*hold(t,6,8);return 1;}
  boolean laughing(long now){float t=age(now);if(game()&&outcome!=0&&resultAt>=0)return now-resultAt>700&&now-resultAt<2600;return id==EXPEDITION&&t>15&&t<17.7f||id==FREEZE&&t>7.5f&&t<10.5f||id==CORNER&&t>10&&t<12.7f||id==GLASS&&t>8.2f&&t<11.5f||id==REFLECTION&&t>11&&t<13.7f||id==MISHAP&&t>11&&t<13.7f||id==PRANK&&t>12&&t<15.7f;}
- String prompt(long now){if(id==FOLLOW)return outcome==1?"Got it!":"Move a finger across the glass";if(id==DODGE)return outcome==1?"You caught me!":"Try to catch me";if(id==STARE)return outcome==1?"I blinked!":outcome==2?"Another round sometime?":"Staring contest · tap if you blink";return preview?name(id):"";}
+ String prompt(long now){if(inviting(now))return "Want to play?";if(id==FOLLOW)return outcome==1?"Got it!":"Move a finger across the glass";if(id==DODGE)return outcome==1?"You caught me!":"Try to catch me";if(id==STARE)return outcome==1?"I blinked!":outcome==2?"Another round sometime?":"Staring contest · tap if you blink";return preview?name(id):"";}
  String summary(LifeEngine life){return status+"; action frames "+actionFrames+"\nWorkbench: "+life.num("world.stage",0)+"/6; finished "+life.num("world.finished",0)+"\nKeepsakes: "+Long.bitCount(life.num("world.items",0))+"/8; shared moments "+life.num("world.engaged",0);}
 }

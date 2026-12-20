@@ -29,6 +29,40 @@ final class AquariumLife {
   long day=SurpriseEngine.day(wall);if(life.num("aquarium.feedDay",-1)==day&&life.num("aquarium.feedCount",0)>=2)return false;
   long last=life.num("aquarium.lastFeed",0);return last==0||wall-last>=120*LifeEngine.MIN;
  }
+ long nextFeeding(LifeEngine life,long wall){
+  if(life.num("aquarium.feedingEnabled",1)==0)return -1;
+  Calendar day=Calendar.getInstance();day.setTimeInMillis(wall);day.set(Calendar.HOUR_OF_DAY,0);day.set(Calendar.MINUTE,0);day.set(Calendar.SECOND,0);day.set(Calendar.MILLISECOND,0);
+  long earliest=Long.MAX_VALUE,last=life.num("aquarium.lastFeed",0);int workStart=(int)life.num("aquarium.workStart",420),workEnd=(int)life.num("aquarium.workEnd",960),second=(int)life.num("aquarium.feedMinute1",780),first=(int)life.num("aquarium.feedMinute0",540);
+  for(int d=0;d<8;d++,day.add(Calendar.DAY_OF_YEAR,1)){
+   int weekday=day.get(Calendar.DAY_OF_WEEK)-1;if((life.num("aquarium.workDays",62)&(1L<<weekday))==0)continue;
+   boolean today=SurpriseEngine.day(day.getTimeInMillis())==SurpriseEngine.day(wall);
+   if(today&&life.num("aquarium.feedDay",-1)==SurpriseEngine.day(wall)&&life.num("aquarium.feedCount",0)>=2)continue;
+   long mask=today?fedMask(life,wall):0;
+   for(int i=0;i<2;i++){if((mask&(1L<<i))!=0)continue;int minute=Math.max(workStart,i==0?first:second),end=Math.min(workEnd,i==0?second:workEnd);if(minute<0||end>1440||end<=minute)continue;
+    Calendar start=(Calendar)day.clone(),finish=(Calendar)day.clone();start.add(Calendar.MINUTE,minute);finish.add(Calendar.MINUTE,end);
+    long candidate=Math.max(wall,start.getTimeInMillis());if(last>0)candidate=Math.max(candidate,last+120*LifeEngine.MIN);
+    if(candidate<finish.getTimeInMillis())earliest=Math.min(earliest,candidate);
+   }
+  }return earliest==Long.MAX_VALUE?-1:earliest;
+ }
+ String feedingStatus(LifeEngine life,long wall,long now,boolean quiet,boolean foreground,boolean occupied){
+  int current=slot(life,wall);long mask=fedMask(life,wall);
+  Calendar clock=Calendar.getInstance();clock.setTimeInMillis(wall);int minute=clock.get(Calendar.HOUR_OF_DAY)*60+clock.get(Calendar.MINUTE);
+  String morning=(mask&1)!=0?"Started":minute>=(int)life.num("aquarium.feedMinute1",780)?"Not fed in morning slot":"Not yet";
+  String afternoon=(mask&2)!=0?"Started":minute>=(int)life.num("aquarium.workEnd",960)?"Not fed in afternoon slot":"Not yet";
+  boolean workToday=(life.num("aquarium.workDays",62)&(1L<<(clock.get(Calendar.DAY_OF_WEEK)-1)))!=0;if(!workToday){if((mask&1)==0)morning="Not scheduled";if((mask&2)==0)afternoon="Not scheduled";}
+  String state;
+  if(life.num("aquarium.feedingEnabled",1)==0)state="Feeding paused";
+  else if(started>=0&&(preview||studioPreview.pending()||studioPreview.running()))state="Studio preview; meal records unchanged";
+  else if(started>=0&&feedAt>=0&&now-feedAt<14000)state="Feeding now";
+  else if(canFeed(life,wall))state=!foreground?"Due; app must be open":quiet?"Due; waiting for quiet mode to end":occupied?"Due; waiting for an idle moment":"Due; ready for next idle moment";
+  else if(current>=0&&(mask&(1L<<current))==0)state="Waiting for safe spacing between meals";
+  else state="Waiting for next scheduled feeding";
+  long next=nextFeeding(life,wall);String nextText=next<0?"Paused or no eligible slot":next<=wall?"Due now":new java.text.SimpleDateFormat("EEE h:mm a",java.util.Locale.US).format(new Date(next));
+  return "Meals today — "+new java.text.SimpleDateFormat("h:mm a",java.util.Locale.US).format(mealClock(wall,(int)life.num("aquarium.feedMinute0",540)))+": "+morning+"; "+new java.text.SimpleDateFormat("h:mm a",java.util.Locale.US).format(mealClock(wall,(int)life.num("aquarium.feedMinute1",780)))+": "+afternoon+"\n"+state+"\nNext feeding: "+nextText+" (phone local time; app running)\nA meal is recorded when the real feeding starts.";
+ }
+ Date mealClock(long wall,int minute){Calendar c=Calendar.getInstance();c.setTimeInMillis(wall);c.set(Calendar.HOUR_OF_DAY,0);c.set(Calendar.MINUTE,0);c.set(Calendar.SECOND,0);c.set(Calendar.MILLISECOND,0);c.add(Calendar.MINUTE,minute);return c.getTime();}
+
  boolean due(long now,boolean busy,boolean owner){return started<0&&!busy&&owner&&now>=nextVisit;}
  void start(LifeEngine life,long now,long wall,boolean manual,boolean preview){
   studioPreview.reset();play.enter(now);demoPlay=false;familyStage=AquariumFamily.stage(life);this.manual=manual;this.preview=preview;started=now;feedAt=-1;feeding=false;nextVisit=now+(long)Math.max(20*LifeEngine.MIN,Math.min(90*LifeEngine.MIN,35*LifeEngine.MIN/life.behaviorWeight(109)));

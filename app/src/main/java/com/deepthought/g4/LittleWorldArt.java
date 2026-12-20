@@ -2,12 +2,13 @@ package com.deepthought.g4;
 import android.graphics.*;
 /** Native-pixel curved props and independent hands. Reused shaders/paths, no offscreen buffers or mesh sorts. */
 final class LittleWorldArt {
+ float opacity=1;
  final Paint p=new Paint(3);final Path path=new Path();final Matrix matrix=new Matrix();final float[] values=new float[9];
  final Shader metal=new LinearGradient(-1,-1,1,1,new int[]{0xff536675,0xffdce8dc,0xff728c9b,0xff263e50},null,Shader.TileMode.CLAMP);
  final Shader hand=new LinearGradient(-1,-1,.7f,1,new int[]{0xffefffff,0xff9be0df,0xff3b747d},null,Shader.TileMode.CLAMP);
- void color(int color){p.setShader(null);p.setColor(color);p.setStyle(Paint.Style.FILL);}
- void shade(Shader shader,float x,float y,float sx,float sy){values[0]=sx;values[1]=0;values[2]=x;values[3]=0;values[4]=sy;values[5]=y;values[6]=values[7]=0;values[8]=1;matrix.setValues(values);shader.setLocalMatrix(matrix);p.setShader(shader);p.setColor(0xffffffff);p.setStyle(Paint.Style.FILL);}
- void dot(Canvas c,float x,float y,float r){shade(hand,x,y,r,r);c.drawOval(x-r,y-r,x+r,y+r,p);p.setShader(null);color(0x88ffffff);c.drawOval(x-r*.45f,y-r*.63f,x+r*.28f,y-r*.35f,p);}
+ void color(int color){p.setShader(null);p.setColor((color&0xffffff)|((int)((color>>>24)*opacity)<<24));p.setStyle(Paint.Style.FILL);}
+ void shade(Shader shader,float x,float y,float sx,float sy){values[0]=Math.max(.001f,sx);values[1]=0;values[2]=x;values[3]=0;values[4]=Math.max(.001f,sy);values[5]=y;values[6]=values[7]=0;values[8]=1;matrix.setValues(values);shader.setLocalMatrix(matrix);p.setShader(shader);p.setColor(((int)(255*opacity)<<24)|0xffffff);p.setStyle(Paint.Style.FILL);}
+ void dot(Canvas c,float x,float y,float r){if(r<=.01f)return;shade(hand,x,y,r,r);c.drawOval(x-r,y-r,x+r,y+r,p);p.setShader(null);color(0x88ffffff);c.drawOval(x-r*.45f,y-r*.63f,x+r*.28f,y-r*.35f,p);}
  void orb(Canvas c,float x,float y,float r,int tint){color(0x55222e38);c.drawOval(x-r*1.1f,y+r*.65f,x+r*1.2f,y+r*1.1f,p);shade(metal,x,y,r,r);c.drawOval(x-r,y-r,x+r,y+r,p);color(tint);c.drawOval(x-r*.55f,y-r*.62f,x+r*.65f,y+r*.40f,p);color(0xaaffffff);c.drawOval(x-r*.4f,y-r*.58f,x+r*.12f,y-r*.3f,p);}
  void line(Canvas c,float x,float y,float xx,float yy,float stroke,int tint){color(tint);p.setStrokeWidth(stroke);c.drawLine(x,y,xx,yy,p);}
  void back(Canvas c,float w,float h,LittleWorld s,long now){
@@ -40,17 +41,26 @@ final class LittleWorldArt {
  }
  void front(Canvas c,float w,float h,LittleWorld s,long now){
   if(s.id==0)return;s.actionFrames++;float t=s.age(now),f=LittleWorld.hold(t,.2f,LittleWorld.duration(s.id)-.2f),x=w*.5f,y=h*.73f,r=h*.075f;
+  opacity=LittleWorld.ease(t/.4f)*LittleWorld.ease((LittleWorld.duration(s.id)-t)/1.2f);
+  c.save();if(s.id==LittleWorld.EXPEDITION||s.id==LittleWorld.PROJECT||s.id==LittleWorld.COLLECTION||s.id==LittleWorld.WELCOME||s.id==LittleWorld.MISHAP||s.id==LittleWorld.PRANK)c.translate(0,h*.30f*(1-s.propExit(now)));
   switch(s.id){
    case LittleWorld.EXPEDITION:if(t>=9){float grow=LittleWorld.ease((t-9)/5);x=w*(.5f+.05f*grow);y=h*(.52f+.20f*grow);r=h*(.006f+.070f*grow);token(c,x,y,r,s.item);dot(c,x-r*1.1f,y+r*.35f,r*.30f);dot(c,x+r*1.1f,y+r*(.3f+.08f*(float)Math.sin(t*3)),r*.30f);}break;
-   case LittleWorld.PROJECT:case LittleWorld.WELCOME:{float rise=LittleWorld.ease(t/1.5f)*LittleWorld.ease((LittleWorld.duration(s.id)-t)/1.5f);y=h*(1.18f-.44f*rise);int stage=s.id==LittleWorld.PROJECT?Math.min(6,s.stage+(t>8?1:0)):Math.max(1,s.stage);project(c,x,y,r,stage,t>10?t*1.7f:0);if(s.id==LittleWorld.PROJECT){float approach=LittleWorld.hold(t,2,12);float hx=x-r*(2.2f-.8f*approach),hy=y-r*(.5f+.35f*(float)Math.sin(t*2));dot(c,hx,hy,r*.3f);dot(c,x+r*(1.9f-.4f*approach),y-r*.2f+r*.12f*(float)Math.sin(t*2+1),r*.29f);if(t>3&&t<8){token(c,hx+r*.3f,hy-r*.2f,r*.35f,3);}}else{dot(c,x-r*1.55f,y+r*.4f,r*.28f);dot(c,x+r*1.55f,y+r*.4f+r*.10f*(float)Math.sin(t*3),r*.28f);}break;}
+   case LittleWorld.PROJECT:case LittleWorld.WELCOME:{float start=s.id==LittleWorld.WELCOME?Math.max(0,t-2.5f):t;float rise=LittleWorld.ease(start/1.5f)*LittleWorld.ease((LittleWorld.duration(s.id)-t)/1.5f);y=h*(1.18f-.44f*rise);int stage=s.id==LittleWorld.PROJECT?Math.min(6,s.stage+(t>8?1:0)):s.stage;
+    if(s.id==LittleWorld.PROJECT||s.welcomeHasProject)project(c,x,y,r,stage,t>10?t*1.7f:0);else if(s.welcomeHasItem)token(c,x,y,r,s.item);
+    if(s.id==LittleWorld.PROJECT){float approach=LittleWorld.hold(t,2,12);float hx=x-r*(2.2f-.8f*approach),hy=y-r*(.5f+.35f*(float)Math.sin(t*2));dot(c,hx,hy,r*.3f);dot(c,x+r*(1.9f-.4f*approach),y-r*.2f+r*.12f*(float)Math.sin(t*2+1),r*.29f);if(t>3&&t<8){token(c,hx+r*.3f,hy-r*.2f,r*.35f,3);}}
+    else if(s.welcomeHasProject||s.welcomeHasItem){dot(c,x-r*1.55f,y+r*.4f,r*.28f);dot(c,x+r*1.55f,y+r*.4f+r*.10f*(float)Math.sin(t*3),r*.28f);}
+    else if(t>3&&t<10){float wave=LittleWorld.hold(t,3,10);dot(c,w*.43f+h*.025f*(float)Math.sin(t*5),h*(.72f-.15f*wave),h*.036f*wave);}break;}
    case LittleWorld.COLLECTION:if(f>0){y=h*(1.12f-.40f*f);token(c,x,y,r,s.item);dot(c,x-r*1.25f,y+r*.3f,r*.3f);dot(c,x+r*1.2f,y+r*.3f+r*.12f*(float)Math.sin(t*2),r*.28f);}break;
-   case LittleWorld.FOLLOW:case LittleWorld.DODGE:if(t<3){float xx=w*(.35f+.30f*LittleWorld.ease(t/3));dot(c,xx,h*.7f,h*.032f*f);}if(s.touching){color(0x559ddedf);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(h*.003f);c.drawCircle(s.pointerX*w,s.pointerY*h,h*.045f,p);p.setStyle(Paint.Style.FILL);}break;
+   case LittleWorld.FOLLOW:case LittleWorld.DODGE:if(s.touching){color(0x559ddedf);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(h*.003f);c.drawCircle(s.pointerX*w,s.pointerY*h,h*.045f,p);p.setStyle(Paint.Style.FILL);}break;
    case LittleWorld.GLASS:{float reach=LittleWorld.hold(t,.4f,7),hx=w*.32f,hy=h*(.65f+.35f*(1-reach));dot(c,hx,hy,h*.040f*reach);dot(c,w*.68f,hy+h*.01f*(float)Math.sin(t*3),h*.039f*reach);if(t>6){float fade=LittleWorld.hold(t,6,11);for(int side=0;side<2;side++){float px=w*(side==0?.32f:.68f);color(((int)(fade*35)<<24)|0x92d2d4);c.drawOval(px-h*.04f,h*.62f,px+h*.04f,h*.68f,p);for(int i=0;i<4;i++)c.drawCircle(px+h*(-.034f+i*.023f),h*(.60f-Math.abs(i-1.5f)*.006f),h*.011f,p);}}break;}
    case LittleWorld.REFLECTION:{float xx=w*(.5f+.28f*(float)Math.sin(t*1.1f)),yy=h*(.43f-.19f*(float)Math.cos(t*.9f));color(((int)(f*48)<<24)|0xb0eeef);c.drawOval(xx-h*.07f,yy-h*.018f,xx+h*.07f,yy+h*.018f,p);float reach=LittleWorld.hold(t,2,10);dot(c,xx+w*.05f*(float)Math.sin(t*1.3f),yy+h*.20f*(1-reach),h*.027f*f);break;}
    case LittleWorld.CONDUCT:{float tempo=s.preview?t*10:(float)((now-s.beat.last)*Math.PI*2/Math.max(300,s.beat.period));for(int side=0;side<2;side++){float xx=w*(side==0?.34f:.66f)+h*.025f*(float)Math.sin(tempo+side),yy=h*.69f+h*.055f*(float)Math.cos(tempo+side*.8f);dot(c,xx,yy,h*.03f*f);if(side==1)line(c,xx,yy,xx+h*.055f,yy-h*.11f,h*.007f,0xffd8dbbf);}break;}
    case LittleWorld.MISHAP:{float drop=LittleWorld.ease((t-4)/1.2f),bounce=(float)Math.abs(Math.sin((t-5.2f)*6))*LittleWorld.hold(t,5.2f,7);x=w*(.5f+.10f*drop);y=h*(.64f+.24f*drop-.035f*bounce);token(c,x,y,h*.045f*f,3);dot(c,w*.43f,h*.70f,h*.028f*LittleWorld.hold(t,1,8));dot(c,w*.60f,h*.70f,h*.028f*LittleWorld.hold(t,1,8));break;}
    case LittleWorld.PRANK:if(t>6&&t<11){float zz=LittleWorld.ease((t-6)/3),rr=h*(.005f+.07f*zz);orb(c,w*(.5f+.17f*(float)Math.sin(t)),h*(.5f+.20f*zz),rr,0xffc09b67);dot(c,w*(.5f+.17f*(float)Math.sin(t))-rr,h*(.5f+.20f*zz),rr*.3f);}break;
   }
+  c.restore();
+  if(s.inviting(now)){float invite=LittleWorld.hold(t,.2f,2.9f),wave=(float)Math.sin(t*5)*h*.035f*LittleWorld.ease((2-t)/.5f);dot(c,w*.43f+wave,h*(.75f-.18f*invite),h*.042f*invite);dot(c,w*.63f,h*.72f,h*.029f*invite);}
+  opacity=1;
   String caption=s.prompt(now);if(caption.length()>0){color(0xddc9e3e5);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(h*.032f);c.drawText(caption,w*.5f,h*.91f,p);p.setTextAlign(Paint.Align.LEFT);}p.setShader(null);p.setStyle(Paint.Style.FILL);p.setAlpha(255);
  }
 }
