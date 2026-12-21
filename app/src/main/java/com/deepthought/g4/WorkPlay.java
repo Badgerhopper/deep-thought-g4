@@ -14,7 +14,7 @@ final class WorkPlay {
   if(!demo&&now<nextWave)return false;kind=WAVE;start=last=now;this.side=side;hands=showHands;preview=demo;variant=(int)((life.num("work.waveVariant",-1)+1+random.nextInt(2))%3);line="";status="Answering a wave-like gesture";
   if(!demo){nextWave=now+12000;life.put("work.waveVariant",variant);life.put("work.waves",life.num("work.waves",0)+1);life.beginBehavior(125,wall);life.remember("Answered a wave-like gesture",wall);}return true;
  }
- void hearClicks(long now){if(now-lastClicks>=5*LifeEngine.MIN)pendingClicks=now;}
+ void hearClicks(long now){if(now-lastClicks>=5*LifeEngine.MIN){pendingClicks=now;status="Keyboard-like sound detected; waiting for an idle moment";}else status="Keyboard-like sound detected; desk reply cooling down";}
  String pickText(LifeEngine life,String[] choices,String maskKey,String lastKey){long mask=life.num(maskKey,0),all=(1L<<choices.length)-1;if((mask&all)==all)mask=0;int last=(int)life.num(lastKey,-1),count=0;for(int i=0;i<choices.length;i++)if((mask&(1L<<i))==0&&i!=last)count++;int roll=random.nextInt(Math.max(1,count)),chosen=0;for(int i=0;i<choices.length;i++)if((mask&(1L<<i))==0&&i!=last){if(roll--==0){chosen=i;break;}}
   life.put(maskKey,mask|(1L<<chosen));life.put(lastKey,chosen);return choices[chosen];}
  String pickLine(LifeEngine life){return pickText(life,LINES,"work.lineMask","work.lastLine");}
@@ -27,7 +27,7 @@ final class WorkPlay {
  }
  boolean choose(LifeEngine life,long now,long wall,boolean idle,boolean owner){
   if(!owner){ownerSince=-1;pendingClicks=-1;return false;}if(ownerSince<0)ownerSince=now;
-  if(pendingClicks>=0&&now-pendingClicks>12000)pendingClicks=-1;
+  if(pendingClicks>=0&&now-pendingClicks>30000){pendingClicks=-1;status="Keyboard-like reply expired while busy";}
   if(!idle||active()){nextBid=Math.max(nextBid,now+30000);return false;}if(now-ownerSince<2000)return false;
   if(pendingClicks>=0&&now-lastClicks>=(long)(10*LifeEngine.MIN/Math.max(.5,1+life.feedbackScore(126)*.10))){pendingClicks=-1;lastClicks=now;kind=CLICKS;start=last=now;hands=true;preview=false;variant=random.nextInt(3);line=pickLine(life);status="Reacting to keyboard-like tapping";life.beginBehavior(126,wall);life.put("work.clickReplies",life.num("work.clickReplies",0)+1);nextBid=now+180000;return true;}
   if(life.level<=0||now<nextBid)return false;if(life.num("work.bidHour",-1)==hour(wall)&&life.num("work.bidCount",0)>=12){nextBid=now+15000;return false;}

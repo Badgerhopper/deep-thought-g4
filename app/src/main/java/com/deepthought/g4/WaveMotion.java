@@ -35,7 +35,7 @@ final class WaveMotion {
    if(direction[k]==0){if(Math.abs(dx)>=excursion){direction[k]=dx>0?1:-1;lastX[k]=x;}}
    else if(direction[k]>0){if(x>lastX[k])lastX[k]=x;else if(lastX[k]-x>=excursion){turns[k]++;direction[k]=-1;lastX[k]=x;}}
    else {if(x<lastX[k])lastX[k]=x;else if(x-lastX[k]>=excursion){turns[k]++;direction[k]=1;lastX[k]=x;}}
-   if(samples[k]>=6&&turns[k]>=2&&high[k]-low[k]>=fw*.45f&&now-began[k]>=650){lastEvent=now;side=k==0?-1:1;clearMotion();status="Wave-like motion beside owner";return true;}
+   if(samples[k]>=4&&turns[k]>=2&&high[k]-low[k]>=Math.max(.045f,fw*.28f)&&now-began[k]>=300){lastEvent=now;side=k==0?-1:1;clearMotion();status="Wave-like motion beside owner";return true;}
   }status="Watching beside your face";return false;
  }
 }
