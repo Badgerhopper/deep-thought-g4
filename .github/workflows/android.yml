@@ -56,13 +56,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $version = "0.19.4"
+          $version = "0.19.5"
           $tag = "g4-v$version-$($env:GITHUB_SHA.Substring(0,7))"
           $apk = "DeepThought-G4-v$version.apk"
           Copy-Item "app/build/outputs/apk/debug/app-debug.apk" $apk
           $notes = @"
-          LG G4 expressive face update, built from commit $env:GITHUB_SHA.
-          Adds a small intermittent virtual mouth, smoothly changing mood colors, an expressive-face Studio preview and independent on/off settings. Existing base eye colors, identity, memories and progress are retained.
+          LG G4 interactive workday update, built from commit $env:GITHUB_SHA.
+          Adds experimental near-face wave responses, keyboard-like tapping replies, short playful bids, persistent cross-scene recency and hourly variety budgets. Wave and tapping detection are heuristics requiring physical-phone validation. Existing colors, identity, memories and project progress are retained.
           Install as an update over the existing app to retain enrollment, settings and saved progress.
           Phone visual and performance testing remains necessary.
           "@
@@ -73,7 +73,7 @@ jobs:
             if (-not $release.isDraft -or $release.targetCommitish -ne $env:GITHUB_SHA) { throw "Refusing to change a published release or different build." }
             gh release upload $tag $apk --clobber --repo $env:GITHUB_REPOSITORY
           } else {
-            gh release create $tag $apk --draft --target $env:GITHUB_SHA --title "Deep Thought G4 v$version - expressive face" --notes-file "draft-notes.txt" --repo $env:GITHUB_REPOSITORY
+            gh release create $tag $apk --draft --target $env:GITHUB_SHA --title "Deep Thought G4 v$version - interactive workday" --notes-file "draft-notes.txt" --repo $env:GITHUB_REPOSITORY
           }
           if ($LASTEXITCODE -ne 0) { throw "Draft APK attachment failed." }
           Get-FileHash $apk -Algorithm SHA256

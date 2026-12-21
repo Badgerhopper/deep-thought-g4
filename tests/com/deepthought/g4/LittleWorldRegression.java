@@ -27,7 +27,7 @@ public class LittleWorldRegression {
   s=new LittleWorld(0,new Random(1));s.request(113,false,0);s.tick(l,0,WALL,true,false);s.tick(l,500,WALL,true,false);s.down(.2f,.5f,2500);s.move(.8f,.5f);s.up(3000,false);check(s.outcome==1,"finger path challenge");
   s=new LittleWorld(0,new Random(2));s.observeOwner(true,0);s.observeOwner(false,500);s.observeOwner(true,3000);check(!s.returnPending,"recognition flicker isn't welcome");s.observeOwner(false,4000);s.observeOwner(true,124000);s.observeOwner(true,128000);check(s.choose(l,128000,WALL,false,true)==122,"debounced welcome after absence");
   s=new LittleWorld(0,new Random(2));s.observeOwner(true,0);s.observeOwner(true,4000);s.next=0;check(s.choose(l,4000,WALL,true,true)==0,"busy suppresses scheduling");l.level=0;check(s.choose(l,4000,WALL,false,true)==0,"activity off respected");l.level=70;
-  l.put("world.countDay",LittleWorld.date(WALL));l.put("world.today",10);check(s.choose(l,4000,WALL,false,true)==0,"daily scene cap");
+  l.put("world.hour",LittleWorld.hour(WALL));l.put("world.hourCount",6);check(s.choose(l,4000,WALL,false,true)==0,"hourly scene cap");
   l.put("sharedDays",2);check(!s.eligible(l,123,WALL,4000),"rare waits for familiarity");l.put("sharedDays",5);l.put("world.rareDay",4);check(!s.eligible(l,124,WALL,4000),"rare moments spaced in observed days");
   l.put("world.rareDay",1);check(s.eligible(l,124,WALL,4000),"rare can unlock");l.beginBehavior(124,WALL);check(l.feedback(true,WALL+1000),"new scenes accept explicit feedback");
   BeatAwareness b=new BeatAwareness();for(int i=0;i<12;i++){b.sample(i*600,.10,.008,true);b.sample(i*600+200,.005,.008,true);}check(b.ready(6800),"regular cadence detected");check(b.pulse(6800)>=0&&b.pulse(6800)<=1,"bounded pulse");b.sample(11000,.005,.008,true);check(!b.ready(11000),"silence expires cadence");
@@ -40,7 +40,7 @@ public class LittleWorldRegression {
    long now=(day*540L+minute)*60000L,wall=WALL+day*86400000L+minute*60000L;s.observeOwner(true,now);int id=s.choose(l,now,wall,false,true);
    if(id!=0){selected++;s.request(id,false,now);for(long frame=now;frame<now+21000;frame+=90)s.tick(l,frame,wall+(frame-now),true,false);}
   }
-  check(selected>30&&selected<=210,"bounded varied autonomous days");check(l.num("world.finished",0)<=3&&l.num("world.finds",0)<=21&&Long.bitCount(l.num("world.items",0))<=8,"bounded long-term state");
+  check(selected>30&&selected<=1260,"bounded varied autonomous days");check(l.num("world.finished",0)<=3&&l.num("world.finds",0)<=21&&Long.bitCount(l.num("world.items",0))<=8,"bounded long-term state");
   System.out.println("PASS "+checks+" little-world policy and pose checks; previews, persistence, interruptions, owner returns, touch, cadence and 21-day simulation");
  }
 }

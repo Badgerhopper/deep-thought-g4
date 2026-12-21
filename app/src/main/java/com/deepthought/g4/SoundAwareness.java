@@ -4,9 +4,11 @@ import android.media.AudioFormat;
 import android.media.MediaRecorder;
 final class SoundAwareness {
  interface Listener {void sound(int kind);}
- volatile long sampledAt=-1;volatile boolean running;volatile String status="Off";volatile double level,baseline=.008;
+ interface Gate {boolean allowed();}
+ volatile String tapsStatus="Off";volatile long sampledAt=-1;volatile boolean running;volatile String status="Off";volatile double level,baseline=.008;
  private long nextAttempt;private AudioRecord recorder;private Thread thread;
- synchronized void start(Listener listener){
+ void start(Listener listener){start(listener,()->true);}
+ synchronized void start(Listener listener,Gate gate){
   if(thread!=null||android.os.SystemClock.uptimeMillis()<nextAttempt)return;nextAttempt=android.os.SystemClock.uptimeMillis()+30000;
   running=true;status="Calibrating";
   thread=new Thread(()->{
@@ -17,21 +19,22 @@ final class SoundAwareness {
     mic=new AudioRecord(MediaRecorder.AudioSource.MIC,8000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,Math.max(min,4096));
     synchronized(this){if(!running)return;recorder=mic;}
     if(mic.getState()!=AudioRecord.STATE_INITIALIZED)throw new IllegalStateException();
-    mic.startRecording();short[] samples=new short[1600];SoundPattern detector=new SoundPattern();
+    mic.startRecording();short[] samples=new short[1600];SoundPattern detector=new SoundPattern();DeskTaps desk=new DeskTaps();
     while(running){
      int count=mic.read(samples,0,samples.length);if(count<=0)break;
      double power=0;for(int i=0;i<count;i++){double x=samples[i]/32768.;power+=x*x;}
      level=Math.sqrt(power/count);long now=android.os.SystemClock.uptimeMillis();sampledAt=now;
-     int event=detector.sample(level,now);baseline=detector.baseline;
-     if(event!=0&&running)listener.sound(event);
-     status=now-detector.began>=5000?"Listening (local levels only)":"Calibrating";
+     boolean allowed=gate.allowed();int event=allowed?detector.sample(level,now):0;baseline=detector.baseline;
+     boolean taps=desk.samples(samples,count,now,baseline,allowed&&detector.began>=0&&now-detector.began>=5000);tapsStatus=desk.status;
+     if(taps&&running)listener.sound(3);else if(event!=0&&running)listener.sound(event);
+     status=!allowed?"Ignoring own sound":detector.began>=0&&now-detector.began>=5000?"Listening (local levels only)":"Calibrating";
     }
    }catch(Exception ignored){status="Microphone unavailable";}
    finally{
     if(mic!=null){try{mic.stop();}catch(Exception ignored){}mic.release();}
-    synchronized(this){recorder=null;thread=null;running=false;if(!status.equals("Microphone unavailable"))status="Off";}
+    synchronized(this){recorder=null;thread=null;running=false;tapsStatus="Off";if(!status.equals("Microphone unavailable"))status="Off";}
    }
   },"DeepThought-sound");thread.start();
  }
- synchronized void stop(){running=false;if(recorder!=null)try{recorder.stop();}catch(Exception ignored){}}
+ synchronized void stop(){running=false;tapsStatus="Off";if(recorder!=null)try{recorder.stop();}catch(Exception ignored){}}
 }

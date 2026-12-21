@@ -33,7 +33,7 @@ memory.setProperty("reflectionNote",gentle>pokes?"Gentle attention made today fe
  String hobbySummary(){int favorite=19;for(int id=20;id<=27;id++)if(preference(id)>preference(favorite))favorite=id;return "Current favorite: "+hobbyName(favorite)+" ("+preference(favorite)+"/100)\n"+memory.getProperty("reflectionNote","Still collecting daily experiences.");}
 
  int feedbackScore(int id){return (int)Math.max(-8,Math.min(8,num("like."+id,0)));}
- double behaviorWeight(int id){return Math.max(.25,1+feedbackScore(id)*.12);}
+ double behaviorWeight(int id){double recent=1;for(int i=0;i<6;i++)if(num("sceneRecent"+i,-1)==id){recent=.22+i*.12;break;}return Math.max(.25,(1+feedbackScore(id)*.12)*recent);}
  int pickBehavior(java.util.List<Integer> choices){double total=0;for(int id:choices)total+=behaviorWeight(id);double roll=rng.nextDouble()*total;for(int id:choices){roll-=behaviorWeight(id);if(roll<0)return id;}return choices.get(choices.size()-1);}
  int idleEmotion(boolean stranger,float irritation){
   if(irritation>.3f)return 83;if(stranger)return 84;
@@ -42,8 +42,8 @@ memory.setProperty("reflectionNote",gentle>pokes?"Gentle attention made today fe
   double roll=rng.nextDouble()*total;for(int id:ids)if(id!=lastIdleEmotion){roll-=emotionWeight(id);if(roll<0){lastIdleEmotion=id;return id;}}return 81;
  }
  double emotionWeight(int id){double affinity=id==94?curiosity:id==95||id==96?play:id==82||id==87?patience:.5;return behaviorWeight(id)*(.5+affinity);}
- void beginBehavior(int id,long wall){if(!validBehavior(id))return;put("activitySerial",num("activitySerial",0)+1);put("recentBehavior",id);put("recentBehaviorAt",wall);}
- boolean validBehavior(int id){return id>=1&&id<=27||id>=80&&id<=124;}
+ void beginBehavior(int id,long wall){if(!validBehavior(id))return;if((id<=27||id>=101)&&num("sceneRecent0",-1)!=id){for(int i=5;i>0;i--)put("sceneRecent"+i,num("sceneRecent"+(i-1),-1));put("sceneRecent0",id);}put("activitySerial",num("activitySerial",0)+1);put("recentBehavior",id);put("recentBehaviorAt",wall);}
+ boolean validBehavior(int id){return id>=1&&id<=27||id>=80&&id<=127;}
  boolean feedback(boolean positive,long wall){
   int id=(int)num("recentBehavior",-1);long age=wall-num("recentBehaviorAt",0),serial=num("activitySerial",0);
   if(!validBehavior(id)||age<0||age>10*MIN||serial<=num("feedbackSerial",-1))return false;

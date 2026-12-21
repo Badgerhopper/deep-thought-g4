@@ -48,3 +48,9 @@ jobs:
           javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/FaceExpression.java tests/com/deepthought/g4/FaceExpressionRegression.java
           java -cp /tmp/life-tests com.deepthought.g4.FaceExpressionRegression
           python3 tools/test_face_rendering.py
+
+      - name: Check workday interaction heuristics and variety
+        run: |
+          javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/WaveMotion.java app/src/main/java/com/deepthought/g4/DeskTaps.java app/src/main/java/com/deepthought/g4/WorkPlay.java tests/com/deepthought/g4/WorkInteractionRegression.java
+          java -cp /tmp/life-tests com.deepthought.g4.WorkInteractionRegression
+          python3 tools/test_work_play.py

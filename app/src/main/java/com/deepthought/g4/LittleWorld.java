@@ -14,6 +14,7 @@ final class LittleWorld {
  static final String[] NAMES={"Distant discovery","Workbench project","Follow my hand","Catch me","Staring contest","Show a keepsake","Frozen prank","Around the corner","At the glass","Chasing a reflection","A little conducting","Look what I made","A small mishap","A secret performance"};
  static String name(int id){return valid(id)?NAMES[id-111]:"Little world";}
  static long date(long wall){Calendar c=Calendar.getInstance();c.setTimeInMillis(wall);return c.get(Calendar.YEAR)*1000L+c.get(Calendar.DAY_OF_YEAR);}
+ static long hour(long wall){Calendar c=Calendar.getInstance();c.setTimeInMillis(wall);return (c.get(Calendar.YEAR)*1000L+c.get(Calendar.DAY_OF_YEAR))*24+c.get(Calendar.HOUR_OF_DAY);}
  static float ease(float x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
  static float hold(float t,float a,float b){return ease((t-a)/.7f)*ease((b-t)/.9f);}
  boolean busy(){return requested!=0||id!=0;}
@@ -50,7 +51,7 @@ final class LittleWorld {
  }
  void finish(LifeEngine life,long wall){
   if(id==0)return;
-  if(!preview){long day=date(wall);life.put("world.completed",life.num("world.completed",0)+1);life.put("completed",life.num("completed",0)+1);
+  if(!preview){long hour=hour(wall);if(life.num("world.hour",-1)!=hour){life.put("world.hour",hour);life.put("world.hourCount",0);}life.put("world.hourCount",life.num("world.hourCount",0)+1);life.put("world.lastScene",id);long day=date(wall);life.put("world.completed",life.num("world.completed",0)+1);life.put("completed",life.num("completed",0)+1);
    if(life.num("world.countDay",-1)!=day){life.put("world.countDay",day);life.put("world.today",0);}life.put("world.today",life.num("world.today",0)+1);
    if(id==PROJECT&&life.num("world.projectDay",-1)!=day){life.put("world.projectDay",day);life.put("world.stage",(stage+1)%6);if(stage==5)life.put("world.finished",life.num("world.finished",0)+1);}
    if(id==EXPEDITION&&life.num("world.findDay",-1)!=day){life.put("world.findDay",day);life.put("world.items",life.num("world.items",0)|(1L<<item));life.put("world.finds",life.num("world.finds",0)+1);if(life.num("world.finds",0)==1)life.put("world.favorite",item);}
@@ -65,7 +66,7 @@ final class LittleWorld {
  int choose(LifeEngine life,long now,long wall,boolean blocked,boolean owner){
   if(blocked||busy()||!owner||ownerSince<0||now-ownerSince<3000||life.level<=0)return 0;
   if(!returnPending&&!beat.ready(now)&&now<next)return 0;
-  if(life.num("world.countDay",-1)==date(wall)&&life.num("world.today",0)>=10)return 0;
+  if(lastId==0)lastId=(int)life.num("world.lastScene",0);if(life.num("world.hour",-1)==hour(wall)&&life.num("world.hourCount",0)>=6){next=now+15000;return 0;}
   if(returnPending&&wall-life.num("world.welcomeAt",0)>=30*LifeEngine.MIN){returnPending=false;next=now+5*LifeEngine.MIN;return WELCOME;}
   if(beat.ready(now)&&eligible(life,CONDUCT,wall,now)){life.put("world.used."+CONDUCT,wall);next=now+5*LifeEngine.MIN;return CONDUCT;}
   if(now<next)return 0;next=now+(4+random.nextInt(5))*LifeEngine.MIN;
