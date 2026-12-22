@@ -12,7 +12,7 @@ Software camera analysis previously recreated the 320-wide pixel array, RGB565 b
 
 Eye shadows use one normalized radial gradient and local matrix, and eyelids reuse a Path. Missing LifeEngine values return their default before attempting parsing; they no longer construct exceptions for a normal missing-key lookup. Unsuccessful routine-message checks run at most once a minute after the presence gate, and the aquarium family reuses the local-day result within a wall-clock minute. Midnight and clock rollback invalidate that cache; this does not alter feeding slot logic or observed-day progression thresholds.
 
-Life Journal R15 retains actual UI draw and frame interval readings, and adds the selected frame target, scheduled/late callback counts, and camera scratch rebuild count. UI draw time and callback lateness do not measure GPU presentation time.
+Life Journal R15 retains actual UI draw and frame interval readings, and adds the selected frame target, scheduled/late callback counts, and camera scratch rebuild count. Hidden/menu time is excluded from the next frame-interval sample when the recurring callback stops. UI draw time and callback lateness do not measure GPU presentation time.
 
 ## Validation
 

@@ -77,7 +77,7 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
  final Choreographer.FrameCallback frameCallback=new Choreographer.FrameCallback(){public void doFrame(long stamp){frameQueued=false;if(!active)return;if(hasWindowFocus()&&!menuOpen&&framePacer.due(stamp,temp))invalidate();queueFrame();}};
  void queueFrame(){if(active&&!frameQueued){frameQueued=true;Choreographer.getInstance().postFrameCallback(frameCallback);}}
  void startFrames(){if(!frameQueued)framePacer.reset();queueFrame();}
- void stopFrames(){Choreographer.getInstance().removeFrameCallback(frameCallback);frameQueued=false;framePacer.reset();}
+ void stopFrames(){Choreographer.getInstance().removeFrameCallback(frameCallback);frameQueued=false;frameSample=0;framePacer.reset();}
  @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused&&active)startFrames();else stopFrames();}
  final EyeShadow eyeShadow=new EyeShadow();
 
