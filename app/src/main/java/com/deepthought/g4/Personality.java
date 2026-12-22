@@ -51,7 +51,7 @@ final class Personality {
   l.put("person.mask."+key,mask|(1L<<pick));l.put("person.last."+key,pick);return pool[pick];
  }
  void say(String text,int pose,long now){line=text;lineAt=now;expression=pose;nextComment=now+(4+random.nextInt(5))*LifeEngine.MIN;}
- boolean choose(LifeEngine l,long now,boolean idle,boolean owner){
+ boolean chooseNap(LifeEngine l,long now,boolean idle,boolean owner){
   if(!idle||!owner||l.level<=0||speaking(now)||sleeping(now)||day!=loadedDay)return false;
   boolean workday=dayOfWeek>=Calendar.MONDAY&&dayOfWeek<=Calendar.FRIDAY;
   if(workday&&napMinute>=0&&minute>=napMinute&&minute<napMinute+25&&!napTaken){
@@ -59,6 +59,11 @@ final class Personality {
    napStart=now;napUntil=now+(120+random.nextInt(121))*1000L;peekAt=-1;
    say(pick(l,NAPS,"nap"),-1,now);return true;
   }
+  return false;
+ }
+ boolean choose(LifeEngine l,long now,boolean idle,boolean owner){
+  if(chooseNap(l,now,idle,owner))return true;
+  if(!idle||!owner||l.level<=0||speaking(now)||sleeping(now)||day!=loadedDay)return false;
   if(now<nextComment)return false;
   String[] pool;
   if(mood==SLEEPY||mood==GRUMPY)pool=MORNING;

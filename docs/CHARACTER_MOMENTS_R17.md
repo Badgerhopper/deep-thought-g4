@@ -1,0 +1,7 @@
+# V22.1 — character moments
+
+V22 reduced redundant movement too aggressively. This release replaces its sparse automatic remarks with twelve small character performances, each pairing a deliberate physical action with a context-appropriate punchline or silent ending. Intentions alternate via a persistent bag, and explicit feedback influences the order of the styles. Normal activity adds approximately 35–65 seconds of quiet after each performance (10–22 seconds). They can happen even without a verified face in view; actual unfamiliar visitors, quiet mode, games, and existing performances block them. The foreground stays prop-free, and old depth, hobbies, aquarium schedule, spontaneous surprises and persistent progress remain.
+
+Actual sound, keyboard-like cadence, verified owner return, wave and confirmed cup/phone events can get stronger character responses. They are not semantic microphone/vision understanding; the native detector still has the existing temperature limits and availability restrictions. Quiet mode and existing sensor toggles are respected. A rotating Character moment preview is available in Studio.
+
+The V22 text renderer, stable eye palette, daily temperament, naps and shared 18-minute storage cooldown remain. Character poses use existing eyes, distance, mouth and laugh renderer with no extra graphics/model workload. Performance/readability tests are simulations; real-G4 testing is still required.

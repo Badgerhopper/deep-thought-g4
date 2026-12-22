@@ -78,3 +78,8 @@ jobs:
         run: |
           javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/Personality.java app/src/main/java/com/deepthought/g4/DialogueLayout.java app/src/main/java/com/deepthought/g4/OfficeLife.java tests/com/deepthought/g4/PersonalityRegression.java
           java -Djava.awt.headless=true -cp /tmp/life-tests com.deepthought.g4.PersonalityRegression
+
+      - name: Check character performance variety, pacing, pose and context
+        run: |
+          javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/CharacterBeat.java tests/com/deepthought/g4/CharacterBeatRegression.java
+          java -Djava.awt.headless=true -cp /tmp/life-tests com.deepthought.g4.CharacterBeatRegression

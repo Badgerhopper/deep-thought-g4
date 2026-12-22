@@ -19,7 +19,7 @@ public class WorkDrawingRegression {
  }
 }'''
 main=(root/'app/src/main/java/com/deepthought/g4/MainActivity.java').read_text()
-for text in ['waveMotion.sample(pixels,dw,dh','!enrolling&&n==1&&r!=null&&identity.equals("Owner")','gen!=generation||angle!=rotation||now-stamp>1200','workPlay.tick(brain,now,wallTime','workPlay.choose(brain,now,wallTime,!busy&&!littleWorld.returnPending,known)','workArt.draw(c,w,h,workPlay,littleArt,now)','face.workPlay.hearClicks(now)','workPlay.pose(act,now)','workPlay.cancel();faceExpression.cancelPreview()','i==58||i==59']:
+for text in ['waveMotion.sample(pixels,dw,dh','!enrolling&&n==1&&r!=null&&identity.equals("Owner")','gen!=generation||angle!=rotation||now-stamp>1200','workPlay.tick(brain,now,wallTime','workPlay.choose(brain,now,wallTime,!busy&&!littleWorld.returnPending,deskOwner)','workArt.draw(c,w,h,workPlay,littleArt,now)','face.workPlay.hearClicks(now)','workPlay.pose(act,now)','workPlay.cancel();faceExpression.cancelPreview()','i==58||i==59']:
  assert text in main,text
 sound=(root/'app/src/main/java/com/deepthought/g4/SoundAwareness.java').read_text()
 assert 'gate.allowed()' in sound and 'desk.samples(samples,count,now,baseline' in sound and 'listener.sound(3)' in sound
