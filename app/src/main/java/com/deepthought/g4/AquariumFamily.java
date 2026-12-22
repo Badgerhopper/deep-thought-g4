@@ -4,7 +4,7 @@ final class AquariumFamily {
  static int stageFor(long days){return days>=120?7:days>=90?6:days>=68?5:days>=63?4:days>=60?3:days>=45?2:days>=20?1:0;}
  static int stage(LifeEngine life){return stageFor(Math.max(0,life.num("aquarium.family.days",0)));}
  static void observe(LifeEngine life,long wall,long elapsed){
-  if(elapsed<=0||elapsed>250)return;long day=SurpriseEngine.day(wall);
+  if(elapsed<=0||elapsed>250)return;long day=life.localDay(wall);
   if(life.num("aquarium.family.day",-1)!=day){life.put("aquarium.family.day",day);life.put("aquarium.family.dayMs",0);}
   if(day<=life.num("aquarium.family.lastDay",-1))return;
   long active=life.num("aquarium.family.dayMs",0)+elapsed;life.put("aquarium.family.dayMs",active);

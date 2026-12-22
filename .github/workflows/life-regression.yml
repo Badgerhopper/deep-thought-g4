@@ -66,3 +66,10 @@ jobs:
           javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/WorldStage.java app/src/main/java/com/deepthought/g4/BuddyWorld.java tests/com/deepthought/g4/BuddyWorldRegression.java
           java -cp /tmp/life-tests com.deepthought.g4.BuddyWorldRegression
           python3 tools/test_habitat.py
+
+      - name: Check frame pacing, camera scratch ownership and cached eye shadows
+        run: |
+          javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/FramePacer.java tests/com/deepthought/g4/FramePacerRegression.java
+          java -cp /tmp/life-tests com.deepthought.g4.FramePacerRegression
+          python3 tools/test_frame_runtime.py
+          python3 tools/test_eye_shadow.py

@@ -56,13 +56,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $version = "0.21.0"
+          $version = "0.21.1"
           $tag = "g4-v$version-$($env:GITHUB_SHA.Substring(0,7))"
           $apk = "DeepThought-G4-v$version.apk"
           Copy-Item "app/build/outputs/apk/debug/app-debug.apk" $apk
           $notes = @"
-          LG G4 living-habitat update, built from commit $env:GITHUB_SHA.
-          Adds motivated quiet behavior, a consistent dark habitat, shared perspective for eyes/hands/props, visible retrieval and put-away, continuous depth flights and a rounded contraption. Removes permanently parked footer props. The living habitat is enabled by default; older prop shows remain available in Studio. Existing identity, memories, fish feeding and progress are retained. This is offline authored character behavior, not general AI.
+          LG G4 living-habitat performance update, built from commit $env:GITHUB_SHA.
+          Includes the complete living habitat plus display-synchronized 30/15fps frame deadlines, reusable camera scratch buffers and detector, independent debug preview copies, cached eye shadows and fewer repeated memory/calendar allocations. Camera sampling, recognition models, warm-temperature limits, identity and saved progress are retained. Real-G4 performance testing remains necessary.
           Install as an update over the existing app to retain enrollment, settings and saved progress.
           Phone visual and performance testing remains necessary.
           "@
@@ -73,7 +73,7 @@ jobs:
             if (-not $release.isDraft -or $release.targetCommitish -ne $env:GITHUB_SHA) { throw "Refusing to change a published release or different build." }
             gh release upload $tag $apk --clobber --repo $env:GITHUB_REPOSITORY
           } else {
-            gh release create $tag $apk --draft --target $env:GITHUB_SHA --title "Deep Thought G4 v$version - living habitat" --notes-file "draft-notes.txt" --repo $env:GITHUB_REPOSITORY
+            gh release create $tag $apk --draft --target $env:GITHUB_SHA --title "Deep Thought G4 v$version - habitat and frame pacing" --notes-file "draft-notes.txt" --repo $env:GITHUB_REPOSITORY
           }
           if ($LASTEXITCODE -ne 0) { throw "Draft APK attachment failed." }
           Get-FileHash $apk -Algorithm SHA256
