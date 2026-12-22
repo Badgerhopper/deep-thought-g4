@@ -73,3 +73,8 @@ jobs:
           java -cp /tmp/life-tests com.deepthought.g4.FramePacerRegression
           python3 tools/test_frame_runtime.py
           python3 tools/test_eye_shadow.py
+
+      - name: Check daily personality, shared storage and readable captions
+        run: |
+          javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/Personality.java app/src/main/java/com/deepthought/g4/DialogueLayout.java app/src/main/java/com/deepthought/g4/OfficeLife.java tests/com/deepthought/g4/PersonalityRegression.java
+          java -Djava.awt.headless=true -cp /tmp/life-tests com.deepthought.g4.PersonalityRegression

@@ -6,7 +6,7 @@ final class FaceExpression {
  static final int[] PALETTE={0,0xff83ed99,0xffff776b,0xff79bdff,0xffffce78,0xffffa6c1,0xffc09aff,0xff789bbd,0xffffb367,0xff9af2c5,0xffd6b68b};
  static final String[] NAMES={"Base color","Owner / mint green","Annoyed / soft red","Curious / sky blue","Proud / gold","Affectionate / rose","Bashful / lavender","Disappointed / muted blue","Startled / amber","Happy / light mint","Unfamiliar / muted amber"};
  static final int[] DEMO={OWNER,ANNOYED,CURIOUS,PROUD,AFFECTION,BASHFUL,JOY,STARTLED};
- int state=BASE,shape=NONE,color=0xff76f5c7;float mouth,r,g,b;boolean initialized,ownerLatched,previewRequested,previewFinished;
+ int state=BASE,shape=NONE,color=0xff76f5c7;float mouth,r,g,b;boolean initialized,ownerLatched,previewRequested,previewFinished;boolean steadyColors;long nextAccent;int accent=BASE;
  long last=-1,ownerSince=-1,lastOwner=-1,greetingAt=-30000,stateAt,visibleSince=-1,previewStart=-1;
  static float ease(float x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
  static float pulse(long age,int length){return ease(age/220f)*ease((length-age)/650f);}
@@ -20,7 +20,7 @@ final class FaceExpression {
  static int mouthFor(int state){switch(state){case OWNER:case PROUD:case AFFECTION:return SMILE;case ANNOYED:case DISAPPOINTED:return FLAT;case CURIOUS:case STARTLED:return ROUND;case BASHFUL:return SMIRK;case JOY:return GRIN;default:return NONE;}}
  void observeOwner(boolean owner,boolean stranger,long now){
   if(owner){if(ownerSince<0)ownerSince=now;lastOwner=now;if(!ownerLatched&&now-ownerSince>=900){ownerLatched=true;if(now-greetingAt>=15000)greetingAt=now;}}
-  else {ownerSince=-1;if(stranger||lastOwner<0||now-lastOwner>2500)ownerLatched=false;}
+  else {ownerSince=-1;if(stranger||lastOwner<0||now-lastOwner>(steadyColors?8000:2500))ownerLatched=false;}
  }
  void update(long now,int base,int mood,boolean owner,boolean stranger,float irritation,int emotion,float emotionAge,boolean laughing,boolean resting,boolean suppressed,boolean mouthOn,boolean colorsOn,boolean visible){
   previewFinished=false;long delta=last<0?25:Math.max(0,now-last);last=now;float dt=Math.min(100,delta);
@@ -39,12 +39,20 @@ final class FaceExpression {
    else if(irritation>=.34f||state==ANNOYED&&irritation>.18f||explicit==ANNOYED)wanted=ANNOYED;
    else if(explicit!=BASE)wanted=explicit;
    else if(stranger)wanted=WARY;
-   else if(mood==CompanionState.CURIOUS)wanted=CURIOUS;
+   else if(!steadyColors&&mood==CompanionState.CURIOUS)wanted=CURIOUS;
    else if(ownerLatched)wanted=OWNER;
-   else if(mood==CompanionState.CONTENT)wanted=JOY;
+   else if(!steadyColors&&mood==CompanionState.CONTENT)wanted=JOY;
   }
   if(wanted!=state){state=wanted;stateAt=now;}
-  int target=(!colorsOn&&!demo)||state==BASE?base:PALETTE[state];
+  int tintState=state;
+  if(steadyColors&&!demo){
+   int ambient=stranger?WARY:ownerLatched?OWNER:BASE;
+   if(suppressed||resting){accent=BASE;tintState=suppressed?BASE:ambient;}
+   else if(state==ANNOYED||state==STARTLED){accent=state;nextAccent=now+45000;}
+   else if(state==ambient||state==BASE||state==OWNER||state==WARY){accent=BASE;tintState=ambient;}
+   else {if(accent!=state){if(now>=nextAccent){accent=state;nextAccent=now+45000;}else accent=BASE;}tintState=accent==state?state:ambient;}
+  }
+  int target=(!colorsOn&&!demo)||tintState==BASE?base:PALETTE[tintState];
   float a=1-(float)Math.exp(-dt/620f);r+=(((target>>>16)&255)-r)*a;g+=(((target>>>8)&255)-g)*a;b+=((target&255)-b)*a;
   color=0xff000000|(Math.round(r)<<16)|(Math.round(g)<<8)|Math.round(b);
   float amount=0;

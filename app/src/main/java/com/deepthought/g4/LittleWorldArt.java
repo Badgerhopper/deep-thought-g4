@@ -61,6 +61,6 @@ final class LittleWorldArt {
   c.restore();
   if(s.inviting(now)){float invite=LittleWorld.hold(t,.2f,2.9f),wave=(float)Math.sin(t*5)*h*.035f*LittleWorld.ease((2-t)/.5f);dot(c,w*.43f+wave,h*(.75f-.18f*invite),h*.042f*invite);dot(c,w*.63f,h*.72f,h*.029f*invite);}
   opacity=1;
-  String caption=s.prompt(now);if(caption.length()>0){color(0xddc9e3e5);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(h*.032f);c.drawText(caption,w*.5f,h*.91f,p);p.setTextAlign(Paint.Align.LEFT);}p.setShader(null);p.setStyle(Paint.Style.FILL);p.setAlpha(255);
+  p.setShader(null);p.setStyle(Paint.Style.FILL);p.setAlpha(255);
  }
 }

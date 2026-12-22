@@ -1,7 +1,7 @@
 package com.deepthought.g4;
 final class CompanionState {
  static final int CALM=0,CONTENT=1,WARY=2,ANNOYED=3,CURIOUS=4;
- int pendingEmotion=-1;long emotionReady,emotionExpires,nextEmotion;String pendingReason;int mood=CALM,stage;long moodUntil,lastTouch,nextBid,pendingSince,ownerSince=-1;boolean ownerBefore;String reason="Settling in";
+ int pendingEmotion=-1;long emotionReady,emotionExpires,nextEmotion;String pendingReason;int mood=CALM,stage;long moodUntil,lastTouch,nextBid,pendingSince,ownerSince=-1;boolean ownerBefore;boolean autonomousBids=true;String reason="Settling in";
  CompanionState(long now){lastTouch=now;nextBid=now+90000;}
  void touch(long now,boolean gentle){lastTouch=now;stage=0;nextBid=now+180000;mood=gentle?CONTENT:ANNOYED;moodUntil=now+(gentle?60000:35000);reason=gentle?"Enjoying gentle attention":"Needs a little personal space";if(gentle)request(92,reason,now);else pendingEmotion=-1;}
  void success(long now){if(mood!=ANNOYED){mood=CONTENT;moodUntil=now+30000;reason="Pleased with completed project";request(90,reason,now);}}
@@ -16,7 +16,7 @@ final class CompanionState {
    stage=0;nextBid=now+240000;
    mood=CURIOUS;moodUntil=now+25000;reason="No touch response; returning to own thoughts";return 97;
   }
-  if(owner&&ownerSince>=0&&now-ownerSince>=3000&&now>=nextBid&&now-lastTouch>=90000){
+  if(autonomousBids&&owner&&ownerSince>=0&&now-ownerSince>=3000&&now>=nextBid&&now-lastTouch>=90000){
    stage=1;pendingSince=now;nextBid=now+240000;mood=CURIOUS;moodUntil=now+30000;reason="Seeking a little attention";return 85;
   }
   ownerBefore=owner;return -1;

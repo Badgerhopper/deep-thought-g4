@@ -6,9 +6,9 @@ final class WorkPlay {
  static final String[] LINES={"If that's typing, I recommend a snack break.","Sounds busy. I can supervise dramatically.","A lot of tiny clicks for such serious work.","If that's paperwork, I prefer paper planes.","I'm available for moral support. Quietly.","That sounds productive. Suspiciously productive.","If those are keys, who's doing the thinking?","I'll handle staring. You handle the clicking.","If that's work, your patience is impressive.","I have checked. The desk is still here.","That sounds like serious button business.","If that's typing, please include a plot twist.","I would help, but my hands are decorative.","If that's a spreadsheet, I admire your courage.","I can offer a very thoughtful expression.","If those clicks mean progress, excellent work.","The clicking department sounds fully staffed.","If that's work, I vote for a dramatic pause.","I'm quietly judging the workload, not you.","If those are keys, tell them I said hello.","Sounds like a task for someone with fingers.","I will remain available for staring support.","If that's paperwork, I brought no qualifications.","That sounds busy. I'll look professionally concerned."};
  static final String[] BIDS={"Still with me?","Blink break?","That was my productive face.","Five seconds of very important nonsense.","Your desk has excellent staring conditions.","I have decided to look busy too.","Consider this my tiny contribution.","I am supervising at a very small scale."};
  final Random random;int kind,variant,side=1;boolean hands,preview;String line="",status="Idle";long start=-1,last=-1,nextWave,lastClicks=-600000,pendingClicks=-1,nextBid;long ownerSince=-1;
- WorkPlay(long now,Random r){random=r;nextBid=now+90000;}
+ WorkPlay(long now,Random r){random=r;nextBid=now+240000;}
  static long hour(long wall){Calendar c=Calendar.getInstance();c.setTimeInMillis(wall);return (c.get(Calendar.YEAR)*1000L+c.get(Calendar.DAY_OF_YEAR))*24+c.get(Calendar.HOUR_OF_DAY);}
- boolean active(){return kind!=0;}float age(long now){return start<0?0:Math.max(0,(now-start)/1000f);}float duration(){return kind==WAVE?5.5f:kind==CLICKS?8:6.5f;}
+ boolean active(){return kind!=0;}float age(long now){return start<0?0:Math.max(0,(now-start)/1000f);}float duration(){return kind==WAVE?5.5f:kind==CLICKS?14:line.isEmpty()?6.5f:12;}
  void cancel(){preview=false;kind=NONE;start=last=-1;pendingClicks=-1;line="";status="Idle";}
  boolean wave(LifeEngine life,long now,long wall,int side,boolean showHands,boolean demo){
   if(!demo&&now<nextWave)return false;kind=WAVE;start=last=now;this.side=side;hands=showHands;preview=demo;variant=(int)((life.num("work.waveVariant",-1)+1+random.nextInt(2))%3);line="";status="Answering a wave-like gesture";
@@ -29,10 +29,10 @@ final class WorkPlay {
   if(!owner){ownerSince=-1;pendingClicks=-1;return false;}if(ownerSince<0)ownerSince=now;
   if(pendingClicks>=0&&now-pendingClicks>30000){pendingClicks=-1;status="Keyboard-like reply expired while busy";}
   if(!idle||active()){nextBid=Math.max(nextBid,now+30000);return false;}if(now-ownerSince<2000)return false;
-  if(pendingClicks>=0&&now-lastClicks>=(long)(10*LifeEngine.MIN/Math.max(.5,1+life.feedbackScore(126)*.10))){pendingClicks=-1;lastClicks=now;kind=CLICKS;start=last=now;hands=true;preview=false;variant=random.nextInt(3);line=pickLine(life);status="Reacting to keyboard-like tapping";life.beginBehavior(126,wall);life.put("work.clickReplies",life.num("work.clickReplies",0)+1);nextBid=now+180000;return true;}
-  if(life.level<=0||now<nextBid)return false;if(life.num("work.bidHour",-1)==hour(wall)&&life.num("work.bidCount",0)>=12){nextBid=now+15000;return false;}
-  nextBid=now+(long)((150000+random.nextInt(90001))/Math.max(.6,life.behaviorWeight(127)));
-  kind=BID;start=last=now;hands=true;preview=false;variant=(int)((life.num("work.bidVariant",-1)+1+random.nextInt(3))%4);line=variant==0||variant==2?"":pickBid(life);life.put("work.bidVariant",variant);
+  if(pendingClicks>=0&&now-lastClicks>=(long)(10*LifeEngine.MIN/Math.max(.5,1+life.feedbackScore(126)*.10))){pendingClicks=-1;lastClicks=now;kind=CLICKS;start=last=now;hands=false;preview=false;variant=random.nextInt(3);line=pickLine(life);status="Reacting to keyboard-like tapping";life.beginBehavior(126,wall);life.put("work.clickReplies",life.num("work.clickReplies",0)+1);nextBid=now+180000;return true;}
+  if(life.level<=0||now<nextBid)return false;if(life.num("work.bidHour",-1)==hour(wall)&&life.num("work.bidCount",0)>=4){nextBid=now+15000;return false;}
+  nextBid=now+(long)((300000+random.nextInt(180001))/Math.max(.6,life.behaviorWeight(127)));
+  kind=BID;start=last=now;hands=false;preview=false;variant=(int)((life.num("work.bidVariant",-1)+1+random.nextInt(3))%4);line=variant==0||variant==2?"":pickBid(life);life.put("work.bidVariant",variant);
   if(life.num("work.bidHour",-1)!=hour(wall)){life.put("work.bidHour",hour(wall));life.put("work.bidCount",0);}life.put("work.bidCount",life.num("work.bidCount",0)+1);life.beginBehavior(127,wall);status="A small shared-play bid";return true;
  }
  float distance(long now){float t=age(now);return kind==BID&&variant==1?1-.65f*LittleWorld.hold(t,.6f,3)+.16f*LittleWorld.hold(t,3.2f,4.2f):1;}

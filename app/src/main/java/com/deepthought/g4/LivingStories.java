@@ -6,7 +6,7 @@ final class LivingStories {
  static final int[] POOL={PAPER,TOWER,DISCOVERY,CAUGHT,DISTRACTED,JOKE};
  static final String[] NAMES={"Paper airplane experiments","An unfinished contraption","Beyond the little horizon","Caught in the act","A little distraction","Our running joke"};
  final Random random;int id,variant,outcome,stage,item,lastId,previewCounter;boolean dirty,preview,checkpoint,responded,wasOwner,centered;long start=-1,last=-1,next,ownerSince=-1,lastOwner=-1,awaySince=-1,centerSince=-1,lastAttention=-90000,lastResponse=-90000,token=-1;float noticeAge=-1;String status="Settling into his world";
- LivingStories(long now,Random r){random=r;next=now+65000;}
+ LivingStories(long now,Random r){random=r;next=now+180000;}
  static boolean valid(int k){return k>=PAPER&&k<=JOKE;}static String name(int k){return valid(k)?NAMES[k-PAPER]:"A little story";}
  boolean active(){return id!=0;}float age(long now){return start<0?0:Math.max(0,(now-start)/1000f);}static int actionDuration(int k){return k==PAPER?23:k==TOWER?22:k==DISCOVERY?24:k==CAUGHT?18:k==DISTRACTED?16:k==JOKE?19:0;}static int duration(int k){int d=actionDuration(k);return d==0?0:d+8;}
  static float ease(float x){return LittleWorld.ease(x);}static float hold(float t,float a,float b){return LittleWorld.hold(t,a,b);}
@@ -22,14 +22,15 @@ final class LivingStories {
  }
  int choose(LifeEngine life,long now,long wall,boolean blocked,boolean owner){
   if(active())return 0;if(blocked){if(next<now)next=now+4000;return 0;}if(life.level<=0||now<next||lastOwner<0||now-lastOwner>10*LifeEngine.MIN)return 0;
+  if(!life.storageReady(wall))return 0;
   if(owner&&(ownerSince<0||now-ownerSince<3000))return 0;
-  if(life.num("story.hour",-1)==LittleWorld.hour(wall)&&life.num("story.hourCount",0)>=10){next=now+15000;status="Resting between stories";return 0;}
+  if(life.num("story.hour",-1)==LittleWorld.hour(wall)&&life.num("story.hourCount",0)>=3){next=now+15000;status="Resting between stories";return 0;}
   if(lastId==0)lastId=(int)life.num("story.last",0);
   // A persistent shuffle bag prevents favorite families from crowding out the rest.
   int available=63;if(!owner)available&=~((1<<(CAUGHT-PAPER))|(1<<(JOKE-PAPER)));if(life.num("story.bonds",0)==0)available&=~(1<<(JOKE-PAPER));int mask=(int)life.num("story.bag",0);if((mask&available)==available)mask=0;double total=0;
   for(int k:POOL)if(eligible(life,k,now,wall,owner,mask))total+=storyWeight(life,k);
   if(total<=0){next=now+15000;status="Waiting for a different story";return 0;}
-  double roll=random.nextDouble()*total;for(int k:POOL)if(eligible(life,k,now,wall,owner,mask)){roll-=storyWeight(life,k);if(roll<0){life.put("story.bag",mask|(1<<(k-PAPER)));next=now+(long)((150000+random.nextInt(90001))*(1.25-Math.min(100,life.level)*.005));return k;}}
+  double roll=random.nextDouble()*total;for(int k:POOL)if(eligible(life,k,now,wall,owner,mask)){roll-=storyWeight(life,k);if(roll<0){life.put("story.bag",mask|(1<<(k-PAPER)));next=now+(long)((600000+random.nextInt(360001))*(1.25-Math.min(100,life.level)*.005));return k;}}
   return 0;
  }
  double storyWeight(LifeEngine l,int k){double motive=k==TOWER&&l.num("story.tower",0)>0?1.6:k==DISCOVERY? .8+l.num("home.drive0",45)/100.:k==JOKE?.8+l.num("home.drive2",35)/100.:1;return l.behaviorWeight(k)*motive;}
@@ -45,7 +46,7 @@ final class LivingStories {
   else if(kind==TOWER)outcome=variant;else outcome=variant;
   if(kind==DISCOVERY)item=variant==0?2:variant==1?3:0;
   if(kind==JOKE)item=(int)l.num("story.favorite",PAPER);status=name(kind);
-  if(!demo){dirty=true;l.put("story.variant."+kind,variant);l.put("story.used."+kind,wall);l.beginBehavior(kind,wall);token=l.num("activitySerial",0);l.memory.setProperty("story.current",name(kind));}
+  if(!demo){l.storageVisit(wall);dirty=true;l.put("story.variant."+kind,variant);l.put("story.used."+kind,wall);l.beginBehavior(kind,wall);token=l.num("activitySerial",0);l.memory.setProperty("story.current",name(kind));}
  }
  void cancel(String why){if(active())status=why;id=0;start=last=-1;noticeAge=-1;preview=false;}
  boolean tick(LifeEngine l,long now,long wall,boolean visible,boolean blocked){

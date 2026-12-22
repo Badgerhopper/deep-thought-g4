@@ -11,6 +11,6 @@ final class WorkPlayArt {
    else {float depth=play.distance(now);hands.dot(c,w*(.5f+.14f*depth)+h*.02f*depth*(float)Math.sin(t*4),h*(.95f-(.48f-.23f*depth)*f),h*.030f*f*depth); }
    hands.p.setAlpha(255);
   }
-  if(play.line.length()>0){float size=Math.min(h*.032f,w*.025f),pad=w*.022f,half=Math.min(w*.45f,play.line.length()*size*.27f+pad);p.setStyle(Paint.Style.FILL);p.setColor(((int)(f*210)<<24)|0x152a31);c.drawRoundRect(w*.5f-half,h*.825f,w*.5f+half,h*.925f,h*.025f,h*.025f,p);p.setColor(((int)(f*245)<<24)|0xd9eded);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(size);c.drawText(play.line,w*.5f,h*.89f,p);p.setTextAlign(Paint.Align.LEFT);p.setAlpha(255);}
+
  }
 }

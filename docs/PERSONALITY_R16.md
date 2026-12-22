@@ -1,0 +1,12 @@
+# V22 / R16: personality and readable dialogue
+
+V22 keeps the v21.1 Android 6 package, signing key, owner enrollment, life17 memory, aquarium family/feed schedule, projects, manual Studio scenes and thermal-aware frame pacing.
+
+- Habitat mode now holds a baseline expression instead of starting an unrelated idle emotion every 14–30 seconds. Real reactions, gentle attention, jokes and depth play remain.
+- Morning drowsiness lasts until 8:00 AM (8:30 on dry-tempered days), using the phone clock. A temperament is chosen once per observed day and saved; no offline simulation. Selected weekdays have a short quiet nap (2–4 minutes, not a repeatedly animated activity). Taps/waves wake him and enabled sound awareness can produce an annoyed half-open-eye response. A nap never replays after restart that day.
+- Contextual remarks are prop-free and use persistent shuffle bags. Existing Encourage/Less of that feedback now also adjusts friendly, dry and playful remark selection. Automatic remarks generally have 4–8 minute cooldowns, not a continuous conversation. Keyboard sounds are only a cadence heuristic.
+- Habitat excursions are less frequent (3–6 minute gap, at most five completed per hour). Continuing stories begin after three minutes at earliest, with three per hour maximum and shared *18-minute start-to-start* storage cooldown across story retrieval and checking the unfinished contraption. Studio previews do not consume the budget. Rest is on the opposite side of the world from storage.
+- Owner identity color holds through brief tracking uncertainty. In habitat mode, ambient curiosity/happiness no longer continuously recolor the eyes, and ordinary emotional color accents have a 45-second gate. Genuine surprise/annoyance and manual previews remain expressive.
+- All ordinary bottom sayings share a cached, screen-space, high-contrast caption renderer. Large is the default (6.1% of viewport height vs. the former 3.2–3.6%), with wrapping and up to three lines. Settings > Dialogue size offers Medium/Large/Extra large; preview captions at the top and debug labels remain separate. Personality/keyboard comments stay for about 14 seconds. No added camera or model workload.
+
+Regression checks use simulated time, real desktop font metrics, existing drawing contracts and persistence. APK compilation verifies the Android APIs; actual LG G4 readability, temperature, visual timing, microphone response and perceived personality still require device testing.

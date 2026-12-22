@@ -68,6 +68,6 @@ final class LivingStoryArt {
    if(!carrying&&s.variant==0&&t>4&&t<12){float fall=LittleWorld.hold(t,4,10);poly(c,0xffb2766d,f,x+r*1.25f,y+r*.8f*fall,r,0,0,.18f,0,.18f,.65f,.09f,.52f,0,.65f);}
   }else{art.token(c,x,y,r*.7f,s.item%8);art.dot(c,x-r,y,r*.26f);art.dot(c,x+r,y,r*.26f);}
   art.opacity=old;art.p.setAlpha(255);p.setAlpha(255);
-  String text=s.caption(now);if(text.length()>0){color(0xffcde7e5,1);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(Math.min(h*.030f,w*.023f));c.drawText(text,w*.5f,h*.94f,p);p.setTextAlign(Paint.Align.LEFT);}p.setAlpha(255);
+  p.setAlpha(255);
  }
 }

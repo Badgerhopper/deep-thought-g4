@@ -11,6 +11,9 @@ final class LifeEngine {
  LifeEngine(long now,Random random,String saved){rng=random;try{memory.load(new java.io.StringReader(saved));}catch(Exception ignored){}next=now+45000;nextHobby=now+3*MIN;lastMajor=num("major",0);familiarity=clamp(num("familiar",0)/1000.);play=clamp(num("play",500)/1000.);curiosity=clamp(num("curiosity",600)/1000.);patience=clamp(num("patience",500)/1000.);plant=(int)num("plant",0);painting=(int)num("painting",0);collection=(int)num("collection",0);experiments=(int)num("experiments",0);books=(int)num("books",0);builds=(int)num("builds",0);for(int i=0;i<used.length;i++)used[i]=num("used"+i,0);}
  long num(String k,long d){String value=memory.getProperty(k);if(value==null)return d;try{return Long.parseLong(value);}catch(NumberFormatException e){return d;}}
  long localDay(long wall){long minute=wall/60000;if(wall<0&&wall%60000!=0)minute--;if(minute!=cachedDayMinute){Calendar c=Calendar.getInstance();c.setTimeInMillis(wall);cachedLocalDay=c.get(Calendar.YEAR)*1000L+c.get(Calendar.DAY_OF_YEAR);cachedDayMinute=minute;}return cachedLocalDay;}
+ // The workbench and closet share a start-to-start budget, not separate timers.
+ boolean storageReady(long wall){long last=num("home.storageAt",0);return last<=0||wall>=last&&wall-last>=18*MIN;}
+ void storageVisit(long wall){put("home.storageAt",wall);}
  void put(String k,long v){memory.setProperty(k,Long.toString(v));}
  double clamp(double v){return Math.max(0,Math.min(1,v));}
  String routineRemark(long wall,boolean owner){if(!owner){observedOwner=false;ownerSince=0;lastRoutineCheck=-1;return null;}if(!observedOwner){observedOwner=true;ownerSince=wall;}if(wall-ownerSince<15000||wall-lastRoutineRemark<60*MIN)return null;if(lastRoutineCheck>=0&&wall>=lastRoutineCheck&&wall-lastRoutineCheck<MIN)return null;lastRoutineCheck=wall;Calendar c=Calendar.getInstance();c.setTimeInMillis(wall);String k="routine."+c.get(Calendar.DAY_OF_WEEK)+"."+(c.get(Calendar.HOUR_OF_DAY)*4+c.get(Calendar.MINUTE)/15);if(num(k+".n",0)<24||num(k+".days",0)<4||expected(wall)>.2)return null;lastRoutineRemark=wall;return "You're here at an unusual time.";}
@@ -43,8 +46,8 @@ memory.setProperty("reflectionNote",gentle>pokes?"Gentle attention made today fe
   double roll=rng.nextDouble()*total;for(int id:ids)if(id!=lastIdleEmotion){roll-=emotionWeight(id);if(roll<0){lastIdleEmotion=id;return id;}}return 81;
  }
  double emotionWeight(int id){double affinity=id==94?curiosity:id==95||id==96?play:id==82||id==87?patience:.5;return behaviorWeight(id)*(.5+affinity);}
- void beginBehavior(int id,long wall){if(!validBehavior(id))return;if(id<=27||id>=101&&id<=124||id>=128){long n=num("sceneLogCount",0);put("sceneLogId"+(n%8),id);put("sceneLogAt"+(n%8),wall);put("sceneLogCount",n+1);put("sceneStarts."+id,num("sceneStarts."+id,0)+1);}if((id<=27||id>=101)&&num("sceneRecent0",-1)!=id){for(int i=5;i>0;i--)put("sceneRecent"+i,num("sceneRecent"+(i-1),-1));put("sceneRecent0",id);}put("activitySerial",num("activitySerial",0)+1);put("recentBehavior",id);put("recentBehaviorAt",wall);}
- boolean validBehavior(int id){return id>=1&&id<=27||id>=80&&id<=138;}
+ void beginBehavior(int id,long wall){if(!validBehavior(id))return;if(id<=27||id>=101&&id<=124||id>=128&&id<=138){long n=num("sceneLogCount",0);put("sceneLogId"+(n%8),id);put("sceneLogAt"+(n%8),wall);put("sceneLogCount",n+1);put("sceneStarts."+id,num("sceneStarts."+id,0)+1);}if((id<=27||id>=101&&id<=138)&&num("sceneRecent0",-1)!=id){for(int i=5;i>0;i--)put("sceneRecent"+i,num("sceneRecent"+(i-1),-1));put("sceneRecent0",id);}put("activitySerial",num("activitySerial",0)+1);put("recentBehavior",id);put("recentBehaviorAt",wall);}
+ boolean validBehavior(int id){return id>=1&&id<=27||id>=80&&id<=142;}
  boolean feedback(boolean positive,long wall){
   int id=(int)num("recentBehavior",-1);long age=wall-num("recentBehaviorAt",0),serial=num("activitySerial",0);
   if(!validBehavior(id)||age<0||age>10*MIN||serial<=num("feedbackSerial",-1))return false;

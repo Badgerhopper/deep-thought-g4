@@ -56,13 +56,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $version = "0.21.1"
+          $version = "0.22.0"
           $tag = "g4-v$version-$($env:GITHUB_SHA.Substring(0,7))"
           $apk = "DeepThought-G4-v$version.apk"
           Copy-Item "app/build/outputs/apk/debug/app-debug.apk" $apk
           $notes = @"
-          LG G4 living-habitat performance update, built from commit $env:GITHUB_SHA.
-          Includes the complete living habitat plus display-synchronized 30/15fps frame deadlines, reusable camera scratch buffers and detector, independent debug preview copies, cached eye shadows and fewer repeated memory/calendar allocations. Camera sampling, recognition models, warm-temperature limits, identity and saved progress are retained. Real-G4 performance testing remains necessary.
+          LG G4 personality and readable-dialogue update, built from commit $env:GITHUB_SHA.
+          Includes persistent daily temperament, morning drowsiness and occasional naps, contextual dry humor, calmer eye-color accents, a shared storage cooldown, and large wrapped dialogue with adjustable size. Retains prior frame pacing, camera budgets and progress.
           Install as an update over the existing app to retain enrollment, settings and saved progress.
           Phone visual and performance testing remains necessary.
           "@
@@ -73,7 +73,7 @@ jobs:
             if (-not $release.isDraft -or $release.targetCommitish -ne $env:GITHUB_SHA) { throw "Refusing to change a published release or different build." }
             gh release upload $tag $apk --clobber --repo $env:GITHUB_REPOSITORY
           } else {
-            gh release create $tag $apk --draft --target $env:GITHUB_SHA --title "Deep Thought G4 v$version - habitat and frame pacing" --notes-file "draft-notes.txt" --repo $env:GITHUB_REPOSITORY
+            gh release create $tag $apk --draft --target $env:GITHUB_SHA --title "Deep Thought G4 v$version - personality and dialogue" --notes-file "draft-notes.txt" --repo $env:GITHUB_REPOSITORY
           }
           if ($LASTEXITCODE -ne 0) { throw "Draft APK attachment failed." }
           Get-FileHash $apk -Algorithm SHA256
