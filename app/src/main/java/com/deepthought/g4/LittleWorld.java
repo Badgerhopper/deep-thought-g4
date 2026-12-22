@@ -3,7 +3,7 @@ import java.util.*;
 /** Bounded scenes and persistent, completion-only progress. Uptime drives motion; local dates gate projects. */
 final class LittleWorld {
  static final int EXPEDITION=111,PROJECT=112,FOLLOW=113,DODGE=114,STARE=115,COLLECTION=116,FREEZE=117,CORNER=118,GLASS=119,REFLECTION=120,CONDUCT=121,WELCOME=122,MISHAP=123,PRANK=124;
- final Random random;final BeatAwareness beat=new BeatAwareness();
+ boolean habitatMode;final Random random;final BeatAwareness beat=new BeatAwareness();
  int requested,id,lastId,item,stage,outcome,actionFrames;boolean preview,touching,engaged,ownerEver,ownerWas,returnPending,windingDown,invitationPassed,welcomeHasProject,welcomeHasItem;
  long visibleSince=-1,started=-1,lastFrame=-1,next,ownerSince=-1,lastOwner=-1,returnAt=-1,resultAt=-1,windDownAt=-1,invitationAt=-1;
  float pointerX=.5f,pointerY=.5f,travel;String status="Idle";
@@ -67,6 +67,7 @@ final class LittleWorld {
   if(blocked||busy()||!owner||ownerSince<0||now-ownerSince<3000||life.level<=0)return 0;
   if(!returnPending&&!beat.ready(now)&&now<next)return 0;
   if(lastId==0)lastId=(int)life.num("world.lastScene",0);if(life.num("world.hour",-1)==hour(wall)&&life.num("world.hourCount",0)>=6){next=now+15000;return 0;}
+  if(returnPending&&habitatMode)returnPending=false;
   if(returnPending&&wall-life.num("world.welcomeAt",0)>=30*LifeEngine.MIN){returnPending=false;next=now+5*LifeEngine.MIN;return WELCOME;}
   if(beat.ready(now)&&eligible(life,CONDUCT,wall,now)){life.put("world.used."+CONDUCT,wall);next=now+5*LifeEngine.MIN;return CONDUCT;}
   if(now<next)return 0;next=now+(4+random.nextInt(5))*LifeEngine.MIN;
@@ -75,7 +76,7 @@ final class LittleWorld {
   double roll=random.nextDouble()*total;for(int k:pool)if(eligible(life,k,wall,now)){roll-=life.behaviorWeight(k);if(roll<0){life.put("world.used."+k,wall);return k;}}return 0;
  }
  boolean eligible(LifeEngine life,int k,long wall,long now){
-  if(k==lastId)return false;long used=life.num("world.used."+k,0);if(used>0&&(wall<used||wall-used<45*LifeEngine.MIN))return false;
+  if(habitatMode&&(k==PROJECT||k==EXPEDITION||k==COLLECTION||k==WELCOME||k==MISHAP||k==PRANK))return false;if(k==lastId)return false;long used=life.num("world.used."+k,0);if(used>0&&(wall<used||wall-used<45*LifeEngine.MIN))return false;
   if(k==PROJECT&&life.num("world.projectDay",-1)==date(wall))return false;
   if(k==EXPEDITION&&life.num("world.findDay",-1)==date(wall))return false;
   if(k==COLLECTION&&life.num("world.items",0)==0)return false;

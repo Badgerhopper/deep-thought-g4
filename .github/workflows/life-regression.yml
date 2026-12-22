@@ -60,3 +60,9 @@ jobs:
           javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/LivingStories.java tests/com/deepthought/g4/LivingStoriesRegression.java
           java -cp /tmp/life-tests com.deepthought.g4.LivingStoriesRegression
           python3 tools/test_living_stories.py
+
+      - name: Check habitat goals, staging and continuous depth
+        run: |
+          javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/WorldStage.java app/src/main/java/com/deepthought/g4/BuddyWorld.java tests/com/deepthought/g4/BuddyWorldRegression.java
+          java -cp /tmp/life-tests com.deepthought.g4.BuddyWorldRegression
+          python3 tools/test_habitat.py

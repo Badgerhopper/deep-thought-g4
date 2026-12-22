@@ -24,7 +24,7 @@ main=(root/'app/src/main/java/com/deepthought/g4/MainActivity.java').read_text()
 for text in ['stories.observe(known,tx,now','stories.tick(brain,now,wallTime','stories.choose(brain,now,wallTime,busy,known)','stories.pose(act,now)','stories.distance(now)','storyArt.front(c,w,h,stories,now,littleArt)','storyArt.background(c,w,h,stories,brain,now,littleArt','face.stories.respond(face.brain','stories.respond(brain,now,System.currentTimeMillis())','stories.cancel("Interrupted; saved props remain")','i>=60&&i<=65','face.stories.summary']:
  assert text in main,text
 assert 'identity.equals("Owner")&&seen>0&&now-seen<1800)stories.respond' in main
-assert main.index('if(stories.active())stories.pose')<main.index('if(workPlay.active())workPlay.pose'), 'wave overlay must remain visible'
+assert main.index('BuddyWorld.stageEyes(act,storyArt.stage)')<main.index('if(workPlay.active())workPlay.pose'), 'wave overlay must remain visible'
 art=(root/'app/src/main/java/com/deepthought/g4/LivingStoryArt.java').read_text()
 assert 'float...' not in art and 'new Bitmap' not in art and 'new LinearGradient' not in art, 'no per-frame point buffers, offscreen images or shaders'
 with tempfile.TemporaryDirectory() as directory:
@@ -33,6 +33,6 @@ with tempfile.TemporaryDirectory() as directory:
   path=g/(name+'.java');path.write_text('package android.graphics;\n'+body);files.append(str(path))
  test=work/'StoryDrawingRegression.java';test.write_text(harness)
  sources=root/'app/src/main/java/com/deepthought/g4'
- names=['LivingStoryArt','LivingStories','LittleWorldArt','LittleWorld','BeatAwareness','LifeEngine','EyeAct','EmotionStories','Core']
+ names=['WorldStage','LivingStoryArt','LivingStories','LittleWorldArt','LittleWorld','BeatAwareness','LifeEngine','EyeAct','EmotionStories','Core']
  subprocess.run(['javac','--release','8','-d',str(work),*files,str(test),*[str(sources/(n+'.java')) for n in names]],check=True)
  subprocess.run(['java','-cp',str(work),'com.deepthought.g4.StoryDrawingRegression'],check=True)
