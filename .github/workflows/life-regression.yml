@@ -83,3 +83,8 @@ jobs:
         run: |
           javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/CharacterBeat.java tests/com/deepthought/g4/CharacterBeatRegression.java
           java -Djava.awt.headless=true -cp /tmp/life-tests com.deepthought.g4.CharacterBeatRegression
+
+      - name: Check overnight schedule, sustained emotions and runtime health
+        run: |
+          javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/RestRoutine.java app/src/main/java/com/deepthought/g4/EmotionalLife.java app/src/main/java/com/deepthought/g4/RuntimeHealth.java tests/com/deepthought/g4/ContinuousLifeRegression.java
+          java -cp /tmp/life-tests com.deepthought.g4.ContinuousLifeRegression
