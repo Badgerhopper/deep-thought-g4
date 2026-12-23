@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+from pathlib import Path
+s=(Path(__file__).resolve().parents[1]/'app/src/main/java/com/deepthought/g4/MainActivity.java').read_text()
+# Verify default runtime path exclusively calls the intention controller. Manual Studio
+# and opt-out legacy code remain untouched.
+a=s.index('if(living){\n   if(lightRemark')
+b=s.index('}else{\n   if(lightRemark',a)
+c=s.index('float elapsed=',b)
+branch=s[a:b];legacy=s[b:c]
+assert 'director.update(' in branch and 'director.request(' in branch and 'pursue(requested,now,wallTime)' in branch
+for f in ['character.choose(', 'stories.choose(', 'habitat.choose(', 'littleWorld.choose(', 'surprises.choose(', 'brain.choose(', 'workPlay.choose(', 'personality.chooseNap(']:
+ assert f not in branch and f in legacy, f
+assert 'if(!living&&!busy&&now-smallStart>=15000&&now>nextRetreat)' in s
+assert 'if(living)director.pose(' in s and 'intentionFree?director.depth:1' in s
+assert 'face.director.signal(ArtificialLife.WAVE,now)' in s and 'face.director.signal(ArtificialLife.NOISE,now)' in s
+assert 'director.nightRest()' in s and 'director.save()' in s
+print('PASS V24 runtime integration: one default autonomous selector, procedural body, observation-driven inputs, preserved legacy and studio')

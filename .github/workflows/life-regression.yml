@@ -88,3 +88,9 @@ jobs:
         run: |
           javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/RestRoutine.java app/src/main/java/com/deepthought/g4/EmotionalLife.java app/src/main/java/com/deepthought/g4/RuntimeHealth.java tests/com/deepthought/g4/ContinuousLifeRegression.java
           java -cp /tmp/life-tests com.deepthought.g4.ContinuousLifeRegression
+
+      - name: Check artificial life goals, persistence and contextual behavior
+        run: |
+          javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/ArtificialLife.java tests/com/deepthought/g4/ArtificialLifeRegression.java
+          java -cp /tmp/life-tests com.deepthought.g4.ArtificialLifeRegression
+          python3 tools/test_artificial_life.py

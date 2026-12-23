@@ -8,14 +8,7 @@ final class EmotionalLife {
  final java.util.Random rng; float goalX,goalY; long nextLook;
  EmotionalLife(java.util.Random r){rng=r;}
  void update(long now,long stamp,double level,double baseline,boolean listen,int daily,boolean owner,boolean present){
-  float dt=last<0?0:Math.min(1000,Math.max(0,now-last));last=now;
-  pressure=Math.max(0,pressure-dt/155000f);
-  if(listen&&stamp>sample&&stamp<=now&&now-stamp<1200){
-   sample=stamp;
-   if(level>Math.max(.035,baseline*2.5))pressure=Math.min(1,pressure+(level>Math.max(.065,baseline*3.5)?.050f:.026f));
-  }
-  if(!annoyed&&pressure>=.36f){annoyed=true;heldUntil=now+30000;}
-  if(annoyed&&pressure<.12f&&now>=heldUntil)annoyed=false;
+  observeNoise(now,stamp,level,baseline,listen);
   if(annoyed){mood=IRRITATED;}
   else if(now>=nextShift||mood==IRRITATED){
    nextShift=now+60000+rng.nextInt(180001);
@@ -24,6 +17,16 @@ final class EmotionalLife {
    else if(draw<25)mood=REFLECTIVE;else if(draw<47)mood=CURIOUS;else if(draw<66)mood=SETTLED;else if(draw<82)mood=MISCHIEF;else if(draw<92)mood=WEARY;else mood=owner?FOND:REFLECTIVE;
   }
   if(now>=nextLook){nextLook=now+4500+rng.nextInt(8500);goalX=present?0:(rng.nextFloat()-.5f)*.18f;goalY=present?0:(rng.nextFloat()-.5f)*.085f;}
+ }
+ void observeNoise(long now,long stamp,double level,double baseline,boolean listen){
+  float dt=last<0?0:Math.min(1000,Math.max(0,now-last));last=now;
+  pressure=Math.max(0,pressure-dt/155000f);
+  if(listen&&stamp>sample&&stamp<=now&&now-stamp<1200){
+   sample=stamp;
+   if(level>Math.max(.035,baseline*2.5))pressure=Math.min(1,pressure+(level>Math.max(.065,baseline*3.5)?.050f:.026f));
+  }
+  if(!annoyed&&pressure>=.36f){annoyed=true;heldUntil=now+30000;}
+  if(annoyed&&pressure<.12f&&now>=heldUntil)annoyed=false;
  }
  void impact(){pressure=Math.min(1,pressure+.18f);}
  boolean complaintDue(long now){return annoyed&&pressure>=.27f&&now>=nextComplaint;}

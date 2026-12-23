@@ -59,7 +59,7 @@ public class FaceRenderingRegression {
  }
 }'''
 main=(root/'app/src/main/java/com/deepthought/g4/MainActivity.java').read_text()
-for text in ['faceExpression.update(now,eye,companion.mood,known,stranger','surface.dynamicTint=','rr,eyeTint,now,i','mouthArt.draw(c,faceExpression','getBoolean("virtualMouth19",true)','getBoolean("moodColors19",true)','if(i==57){face.startFacePreview();return;}','faceExpression.cancelPreview();glassInvitation.cancel()']:
+for text in ['faceExpression.update(now,eye,intentionFree?director.surfaceMood():companion.mood,known,stranger','surface.dynamicTint=','rr,eyeTint,now,i','mouthArt.draw(c,faceExpression','getBoolean("virtualMouth19",true)','getBoolean("moodColors19",true)','if(i==57){face.startFacePreview();return;}','faceExpression.cancelPreview();glassInvitation.cancel()']:
  assert text in main,text
 assert main.index('mouthArt.draw(c,faceExpression')<main.index('worldArt.glass(c,w,h'), 'mouth belongs behind aquarium glass and fish'
 with tempfile.TemporaryDirectory() as directory:
