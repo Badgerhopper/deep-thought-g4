@@ -15,3 +15,12 @@ assert 'if(living)director.pose(' in s and 'intentionFree?director.depth:1' in s
 assert 'face.director.signal(ArtificialLife.WAVE,now)' in s and 'face.director.signal(ArtificialLife.NOISE,now)' in s
 assert 'director.nightRest()' in s and 'director.save()' in s
 print('PASS V24 runtime integration: one default autonomous selector, procedural body, observation-driven inputs, preserved legacy and studio')
+
+assert 'director.gazeWeight(' not in s
+assert 'presence.track(now,dt,seen,tx,ty,stranger,active&&cam!=null)' in s
+assert 'if(unobstructed){x=presence.x;y=presence.y;' in s
+assert 'presence.pose(act,director,now,dt,intentionFree,safeScene,personalityVisible,stranger)' in s
+assert 'quirk!=27' in s and 'face.presence.reset()' in s
+assert 'face.presence.summary(' in s and 'health.tracking(temp)' in s
+print('PASS V24.1 independent gaze, scene-safe presence and visible diagnostics')
+assert 'living?Math.max(irritation,director.frustration):irritation' in s

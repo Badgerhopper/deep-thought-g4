@@ -91,6 +91,7 @@ jobs:
 
       - name: Check artificial life goals, persistence and contextual behavior
         run: |
-          javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/ArtificialLife.java tests/com/deepthought/g4/ArtificialLifeRegression.java
+          javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests app/src/main/java/com/deepthought/g4/ArtificialLife.java app/src/main/java/com/deepthought/g4/PresenceMotion.java tests/com/deepthought/g4/ArtificialLifeRegression.java tests/com/deepthought/g4/PresenceRegression.java
           java -cp /tmp/life-tests com.deepthought.g4.ArtificialLifeRegression
+          java -cp /tmp/life-tests com.deepthought.g4.PresenceRegression
           python3 tools/test_artificial_life.py
