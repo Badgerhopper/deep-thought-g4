@@ -4,23 +4,30 @@ package com.deepthought.g4;
  * No camera work, random animation queue, or per-frame allocations. */
 final class PresenceMotion {
  float x,y,targetX,targetY,postureX,postureY,lean,expression,restlessness;
- float aimX,aimY,aimLean,aimExpression,sceneWeight;
+ float aimX,aimY,aimLean,aimExpression,sceneWeight;float pendingX,pendingY;boolean pendingJump;
  long sample=-1,gestureAt=-1;
  int adjustments,acknowledgements,anchor;
  boolean fresh,holding,wasFresh,wasAcknowledging;
  static float bound(float v,float lo,float hi){return Math.max(lo,Math.min(hi,v));}
  static float ease(float x){x=bound(x,0,1);return x*x*(3-2*x);}
  static float step(float from,float to,float dt,float tau){return from+(to-from)*(1-(float)Math.exp(-dt/tau));}
- void reset(){sample=-1;fresh=holding=wasFresh=wasAcknowledging=false;x=y=targetX=targetY=postureX=postureY=lean=expression=restlessness=aimX=aimY=aimLean=aimExpression=sceneWeight=0;gestureAt=-1;}
+ void reset(){sample=-1;pendingJump=false;fresh=holding=wasFresh=wasAcknowledging=false;x=y=targetX=targetY=postureX=postureY=lean=expression=restlessness=aimX=aimY=aimLean=aimExpression=sceneWeight=0;gestureAt=-1;}
  void track(long now,float dt,long seen,float tx,float ty,boolean stranger,boolean enabled){
   long age=seen>0?now-seen:Long.MAX_VALUE;
   fresh=enabled&&age>=0&&age<1800;
   holding=enabled&&age>=1800&&age<3200;
-  if(fresh&&seen!=sample){sample=seen;targetX=bound(tx*2.4f,-1,1);targetY=bound(ty*2f,-1,1);}
+  if(fresh&&seen!=sample){
+   float nx=bound(tx*1.9f,-1,1),ny=bound((ty+.035f)*1.35f,-.85f,.85f);
+   boolean initial=sample<0||seen-sample>2400;
+   boolean jump=!initial&&(Math.abs(nx-targetX)>.76f||Math.abs(ny-targetY)>.68f);
+   if(!jump||pendingJump&&Math.abs(nx-pendingX)<.36f&&Math.abs(ny-pendingY)<.33f){targetX=nx;targetY=ny;pendingJump=false;}
+   else{pendingX=nx;pendingY=ny;pendingJump=true;}
+   sample=seen;
+  }
   float fade=fresh?1:holding?1-ease((age-1800)/1400f):0;
   float shy=stranger?.68f:1;
-  x=step(x,targetX*fade*shy,dt,170);y=step(y,targetY*fade*shy,dt,170);
-  if(!enabled){x=y=targetX=targetY=0;sample=-1;}
+  x=step(x,targetX*fade*shy,dt,230);y=step(y,targetY*fade*shy,dt,260);
+  if(!enabled){x=step(x,0,dt,420);y=step(y,0,dt,420);targetX=targetY=0;sample=-1;pendingJump=false;}
  }
  /** Small body-language adjustments are prompted by sustained stillness, curiosity,
   * social availability or annoyance; they are not autonomous scene starts. */
@@ -33,18 +40,20 @@ final class PresenceMotion {
   float startle=noise?ease((now-life.startleAt)/100f)*ease((2200-(now-life.startleAt))/650f):0;
   if(enabled&&free&&!stranger&&life.life.level>0){
    // Accumulate from *actual* free render time, not wall-clock or frames counted.
-   float appetite=.65f+.50f*life.interest+.45f*life.play+.25f*life.connection;
+   float appetite=.42f+.37f*life.interest+.28f*life.play+.18f*life.connection;
+   if(fresh&&Math.abs(targetX-x)+Math.abs(targetY-y)>.18f)appetite*=.18f;
+   if(life.goal==ArtificialLife.PLAY)appetite*=.20f;
    if(life.resting())appetite*=.66f;
-   restlessness=bound(restlessness+dt*.00007f*appetite,0,1);
+   restlessness=bound(restlessness+dt*.000074f*appetite,0,1);
    if(restlessness>=1){
     restlessness=0;gestureAt=now;adjustments++;
     // Choose a direction towards the person, or a less recently inspected side.
     anchor=(anchor+1)%4;
     float side=fresh?(Math.abs(x)>.15f?Math.signum(x):(anchor%2==0?-1:1)):(anchor%2==0?-1:1);
     aimX=side*(fresh?.025f:.075f+.025f*life.interest);
-    aimY=life.resting()?.046f:life.frustration>.38f?.018f:-.028f-.015f*life.interest;
+    aimY=life.resting()?.03f:life.frustration>.38f?.022f:anchor%3==0?.025f:-.018f-.012f*life.interest;
     aimLean=life.resting()?-.10f:life.frustration>.42f?-.08f:.055f+.08f*life.interest;
-    aimExpression=life.frustration>.35f?-.30f:life.resting()?-.24f:.13f+.15f*life.interest;
+    aimExpression=life.frustration>.30f?-.32f:life.resting()?-.30f:anchor%3==0?-.18f:.12f+.11f*life.interest;
    }
   }else restlessness=Math.min(restlessness,.65f);
   if((gestureAt>=0&&now-gestureAt>4200)||!free||!enabled||stranger){aimX=aimY=aimLean=aimExpression=0;}
@@ -55,7 +64,7 @@ final class PresenceMotion {
   sceneWeight=step(sceneWeight,enabled&&scene&&!stranger?1:0,dt,180);
   if(!enabled)return;
   if(free&&!stranger){
-   e.dx+=postureX*(1-notice*.75f)*(1-.75f*Math.abs(x));e.dy+=postureY+.008f*(float)Math.sin(now*.0023)+notice*.014f;
+   e.dx+=postureX*(1-notice*.75f)*(1-.75f*Math.abs(x));e.dy+=postureY+.004f*(float)Math.sin(now*.0023)+notice*.014f;
    e.scale*=1+lean;e.left*=1+expression*.75f;e.right*=1+expression;
    // Unmistakable acknowledgement, then a brief friendly asymmetric squint.
    float wave=life.lastWave>=0&&now-life.lastWave<1700?ease((now-life.lastWave)/180f)*ease((1700-(now-life.lastWave))/500f):0;

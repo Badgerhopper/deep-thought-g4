@@ -19,7 +19,7 @@ final class ArtificialLife {
  static final float[] CORNER_X={-.17f,.17f,-.10f,.10f},CORNER_Y={-.06f,-.06f,.085f,.085f};
  long last=-1,goalAge,lastChoice,nextRemark,captionAt=-1,eventAt=-1,lastOwner=-1,lastContact=-1,lastSound=-1,startleAt=-1,lastProjectAt,activeStart,activeCompleted,activeFeeds;
  long laughAt=-1,lastNotice=-1,lastWave=-1,nextActionCheck;
- long playWaiting,playVisible; boolean social,poseFree; String blocked="Settling";
+ long playWaiting,playVisible,sessionStart,playAfter,restAfter,careAfter,inspectAfter,reflectAfter,companyAfter,inviteAt=-1; int playStyle,lastPlayStyle=-1; boolean optionalHobbies,social,poseFree; String blocked="Settling";
  int count;
  boolean owner,person,issued,actionSeen,dirty,wasOwner,rested,eligible,eligibleCare,firstAwake=true;
  String caption="",why="Settling into the desk";
@@ -27,7 +27,7 @@ final class ArtificialLife {
   life=l;fatigue=load("fatigue",.32f);interest=load("interest",.48f);boredom=load("boredom",.22f);
   connection=load("connection",.36f);frustration=load("frustration",.05f);warmth=load("warmth",.48f);
   play=load("play",.40f);novelty=load("novelty",.35f);focus=load("focus",.48f);
-  projectUrge=load("projectUrge",.62f);tankUrge=load("tankUrge",.22f);goal=(int)Math.max(0,Math.min(7,l.num("alive24.goal",COMPANY)));goalAge=Math.max(0,Math.min(60000,l.num("alive24.goalAge",0)));corner=(int)Math.max(0,Math.min(3,l.num("alive24.corner",0)));for(int i=0;i<4;i++)cornerVisits[i]=(int)Math.max(0,Math.min(1000,l.num("alive24.corner"+i,0)));why=reason(goal,false);last=now;lastChoice=now;nextRemark=now+15000L;lastProject=(int)l.num("alive24.lastProject",-1);
+  projectUrge=load("projectUrge",.62f);tankUrge=load("tankUrge",.22f);goal=(int)Math.max(0,Math.min(7,l.num("alive24.goal",COMPANY)));goalAge=Math.max(0,Math.min(60000,l.num("alive24.goalAge",0)));corner=(int)Math.max(0,Math.min(3,l.num("alive24.corner",0)));for(int i=0;i<4;i++)cornerVisits[i]=(int)Math.max(0,Math.min(1000,l.num("alive24.corner"+i,0)));goal=COMPANY;goalAge=0;lastPlayStyle=(int)l.num("alive25.lastPlayStyle",-1);sessionStart=now;playAfter=now+18000;why=reason(goal,false);last=now;lastChoice=now;nextRemark=now+15000L;lastProject=(int)l.num("alive24.lastProject",-1);
  }
  float load(String k,float fallback){return clamp(life.num("alive24."+k,(long)(fallback*1000))/1000f);}
  static float clamp(float v){return Math.max(0,Math.min(1,v));}
@@ -35,7 +35,7 @@ final class ArtificialLife {
  void save(){
   put("fatigue",fatigue);put("interest",interest);put("boredom",boredom);put("connection",connection);
   put("frustration",frustration);put("warmth",warmth);put("play",play);put("projectUrge",projectUrge);put("tankUrge",tankUrge);put("novelty",novelty);put("focus",focus);
-  life.put("alive24.lastProject",lastProject);life.put("alive24.goal",goal);life.put("alive24.goalAge",Math.min(60000,goalAge));life.put("alive24.corner",corner);for(int i=0;i<4;i++)life.put("alive24.corner"+i,cornerVisits[i]);dirty=false;
+  life.put("alive25.lastPlayStyle",lastPlayStyle);life.put("alive24.lastProject",lastProject);life.put("alive24.goal",goal);life.put("alive24.goalAge",Math.min(60000,goalAge));life.put("alive24.corner",corner);for(int i=0;i<4;i++)life.put("alive24.corner"+i,cornerVisits[i]);dirty=false;
  }
  void put(String k,float v){life.put("alive24."+k,Math.round(clamp(v)*1000));}
  void record(String msg){
@@ -43,6 +43,7 @@ final class ArtificialLife {
  }
  void pause(){poseFree=false;playVisible=0;lastOwner=-1;wasOwner=false;last=-1;captionAt=-1;caption="";event=NONE;eligible=eligibleCare=false;lastNotice=-1;}
  void nightRest(){pause();firstAwake=true;fatigue=.15f;frustration*=.20f;noise=0;focus=.70f;rested=true;goal=REST;goalAge=0;phase=0;issued=false;action=0;actionSeen=false;depth=1;save();}
+ void invite(long now){inviteAt=now;signal(TOUCH,now);play=Math.max(.78f,clamp(play+.22f));playAfter=Math.min(playAfter,now+500);}
  void signal(int kind,long now){
   if(kind==NOISE){startleAt=now;frustration=clamp(frustration+.12f);noise=clamp(noise+.14f);lastSound=now;focus=clamp(focus-.12f);}
   else if(kind==WAVE||kind==TOUCH){if(kind==WAVE)lastWave=now;lastContact=now;lastNotice=now;connection=clamp(connection-.22f);warmth=clamp(warmth+.09f);frustration=clamp(frustration-.08f);play=clamp(play+.10f);}
@@ -58,27 +59,27 @@ final class ArtificialLife {
   owner=known;person=present;social=present&&!stranger&&(known||lastOwner>=0&&now-lastOwner<25000);eligibleCare=visible&&!quiet;eligible=eligibleCare&&!stranger;
   if(last>=0&&now-last<250&&eligible)return;
   float dt=last<0?0:Math.max(0,Math.min(1000,now-last))/1000f;last=now;
-  if(!eligible){captionAt=-1;blocked="Quiet, hidden, or unfamiliar";poseFree=false;return;}
-  if(firstAwake){firstAwake=false;if(morning)fatigue=Math.max(fatigue,.48f);}
+  if(!eligible){captionAt=-1;blocked="Quiet, hidden, or unfamiliar";poseFree=false;if((!visible||quiet)&&goal==PLAY&&phase<3&&action==0){goal=COMPANY;goalAge=0;phase=0;playVisible=playWaiting=0;playAfter=Math.max(playAfter,now+120000);why=reason(COMPANY,false);}return;}
+  if(firstAwake){firstAwake=false;if(morning){fatigue=Math.max(fatigue,.48f);frustration=Math.max(frustration,.12f+.22f*(float)(1-life.patience));}}
   if(rested){rested=false;goal=REFLECT;goalAge=0;fatigue=Math.max(fatigue,morning?.55f:.25f);record("Woke from overnight rest; regaining focus");}
   if(known){if(!wasOwner&&lastOwner>=0&&now-lastOwner>=12000)signal(RETURN,now);lastOwner=now;}wasOwner=known;
   if(eventAt>=0&&now-eventAt>40000)event=NONE;
-  goalAge+=(long)(dt*1000);
+  if(!occupied&&action==0)goalAge+=(long)(dt*1000);
   if(goal==PLAY&&poseFree&&!occupied)playVisible+=(long)(dt*1000);
-  if(social&&play>.72f&&goal!=PLAY&&!occupied&&fatigue<.76f&&frustration<.40f)playWaiting=Math.min(30000,playWaiting+(long)(dt*1000));else if(play<.55f||frustration>.55f)playWaiting=0;
+  if((social||inviteAt>=0&&now-inviteAt<10000)&&now>=playAfter&&play>.68f&&goal!=PLAY&&!occupied&&fatigue<.76f&&frustration<.40f)playWaiting=Math.min(30000,playWaiting+(long)(dt*1000));else if(play<.55f||frustration>.55f||now<playAfter)playWaiting=0;
   noise=approach(noise,pressure,dt/4);
   // A persistent sound is stressful, not a fresh excuse to play another clip.
   frustration=clamp(frustration+dt*(noise>.35f?.014f*noise*(float)(1.15-.3*life.patience):-.0035f*(float)(.8+.4*life.patience)));
-  fatigue=clamp(fatigue+dt*(goal==REST&&!occupied?-.011f:goal==WITHDRAW?-.004f:occupied?.0015f:.00075f));
-  interest=clamp(interest+dt*(goal==EXPLORE&&!occupied?-.009f:goal==CREATE&&occupied?-.0025f:.0026f*(float)(.7+life.curiosity*.6)));
-  boredom=clamp(boredom+dt*(occupied?-.004f:goal==PLAY||goal==EXPLORE?-.010f:goal==REFLECT?-.0015f:.0033f));
-  connection=clamp(connection+dt*(known?(goal==COMPANY?-.0035f:.0028f):.0014f));
+  fatigue=clamp(fatigue+dt*(goal==REST&&!occupied?-.009f:goal==WITHDRAW?-.002f:occupied?.00085f:.00030f));
+  interest=clamp(interest+dt*(goal==EXPLORE&&!occupied?-.006f:goal==CREATE&&occupied?-.0025f:.0011f*(float)(.7+life.curiosity*.6)));
+  boredom=clamp(boredom+dt*(occupied?-.002f:goal==PLAY||goal==EXPLORE?-.004f:goal==REFLECT?-.0006f:.0013f));
+  connection=clamp(connection+dt*(social?(goal==COMPANY?-.0016f:.001f):.0007f));
   warmth=approach(warmth,known?.52f+.20f*(float)life.familiarity+.10f*(float)life.play:.45f,dt/240);
-  play=clamp(play+dt*(goal==PLAY?0:fatigue>.7f||frustration>.5f?-.001f:.0018f*(float)(.7+.6*life.play)));
+  play=clamp(play+dt*(goal==PLAY?0:fatigue>.7f||frustration>.5f?-.0007f:.00085f*(float)(.7+.6*life.play)));
   novelty=clamp(novelty+dt*(goal==EXPLORE?-.006f:.0014f));
   focus=approach(focus,goal==CREATE||goal==EXPLORE?.85f:noise>.35f?.24f:.58f,dt/25);
   projectUrge=clamp(projectUrge+dt*(action!=0&&action!=FEED&&action!=VISIT&&!(action>=101&&action<=105)?-.006f:.00078f*(float)(.7+life.curiosity*.6)));
-  tankUrge=clamp(tankUrge+dt*(action==FEED||action==VISIT?-.020f:.00032f));
+  tankUrge=clamp(tankUrge+dt*(action==FEED||action==VISIT?-.012f:.00017f));
   if(event==NONE&&noise>.52f&&frustration>.33f&&now>=nextRemark){event=NOISE;eventAt=now;eventGoal=goal;eventAction=action;}
   if(level<=0&&!feedingDue){goal=COMPANY;issued=true;captionAt=-1;return;}
   // An in-progress renderer is committed; only its real completion or an input may end it.
@@ -87,32 +88,51 @@ final class ArtificialLife {
   utilities[COMPANY]=social?.20f+.54f*connection+.19f*warmth-.33f*frustration:.17f;
   utilities[REST]=.09f+.95f*fatigue+(morning?.04f:0)-.22f*noise;
   utilities[EXPLORE]=(.10f+.55f*interest+.24f*novelty+.16f*boredom-.30f*fatigue)*activity;
-  utilities[CREATE]=(.12f+.73f*projectUrge+.22f*interest+.15f*focus-.28f*fatigue-.34f*frustration)*activity;
-  utilities[PLAY]=(social?.06f+.66f*play+.28f*boredom+.12f*warmth-.36f*fatigue-.45f*frustration+.38f*(playWaiting/30000f):-1)*activity;
-  utilities[CARE]=feedingDue?2.0f:tankEnabled?.08f+.71f*tankUrge+.09f*interest+.12f*fatigue:-1;
+  utilities[CREATE]=optionalHobbies?(.08f+.58f*projectUrge+.16f*interest+.12f*focus-.28f*fatigue-.34f*frustration)*activity:-2;
+  utilities[PLAY]=((social||inviteAt>=0&&now-inviteAt<10000)&&now>=playAfter?.06f+.66f*play+.28f*boredom+.12f*warmth-.36f*fatigue-.45f*frustration+.38f*(playWaiting/30000f):-1)*activity;
+  utilities[CARE]=feedingDue?2.0f:tankEnabled&&now>=careAfter&&tankUrge>.65f?.08f+.80f*tankUrge+.09f*interest:-2;
   utilities[WITHDRAW]=.03f+1.12f*frustration+.18f*noise;
   utilities[REFLECT]=.28f+.16f*focus+.18f*(1-boredom)-.18f*frustration;
   if(goal==CARE&&!feedingDue&&issued)utilities[CARE]-=.45f;
-  if(goal==CREATE&&issued)utilities[CREATE]-=.25f;
-  if(goal==PLAY&&phase>=3)utilities[PLAY]-=.55f;
+  if(goal==CREATE&&issued)utilities[CREATE]=-2;
+  if(inviteAt>=0&&now-inviteAt<15000&&now>=playAfter&&frustration<.55f&&goal!=PLAY)utilities[PLAY]+=.65f;
+  if(goal==PLAY&&phase>=3)utilities[PLAY]=-2;
+  if(goal!=REST&&now<restAfter&&fatigue<.85f)utilities[REST]=-2;
+  if(goal!=EXPLORE&&now<inspectAfter)utilities[EXPLORE]=-2;
+  if(goal!=REFLECT&&now<reflectAfter)utilities[REFLECT]-=.22f;
+  if(goal!=COMPANY&&now<companyAfter)utilities[COMPANY]-=.12f;
+  if(goal==REST&&(goalAge>52000||fatigue<.24f&&goalAge>12000))utilities[REST]=-2;
+  if(goal==CARE&&!feedingDue&&issued)utilities[CARE]=-2;
+  if(goal==EXPLORE&&goalAge>26000)utilities[EXPLORE]=-2;
+  if(goal==REFLECT&&goalAge>60000)utilities[REFLECT]-=.36f;
+  if(goal==CREATE&&!optionalHobbies)utilities[CREATE]=-2;
   // No rotation bag, random mood, or independent per-animation timer. Persistence
   // follows motivation, and an inertia margin avoids rapid goal oscillation.
   int best=goal;for(int k=0;k<utilities.length;k++)if(utilities[k]>utilities[best])best=k;
-  boolean urgent=feedingDue&&best==CARE||frustration>.72f&&best==WITHDRAW;
+  boolean urgent=feedingDue&&best==CARE||frustration>.72f&&best==WITHDRAW||best==PLAY&&inviteAt>=0&&now-inviteAt<15000&&frustration<.55f;
   boolean committed=goal==PLAY&&(phase<3&&playVisible<14500||laughAt>=0&&now-laughAt<2300);
-  if(best!=goal&&(urgent||!committed&&goalAge>=7500&&(utilities[best]>utilities[goal]+.08f||goal==PLAY&&phase>=3))){
-   goal=best;goalAge=0;phase=0;playVisible=0;issued=false;lastChoice=now;score=utilities[best];
+  if(best!=goal&&(urgent||!committed&&goalAge>=12000&&(utilities[best]>utilities[goal]+.12f||goal==PLAY&&phase>=3||utilities[goal]<-1))){
+   int previous=goal;
+   if(previous==REST)restAfter=now+150000;
+   if(previous==EXPLORE)inspectAfter=now+95000;
+   if(previous==REFLECT)reflectAfter=now+75000;
+   if(previous==COMPANY)companyAfter=now+35000;
+   if(previous==CARE)careAfter=Math.max(careAfter,now+20*LifeEngine.MIN);
+   if(previous==PLAY){playAfter=Math.max(playAfter,now+180000);playWaiting=0;}
+   goal=best;goalAge=0;phase=0;playVisible=0;issued=false;
+   if(best==PLAY){playStyle=fatigue>.60f?1:interest>.84f?2:0;if(playStyle==lastPlayStyle)playStyle=playStyle==0?(fatigue>.42f?1:2):0;lastPlayStyle=playStyle;life.put("alive25.lastPlayStyle",playStyle);inviteAt=-1;}
+lastChoice=now;score=utilities[best];
    if(best==EXPLORE){int least=(corner+1)%4;for(int k=0;k<4;k++)if(cornerVisits[k]<cornerVisits[least])least=k;corner=least;cornerVisits[corner]=Math.min(1000,cornerVisits[corner]+1);if(cornerVisits[corner]>=1000)for(int k=0;k<4;k++)cornerVisits[k]/=2;}
    why=reason(best,feedingDue);record(GOALS[best]+" — "+why+" ("+Math.round(score*100)+")");count++;
    life.put("alive24.decisions",life.num("alive24.decisions",0)+1);
   }
   // An early look toward the user is acknowledgement, not an obligation to abandon a task.
-  if(goal==PLAY&&phase==0&&depth<.23f)phase=1;
-  if(goal==PLAY&&phase==1&&playVisible>4200)phase=2;
-  if(goal==PLAY&&phase==2&&depth>1.04f){phase=3;laughAt=now;playWaiting=0;play=clamp(play-.48f);boredom=clamp(boredom-.25f);record("Play fulfilled by visible retreat and return");}
-  if(goal==PLAY&&phase<3&&playVisible>=14500){phase=3;playWaiting=0;record("Play opportunity ended without completing");}
+  if(goal==PLAY&&phase==0&&(playStyle==0?depth<.23f:playVisible>=3300))phase=1;
+  if(goal==PLAY&&phase==1&&playVisible>(playStyle==1?7000:5200))phase=2;
+  if(goal==PLAY&&phase==2&&(playStyle==0?depth>1.04f:playVisible>9000)){phase=3;laughAt=now;playWaiting=0;playAfter=now+180000;play=Math.min(.22f,clamp(play-.55f));boredom=clamp(boredom-.20f);record("Play fulfilled by a visible playful moment");}
+  if(goal==PLAY&&phase<3&&playVisible>=14500){phase=3;playWaiting=0;playAfter=now+180000;record("Play opportunity ended without completing");}
   blocked=committed?"Finishing a physical play impulse":best==goal?"Current need has priority":"Considering "+GOALS[best]+"; waiting for a stronger need";
-  if(goal==REST&&lastContact>=0&&now-lastContact<1600){fatigue=clamp(fatigue-.06f);lastNotice=now;}
+  if(goal==REST&&lastContact>=0&&now-lastContact<1600){fatigue=clamp(fatigue-dt*.02f);}
   maybeRemark(now,social,occupied);
  }
  String reason(int k,boolean feed){
@@ -125,29 +145,20 @@ final class ArtificialLife {
   if(!eligibleCare||occupied||action!=0)return 0;
   if(feedingDue){if(goal!=CARE){goal=CARE;goalAge=0;phase=0;issued=false;why=reason(CARE,true);record("Care for fish — "+why);}return FEED;}
   if(!eligible||life.level<=0||issued||now<nextActionCheck)return 0;nextActionCheck=now+1000;
-  if(goal==PLAY&&owner&&play>.66f&&warmth>.48f&&frustration<.22f&&phase==0&&goalAge>=1000&&playWaiting>=24000){int id=secret(wall);if(id!=0)return id;}
+  if(goal==PLAY&&owner&&play>.90f&&warmth>.60f&&frustration<.15f&&phase==0&&goalAge>=1000&&playWaiting>=24000&&now-sessionStart>15*LifeEngine.MIN){int id=secret(wall);if(id!=0)return id;}
   if(goalAge<4500)return 0;
-  if(goal==CARE&&tankEnabled&&(lastProjectAt==0||now-lastProjectAt>=120000)&&wall-life.num("alive24.tankAt",0)>20*LifeEngine.MIN)return VISIT;
-  if(goal!=CREATE)return 0;
+  if(goal==CARE&&tankEnabled&&now>=careAfter&&tankUrge>.65f&&wall-life.num("alive24.tankAt",0)>20*LifeEngine.MIN)return VISIT;
+  if(goal!=CREATE||!optionalHobbies)return 0;
   if(fatigue>.72f||frustration>.55f||now-lastProjectAt<45000&&lastProjectAt>0)return 0;
   // Select a way to satisfy the work intention: learned preference, unfinished work,
   // time since use, visible progress, and explicit feedback; never a shuffle bag.
   int best=0;double high=-1;
-  for(int id=19;id<=27;id++){
+  for(int id=23;id<=27;id+=4){
    long old=life.num("alive24.used."+id,0);if(old>0&&wall-old<12*LifeEngine.MIN)continue;
    double value=life.hobbyWeight(id)+(id==23&&life.books%12>0?.45:0)+(id==24&&life.builds%6>0?.55:0)+(id==22?interest*.85:0)+(id==19?1-fatigue:0);
    if(old>0)value-=2.1*Math.max(0,1-(wall-old)/(90.0*LifeEngine.MIN));
    if(id==lastProject)value-=1.3;
    if(value>high){high=value;best=id;}
-  }
-  if(life.storageReady(wall)){
-   int id=life.num("story.tower",0)>0?LivingStories.TOWER:LivingStories.PAPER;
-   long old=life.num("alive24.used."+id,0);
-   double value=2.4+focus+life.feedbackScore(id)*.13+Math.min(5,life.num("story.tower",0))*.22;
-   if(old>0&&wall-old<12*LifeEngine.MIN)value=-1;
-   if(old>0)value-=2.1*Math.max(0,1-(wall-old)/(90.0*LifeEngine.MIN));
-   if(id==lastProject)value-=1.3;
-   if(value>high)best=id;
   }
   return best;
  }
@@ -157,7 +168,7 @@ final class ArtificialLife {
   if(count>=2||wall-life.num("surprise.last",0)<45*LifeEngine.MIN)return 0;
   long minutes=life.num("ownerMinutes",0),days=life.num("sharedDays",0),done=life.num("completed",0);
   int best=0;double score=-1;
-  for(int id=101;id<=105;id++){
+  for(int id=101;id<=103;id+=2){
    boolean unlocked=id==101?done>=2:id==102?done>=8&&life.play>.40:id==103?days>=2||minutes>=90:id==104?(days>=3||minutes>=240)&&life.play>.45:days>=5||minutes>=480;
    long used=life.num("surprise.used."+id,0);if(!unlocked||used>0&&wall-used<6*60*LifeEngine.MIN)continue;
    double v=life.behaviorWeight(id)+(id==101&&fatigue>.40f?.5:0)+(id==104&&play>.80f?.3:0);
@@ -167,7 +178,7 @@ final class ArtificialLife {
  }
  void beginAction(int id,long now,long wall){
   if(id==0)return;action=id;issued=true;actionSeen=false;activeStart=now;activeCompleted=life.num("completed",0);activeFeeds=life.num("aquarium.feedCount",0);
-  if(id==FEED||id==VISIT){life.put("alive24.tankAt",wall);record("Aquarium — "+(id==FEED?"meal obligation":"watching the fish"));}
+  if(id==FEED||id==VISIT){careAfter=now+20*LifeEngine.MIN;life.put("alive24.tankAt",wall);record("Aquarium — "+(id==FEED?"meal obligation":"watching the fish"));}
   else if(id>=101&&id<=105){long day=SurpriseEngine.day(wall);if(life.num("surprise.day",-1)!=day){life.put("surprise.day",day);life.put("surprise.today",0);}life.put("surprise.today",life.num("surprise.today",0)+1);life.put("surprise.used."+id,wall);life.put("surprise.last",wall);record("A playful impulse became a small surprise");}
   else{lastProject=id;lastProjectAt=now;life.put("alive24.used."+id,wall);record("Pursuing project — "+(id>=128?LivingStories.name(id):life.hobbyName(id)));}
  }
@@ -175,8 +186,8 @@ final class ArtificialLife {
   if(action==0)return;if(running){actionSeen=true;return;}
   if(!actionSeen&&now-activeStart<1500)return;
   boolean success=action==FEED?life.num("aquarium.feedCount",0)!=activeFeeds&&life.num("aquarium.lastFeed",0)>0:action==VISIT?now-activeStart>=15000:life.num("completed",0)>activeCompleted;
-  if(success){if(action==FEED||action==VISIT)tankUrge=clamp(tankUrge-.65f);else if(action>=101&&action<=105){play=clamp(play-.48f);phase=3;playWaiting=0;}else projectUrge=clamp(projectUrge-.55f);focus=clamp(focus+.09f);interest=clamp(interest-.28f);boredom=clamp(boredom-.36f);warmth=clamp(warmth+.035f);record("Goal progressed — completed a real action");}
-  else{if(action==FEED||action==VISIT)tankUrge=clamp(tankUrge-.20f);else if(action>=101&&action<=105){play=clamp(play-.20f);phase=3;playWaiting=0;}else projectUrge=clamp(projectUrge-.16f);focus=clamp(focus-.07f);interest=clamp(interest+.05f);record("Interrupted — saved progress retained");}
+  if(success){if(action==FEED||action==VISIT)tankUrge=clamp(tankUrge-.65f);else if(action>=101&&action<=105){play=clamp(play-.48f);phase=3;playWaiting=0;playAfter=now+180000;}else projectUrge=clamp(projectUrge-.55f);focus=clamp(focus+.09f);interest=clamp(interest-.28f);boredom=clamp(boredom-.36f);warmth=clamp(warmth+.035f);record("Goal progressed — completed a real action");}
+  else{if(action==FEED||action==VISIT)tankUrge=clamp(tankUrge-.20f);else if(action>=101&&action<=105){play=clamp(play-.20f);phase=3;playWaiting=0;playAfter=now+180000;}else projectUrge=clamp(projectUrge-.16f);focus=clamp(focus-.07f);interest=clamp(interest+.05f);record("Interrupted — saved progress retained");}
   action=0;actionSeen=false;dirty=true;
  }
  void maybeRemark(long now,boolean known,boolean occupied){
@@ -184,7 +195,7 @@ final class ArtificialLife {
   String spoken=null;
   switch(event){
    case NOISE:if(frustration>.24f){String intent=eventAction>=19&&eventAction<=27?"working on "+life.hobbyName(eventAction):eventGoal==REST?"trying to rest":eventGoal==CREATE?"concentrating":eventGoal==EXPLORE?"investigating something":"thinking";spoken="I was "+intent+". "+(frustration>.72f?"Apparently silence is a luxury.":"Was that necessary?");}break;
-   case TYPING:if(boredom>.30f||frustration>.25f)spoken=(eventGoal==REST?"So much for a quiet rest.":eventGoal==CREATE?"We both appear to have work to do.":"That sounds suspiciously like work.")+(frustration>.5f?" Loud work.":"");break;
+   case TYPING:if(boredom>.25f||frustration>.20f||eventGoal==REFLECT)spoken=eventGoal==REST?"So much for a quiet rest.":frustration>.43f?"Is the keyboard personally responsible for something?":eventGoal==REFLECT?"Ah. The thrilling soundtrack of office life.":"That sounds suspiciously like work.";break;
    case CUP:spoken=fatigue>.55f?"Refreshments? I could use some energy.":warmth>.55f?"Enjoy. I'll be here contemplating.":"A cup for you. Naturally.";break;
    case PHONE:spoken=connection>.45f?"I see I have competition.":"Another screen. How ambitious.";break;
    case RETURN:if(connection>.55f)spoken=warmth>.55f?"Ah, you're back.":"The desk appears to have survived.";break;
@@ -192,8 +203,8 @@ final class ArtificialLife {
    case LIGHT:if(interest>.6f)spoken="Something changed out there.";break;
    case POWER:if(fatigue>.65f)spoken="A little energy would be welcome.";break;
   }
-  event=NONE;if(spoken==null)return;
-  caption=spoken;captionAt=now;nextRemark=now+(frustration>.40f?85000:120000);record("Comment grounded in recent event: "+spoken);life.put("alive24.remarks",life.num("alive24.remarks",0)+1);
+  event=NONE;if(spoken==null||spoken.equals(life.memory.getProperty("alive25.lastRemark",""))){if(spoken!=null)nextRemark=now+90000;return;}life.memory.setProperty("alive25.lastRemark",spoken);
+  caption=spoken;captionAt=now;nextRemark=now+(frustration>.40f?95000:150000);record("Comment grounded in recent event: "+spoken);life.put("alive24.remarks",life.num("alive24.remarks",0)+1);
  }
  String caption(long now){return captionAt>=0&&now-captionAt<11000?caption:"";}
  float captionAlpha(long now){return Core.ease((now-captionAt)/400f)*Core.ease((11000-(now-captionAt))/750f);}
@@ -204,15 +215,19 @@ final class ArtificialLife {
   poseFree=free;float a=1-(float)Math.exp(-dt/650f),z=1,l=1,r=1,px=0,py=0;
   if(free){
    switch(goal){
-    case REST:z=.60f;l=.12f+.28f*(1-fatigue);r=l*.88f;py=.09f;break;
+    case REST:z=.70f;l=.14f+.30f*(1-fatigue);r=l*.88f;py=.06f;break;
     case EXPLORE:z=.18f+.46f*(1-interest);px=CORNER_X[corner];py=CORNER_Y[corner];l=corner%2==0?1.04f:.86f;r=corner%2==0?.86f:1.04f;break;
     case REFLECT:z=.88f;l=.82f;r=.92f;py=.024f;break;
-    case WITHDRAW:z=.68f;l=.68f;r=.83f;px=.08f;py=.045f;break;
-    case PLAY:z=phase<2?.14f:phase==2?1.19f:1.04f;l=phase==1?.78f:1;r=phase==1?.93f:1;px=phase<2?.10f:0;break;
+    case WITHDRAW:z=.76f;l=.60f;r=.82f;px=.05f;py=.035f;break;
+    case PLAY:
+     if(playStyle==0){z=phase<2?.17f:phase==2?1.16f:1.02f;l=phase==1?.72f:1;r=phase==1?.90f:1;px=phase<2?.065f:0;}
+     else if(playStyle==1){z=phase<2?.78f:1.02f;l=phase==0?.075f:phase==1?.12f:1.12f;r=phase==0?.075f:phase==1?.48f:1.10f;py=phase<2?.052f:0;}
+     else{z=phase==0?.80f:phase==1?1.12f:1.02f;px=phase<2?(corner%2==0?-.10f:.10f):0;py=phase==1?-.035f:0;l=phase==1?.68f:1;r=phase==1?1.13f:1;}
+     break;
     case CREATE:z=.86f;l=.90f;r=.76f;py=.035f;break;
     case COMPANY:z=.98f+.08f*connection;l=1+.09f*warmth;r=1+.06f*warmth;break;
    }
-   l*=1-.40f*frustration;r*=1-.23f*frustration;
+   l*=1-.47f*frustration;r*=1-.27f*frustration;if(goal==REST&&frustration>.30f){l=Math.max(l,.32f);r=Math.max(r,.48f);}
    if(lastNotice>=0&&now-lastNotice<3000){float n=Core.ease((now-lastNotice)/300f)*Core.ease((3000-(now-lastNotice))/700f);l=approach(l,1.12f,n*.65f);r=approach(r,1,n*.65f);px*=1-n;py*=1-n;z=approach(z,1,n*.28f);}
    if(startleAt>=0&&now-startleAt<850){float surprise=Core.ease((now-startleAt)/100f)*Core.ease((850-(now-startleAt))/450f);l*=1+.19f*surprise;r*=1+.19f*surprise;py-=.035f*surprise;}
    if(laughing(now)){float t=(now-laughAt)/1000f;float f=Core.ease(t/.25f)*Core.ease((1.9f-t)/.45f);l*=1-.44f*f;r*=1-.44f*f;py-=.022f*f*(float)Math.sin(t*15);}
@@ -223,7 +238,7 @@ final class ArtificialLife {
  }
  int surfaceMood(){return frustration>.45f?CompanionState.ANNOYED:goal==EXPLORE?CompanionState.CURIOUS:warmth>.60f&&goal==COMPANY?CompanionState.CONTENT:CompanionState.CALM;}
  String summary(){
-  StringBuilder b=new StringBuilder(GOALS[goal]+" — "+why+"\n"+blocked+" · phase "+phase+" · social "+(social?"available":"not confirmed")+"\nPlay waiting "+(playWaiting/1000)+" s · current intention "+(goalAge/1000)+" s\nEnergy "+Math.round((1-fatigue)*100)+" · curiosity "+Math.round(interest*100)+" · boredom "+Math.round(boredom*100)+"\nConnection "+Math.round(connection*100)+" · irritation "+Math.round(frustration*100)+" · play "+Math.round(play*100)+"\nProject urge "+Math.round(projectUrge*100)+" · fish interest "+Math.round(tankUrge*100)+"\nRecent decisions:");
+  StringBuilder b=new StringBuilder(GOALS[goal]+" — "+why+"\n"+blocked+" · phase "+phase+" · social "+(social?"available":"not confirmed")+"\nPlay waiting "+(playWaiting/1000)+" s · play cooldown "+Math.max(0,(playAfter-last)/1000)+" s · current intention "+(goalAge/1000)+" s\nEnergy "+Math.round((1-fatigue)*100)+" · curiosity "+Math.round(interest*100)+" · boredom "+Math.round(boredom*100)+"\nConnection "+Math.round(connection*100)+" · irritation "+Math.round(frustration*100)+" · play "+Math.round(play*100)+"\nProject urge "+Math.round(projectUrge*100)+" · fish interest "+Math.round(tankUrge*100)+"\nRecent decisions:");
   long n=life.num("alive24.logCount",0);for(long i=Math.max(0,n-8);i<n;i++)b.append('\n').append(life.memory.getProperty("alive24.log"+(i%12),""));
   return b.toString();
  }

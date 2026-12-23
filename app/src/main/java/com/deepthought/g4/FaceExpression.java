@@ -6,7 +6,7 @@ final class FaceExpression {
  static final int[] PALETTE={0,0xff83ed99,0xffff776b,0xff79bdff,0xffffce78,0xffffa6c1,0xffc09aff,0xff789bbd,0xffffb367,0xff9af2c5,0xffd6b68b};
  static final String[] NAMES={"Base color","Owner / mint green","Annoyed / soft red","Curious / sky blue","Proud / gold","Affectionate / rose","Bashful / lavender","Disappointed / muted blue","Startled / amber","Happy / light mint","Unfamiliar / muted amber"};
  static final int[] DEMO={OWNER,ANNOYED,CURIOUS,PROUD,AFFECTION,BASHFUL,JOY,STARTLED};
- int state=BASE,shape=NONE,color=0xff76f5c7;float mouth,r,g,b;boolean initialized,ownerLatched,previewRequested,previewFinished;boolean steadyColors;long nextAccent;int accent=BASE;
+ int state=BASE,shape=NONE,color=0xff76f5c7;float mouth,r,g,b;boolean initialized,ownerLatched,previewRequested,previewFinished;boolean steadyColors,companionPalette;long nextAccent;int accent=BASE;
  long last=-1,ownerSince=-1,lastOwner=-1,greetingAt=-30000,stateAt,visibleSince=-1,previewStart=-1;
  static float ease(float x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
  static float pulse(long age,int length){return ease(age/220f)*ease((length-age)/650f);}
@@ -46,7 +46,7 @@ final class FaceExpression {
   if(wanted!=state){state=wanted;stateAt=now;}
   int tintState=state;
   if(steadyColors&&!demo){
-   int ambient=stranger?WARY:ownerLatched?OWNER:BASE;
+   int ambient=stranger?WARY:ownerLatched&&(!companionPalette||now-greetingAt<2800)?OWNER:BASE;
    if(suppressed||resting){accent=BASE;tintState=suppressed?BASE:ambient;}
    else if(state==ANNOYED||state==STARTLED){accent=state;nextAccent=now+45000;}
    else if(state==ambient||state==BASE||state==OWNER||state==WARY){accent=BASE;tintState=ambient;}

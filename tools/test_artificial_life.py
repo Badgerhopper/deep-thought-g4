@@ -24,3 +24,11 @@ assert 'quirk!=27' in s and 'face.presence.reset()' in s
 assert 'face.presence.summary(' in s and 'health.tracking(temp)' in s
 print('PASS V24.1 independent gaze, scene-safe presence and visible diagnostics')
 assert 'living?Math.max(irritation,director.frustration):irritation' in s
+
+assert 'screenPose.solve(w,h,headX,headY' in s and 'if(normalBody){cx=headX+' in s
+assert 'cameraRecovery.tick(' in s and 'cameraRecovery.allowed(temp)' in s and 'cam.setErrorCallback(' in s
+assert 'faceExpression.companionPalette=living' in s
+assert 'quietHobbies25",false' in s and 'director.optionalHobbies=' in s
+assert 'if((!living||stories.active())' in s
+assert 'director.invite(now)' in s
+print('PASS V25 final face geometry, recovery and quiet-companion integration')

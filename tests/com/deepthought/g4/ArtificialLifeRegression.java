@@ -19,7 +19,7 @@ public class ArtificialLifeRegression {
   float tired=a.fatigue;for(int i=0;i<40;i++){t+=500;tick(a,t+1000,true,false,false,0);}check(a.fatigue<tired,"rest replenishes energy");
   a.signal(ArtificialLife.WAVE,t+1000);check(a.lastNotice==t+1000&&a.lastContact==t+1000,"wave acknowledged");
   a.goal=ArtificialLife.CREATE;a.goalAge=15000;a.issued=false;a.fatigue=.1f;a.frustration=0;a.eligible=a.eligibleCare=true;
-  int project=a.request(t+1000,wall,false,false,true);check(project>=19&&project<=27||project==LivingStories.PAPER||project==LivingStories.TOWER,"project follows intention");
+  check(a.request(t+1000,wall,false,false,true)==0,"projects disabled by default");a.optionalHobbies=true;int project=a.request(t+2200,wall,false,false,true);check(project==23||project==27,"optional quiet hobbies only");
   a.beginAction(project,t+1000,wall);a.observeAction(t+2000,true);a.signal(ArtificialLife.WAVE,t+2500);
   tick(a,t+3000,true,true,true,0);check(a.action==project&&a.goal==ArtificialLife.CREATE,"wave and meal obligation do not cancel active project");
   check(a.request(t+3000,wall,true,true,true)==0,"one action at a time");
@@ -39,12 +39,12 @@ public class ArtificialLifeRegression {
    if(i%623==0)sim.signal(ArtificialLife.WAVE,ms);
    tick(sim,ms,owner,active!=0,false,pressure);goals.add(sim.goal);
    if(active==0){int id=sim.request(ms,wall+ms,false,false,true);if(id!=0){if(id<1000)sim.life.beginBehavior(id,wall+ms);sim.beginAction(id,ms,wall+ms);active=id;ends=ms+24000;sim.observeAction(ms,true);starts++;projects.add(id);}else quiet++;}
-   EyeAct eye=new EyeAct();sim.pose(eye,ms,33,active==0,owner);
+   EyeAct eye=new EyeAct();sim.pose(eye,ms,1000,active==0,owner);
    check(sim.depth>=.13f&&sim.depth<=1.2f&&eye.left>=.05f&&eye.left<=1.2f&&eye.right>=.05f&&eye.right<=1.2f,"bounded procedural motion");
    check(sim.fatigue>=0&&sim.fatigue<=1&&sim.frustration>=0&&sim.frustration<=1,"bounded drives");
   }
   System.out.println("Simulated goals "+goals+"; actions "+starts+"; projects "+projects+"; quiet seconds "+quiet);
-  check(goals.size()>=5,"substantial goal diversity");check(starts>=5&&starts<100,"independent projects without constant performances");check(projects.size()>=4,"varied meaningful projects");check(quiet>22000,"presence dominates skits");
+  check(goals.size()>=5,"substantial goal diversity");check(starts>=2&&starts<30,"aquarium and truly rare surprises without constant performances");check(!projects.contains(19)&&!projects.contains(20)&&!projects.contains(23)&&!projects.contains(27)&&!projects.contains(128),"no autonomous hobbies by default");check(quiet>22000,"presence dominates skits");
   sim.nightRest();check(sim.fatigue<.2f&&sim.action==0,"overnight recovery");
   System.out.println("PASS artificial life "+checks+" checks");
  }
