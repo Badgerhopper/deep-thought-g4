@@ -3,6 +3,15 @@
 Source base: V25.0, commit `1dba1d8b562d727dd6a9edc804018da7f13f8a4d`.
 This branch: `v26`.
 
+## V26.1 — Inner voice and continuity
+
+- `ArtificialLife` now has a quiet inner voice. When the owner is near and no action is running, he sometimes says what is actually on his mind. The line comes from his current need: company, rest, investigating, a project, play, the fish, space or quiet thought.
+- The current need also sets his tone. `ArtificialLife.publish` writes the need tone into shared memory. `Personality` uses that tone for the daily mood while it is fresh. When the tone is stale, the old daily clock applies again. In living mode this replaces the random mood layer.
+- `CharacterBeat` now waits while the foreground mind is speaking or performing (play, care, rest). Pantomime bits no longer run as a parallel playlist.
+- Continuity: completed projects, feeding and tank visits are remembered. After a long absence he can mention what he actually did. An interrupted project becomes an unfinished thought that he shares later. Wording does not repeat inside the recent-said history, and that history survives a restart.
+- No new permissions, models, network, or storage. All new keys live in the existing `LifeEngine` memory.
+- Tests: `V26CompanionRegression` now checks quiet-voice cadence, wording length, restart memory, unfinished thoughts, return memory, tone handoff, and `CharacterBeat` gating. The existing `ArtificialLifeRegression`, `CompanionFoundationRegression`, `CharacterBeatRegression`, `PersonalityRegression` and `ContinuousLifeRegression` checks still pass.
+
 ## What changed in this pass
 
 ### Contextual dialogue instead of a shuffle bag
@@ -41,3 +50,5 @@ The tests do not prove the phone experience feels natural. Check on the LG G4:
 4. Speak or play loud noise. Confirm V25 annoyance escalation still works.
 5. Block the camera or overheat the phone. Confirm recovery and the 42 C stop still work.
 6. Watch the aquarium and feeding at 9:00 and 13:00.
+7. Sit near the phone for 10 minutes without touching it. Look for a few quiet remarks that match what he is doing, with gaps of about 1.5 to 2.5 minutes and no immediate repeats.
+8. Start a project or let him play, then check that a character bit waits instead of starting at the same time. Leave for several minutes and return; he may mention what he finished while you were away.

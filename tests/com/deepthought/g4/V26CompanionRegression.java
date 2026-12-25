@@ -1,8 +1,10 @@
 package com.deepthought.g4;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 public class V26CompanionRegression {
  static int checks;
@@ -118,8 +120,87 @@ public class V26CompanionRegression {
   check(!f.ownerLatched,"long absence clears owner latch");
  }
 
+ static void innerVoice(){
+  // A quiet owner-present stretch: the companion should think out loud from its current need,
+  // not wait only for sounds or shuffle a playlist.
+  LifeEngine l=life();ArtificialLife a=new ArtificialLife(l,0);
+  long t=0,lastAt=-1;String last="";Set<String> said=new HashSet<>();int count=0;
+  for(int i=0;i<2400;i++){
+   t+=500;
+   a.update(t,true,true,true,false,false,false,true,0f,false,false,70);
+   if(a.captionAt>0&&a.captionAt!=lastAt){
+    lastAt=a.captionAt;String c=a.caption(t);
+    check(!c.isEmpty(),"caption is readable when set");
+    check(c.length()<=72,"quiet thought stays short ("+c.length()+"): "+c);
+    check(c.indexOf('\n')<0,"quiet thought is one line");
+    check(!c.equals(last),"no immediate repeated quiet thought");
+    last=c;said.add(c);count++;
+   }
+  }
+  check(count>=4&&count<=25,"quiet inner voice is present but not chatty ("+count+" in 20 min)");
+  check(said.size()>=4,"quiet thoughts vary ("+said.size()+")");
+  check(!last.isEmpty()&&l.memory.getProperty("alive25.lastRemark","").equals(last),"last remark persists in shared memory");
+
+  // Restart: the voice resumes and still avoids the last wording.
+  LifeEngine restored=new LifeEngine(0,new Random(2),l.save());ArtificialLife b=new ArtificialLife(restored,0);
+  long s=0;boolean resumed=false;
+  for(int i=0;i<900&&!resumed;i++){
+   s+=500;b.update(s,true,true,true,false,false,false,true,0f,false,false,70);
+   if(b.captionAt>0){String c=b.caption(s);if(!c.isEmpty()){check(!c.equals(last),"restart does not repeat the last wording");resumed=true;}}
+  }
+  check(resumed,"quiet voice resumes after a restart");
+
+  // An interrupted project becomes an unfinished thought that returns later.
+  LifeEngine l3=life();ArtificialLife c=new ArtificialLife(l3,0);
+  long u=0;for(int i=0;i<10;i++){u+=500;c.update(u,true,true,true,false,false,false,true,0f,false,false,70);}
+  c.beginAction(20,1000,wall(2026,Calendar.DECEMBER,21,10,0));
+  c.observeAction(1500,true);c.observeAction(4000,false);
+  String pending=l3.memory.getProperty("alive26.pending","");
+  check(pending.length()>0,"interrupted project leaves an unfinished thought");
+  check(l3.num("alive26.pendingAt",0)==4000,"unfinished thought is timed");
+  boolean spoke=false;
+  for(int i=0;i<1200&&!spoke;i++){
+   u+=500;c.update(u,true,true,true,false,false,false,true,0f,false,false,70);
+   if(c.captionAt>0&&c.caption(u).equals(pending))spoke=true;
+  }
+  check(spoke,"unfinished thought is shared once things settle");
+
+  // Coming back after a while: he mentions something he actually finished.
+  LifeEngine l5=life();ArtificialLife e=new ArtificialLife(l5,0);
+  long v=0;for(int i=0;i<10;i++){v+=500;e.update(v,true,true,true,false,false,false,true,0f,false,false,70);}
+  e.beginAction(23,1000,wall(2026,Calendar.DECEMBER,21,11,0));
+  e.observeAction(1500,true);l5.put("completed",1);e.observeAction(4000,false);
+  check("read a few more pages".equals(l5.memory.getProperty("alive26.did","")),"finished action is remembered");
+  for(int i=0;i<490;i++){v+=500;e.update(v,true,false,false,false,false,false,true,0f,false,false,70);}
+  v+=500;e.update(v,true,true,true,false,false,false,true,0f,false,false,70);
+  String back=e.caption(v);
+  check(back.startsWith("You were away. I read a few more pages."),"return mentions real remembered activity: "+back);
+
+  // The current need sets the tone, reaches the daily mood while fresh, and fades when stale.
+  LifeEngine l4=life();ArtificialLife d=new ArtificialLife(l4,0);
+  d.update(1000,true,true,true,false,true,false,true,0f,false,false,70);
+  check(l4.num("alive26.tone",-1)>=0,"current need publishes a tone for daily mood");
+  d.frustration=.9f;d.update(2000,true,true,true,false,true,false,true,0f,false,false,70);
+  check(l4.num("alive26.tone",-1)==Personality.GRUMPY,"irritated need maps to grumpy tone");
+  Personality p=new Personality(0,new Random(3));
+  long pw=wall(2026,Calendar.DECEMBER,21,14,0);
+  p.refresh(l4,2300,pw,true,true);
+  check(p.mood==Personality.GRUMPY,"fresh need tone reaches daily mood");
+  p.refresh(l4,10000,pw+7700,true,true);
+  check(p.mood!=Personality.GRUMPY,"old tone does not stick after rest");
+
+  // While the director is acting or speaking, character pantomime waits its turn.
+  d.goal=ArtificialLife.PLAY;d.update(3000,true,true,true,false,true,false,true,0f,false,false,70);
+  check(l4.num("alive26.holdUntil",0)>3000,"director claims the stage while performing");
+  CharacterBeat cb=new CharacterBeat(0,new Random(4));cb.next=0;cb.observe(true,false,3000,true);
+  check(!cb.choose(l4,3000,pw+3000,true,Personality.CALM,true),"character bit waits while director performs");
+  d.goal=ArtificialLife.COMPANY;d.update(10000,true,true,true,false,false,false,true,0f,false,false,70);
+  cb.observe(true,false,10000,true);
+  check(cb.choose(l4,10000,pw+10000,true,Personality.CALM,true),"character bit returns after the director is free");
+ }
+
  public static void main(String[] args){
-  dialogue();workdayRhythm();repetition();migration();cameraAndEyes();
+  dialogue();workdayRhythm();repetition();migration();cameraAndEyes();innerVoice();
   System.out.println("PASS "+checks+" V26 companion checks");
  }
 }

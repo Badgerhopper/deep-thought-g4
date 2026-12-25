@@ -50,6 +50,8 @@ final class CharacterBeat {
  }
  boolean choose(LifeEngine l,long now,long wall,boolean idle,int mood,boolean owner){
   if(active()||!idle||l.level<=0)return false;
+  // The foreground intention controller can claim the stage while he is speaking or acting.
+  if(now<l.num("alive26.holdUntil",0))return false;
   if(returnAt>=0&&owner&&ownerSince>=0&&now-ownerSince>=1200&&now>=nextReturn){returnAt=-1;nextReturn=now+240000;start(l,RETURN,now,wall,false,true);return true;}
   if(now<next)return false;
   if(l.num("character.lastAt",0)>0&&wall>=l.num("character.lastAt",0)&&wall-l.num("character.lastAt",0)<35000){next=now+15000;return false;}

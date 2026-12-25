@@ -35,6 +35,9 @@ final class Personality {
   }
   boolean morning=minute>=390&&minute<(temperament==DRY?510:480);
   mood=now<grumpyUntil?GRUMPY:morning?(temperament==DRY?GRUMPY:SLEEPY):temperament==1?PLAYFUL:temperament==2?DRY:CALM;
+  // When the living mind is active, its current need sets the tone (and clears when it goes stale).
+  long toneAt=l.num("alive26.toneAt",-10);int tone=(int)l.num("alive26.tone",-1);
+  if(tone>=0&&now>=toneAt&&now-toneAt<=6000)mood=Math.max(0,Math.min(4,tone));
   if(napUntil>=0&&(!visible||now>=napUntil)){napUntil=-1;napStart=-1;peekAt=-1;}
   if(!visible){line="";lineAt=-1;}return changed;
  }

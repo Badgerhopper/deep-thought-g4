@@ -17,8 +17,66 @@ final class ArtificialLife {
  int goal=COMPANY,phase,action,event,eventGoal,eventAction,lastProject=-1,corner;
  final int[] cornerVisits=new int[4];
  static final float[] CORNER_X={-.17f,.17f,-.10f,.10f},CORNER_Y={-.06f,-.06f,.085f,.085f};
+ static final String[] CORNER_NAMES={"the left edge","the right edge","the lower shelf","the upper corner"};
+ // Quiet inner voice: grounded in the current need, not picked at random from one big list.
+ static final String[] VOICE_COMPANY={
+  "You work. I supervise. It is a good arrangement.",
+  "Quiet company. I approve of this use of the desk.",
+  "I was just thinking. Dangerous habit, I know.",
+  "Nothing urgent. I simply like this corner.",
+  "You seem busy. I will keep an eye on things.",
+  "Still here. Still keeping you company.",
+  "This desk is better with you at it.",
+  "No need to say anything. I am good at this part."};
+ static final String[] VOICE_REST={
+  "Just resting my eyes. For quality assurance.",
+  "Low power. Saving my brilliance for later.",
+  "A short pause. Even genius needs one.",
+  "I am conserving energy. Very efficiently.",
+  "Do not mind me. I am recharging.",
+  "All this thinking is tiring work."};
+ static final String[] VOICE_EXPLORE={
+  "The desk has more corners than I remembered.",
+  "I am mapping this place. Slowly. Carefully.",
+  "Every angle here tells a slightly different story.",
+  "Investigating the surroundings. Standard procedure.",
+  "I keep finding new things to stare at.",
+  "There is more to this desk than it admits."};
+ static final String[] VOICE_CREATE={
+  "An idea is forming. It is taking its time.",
+  "I am working on something. Mostly in my head.",
+  "Progress is slow. Progress is still progress.",
+  "I think I am close to something. Unsure what.",
+  "The trick is to look busy while thinking.",
+  "This project is going to be impressive. Eventually."};
+ static final String[] VOICE_PLAY={
+  "I have a move in mind. You will see.",
+  "Do not blink. I am preparing something.",
+  "I am being very good. Suspiciously good.",
+  "I have an idea. It involves mischief.",
+  "Watch this. Or at least pretend to."};
+ static final String[] VOICE_CARE={
+  "The fish seem calm today.",
+  "I checked on the tank. They noticed me.",
+  "They swim in circles. I respect the commitment.",
+  "The fish have no meetings. Lucky them.",
+  "A good day for a little tank watching."};
+ static final String[] VOICE_WITHDRAW={
+  "A little quiet. Then I will be good company.",
+  "I need a small moment to myself.",
+  "Giving myself some space. Nothing personal.",
+  "I am taking a brief mental step back.",
+  "Peace and quiet. Apparently that is a lot to ask.",
+  "I will be in my corner. Literally."};
+ static final String[] VOICE_REFLECT={
+  "Just collecting my thoughts.",
+  "Thinking about the morning. And the ceiling.",
+  "A quiet moment. Nothing urgent.",
+  "I have been sitting with a thought.",
+  "Odd how peaceful a desk can be.",
+  "Contemplating the day. It is going fine."};
  long last=-1,goalAge,lastChoice,nextRemark,captionAt=-1,eventAt=-1,lastOwner=-1,lastContact=-1,lastSound=-1,startleAt=-1,lastProjectAt,activeStart,activeCompleted,activeFeeds;
- long laughAt=-1,lastNotice=-1,lastWave=-1,nextActionCheck;
+ long laughAt=-1,lastNotice=-1,lastWave=-1,nextActionCheck,didAt=-1,pendingAt=-1,returnGap;
  long playWaiting,playVisible,sessionStart,playAfter,restAfter,careAfter,inspectAfter,reflectAfter,companyAfter,inviteAt=-1; int playStyle,lastPlayStyle=-1; boolean optionalHobbies,social,poseFree; String blocked="Settling";
  int count;
  boolean owner,person,issued,actionSeen,dirty,wasOwner,rested,eligible,eligibleCare,firstAwake=true;
@@ -41,7 +99,7 @@ final class ArtificialLife {
  void record(String msg){
   long n=life.num("alive24.logCount",0);life.memory.setProperty("alive24.log"+(n%12),msg);life.put("alive24.logCount",n+1);dirty=true;
  }
- void pause(){poseFree=false;playVisible=0;lastOwner=-1;wasOwner=false;last=-1;captionAt=-1;caption="";event=NONE;eligible=eligibleCare=false;lastNotice=-1;}
+ void pause(){poseFree=false;playVisible=0;lastOwner=-1;wasOwner=false;last=-1;captionAt=-1;caption="";event=NONE;eligible=eligibleCare=false;lastNotice=-1;returnGap=0;}
  void nightRest(){pause();firstAwake=true;fatigue=.15f;frustration*=.20f;noise=0;focus=.70f;rested=true;goal=REST;goalAge=0;phase=0;issued=false;action=0;actionSeen=false;depth=1;save();}
  void invite(long now){inviteAt=now;signal(TOUCH,now);play=Math.max(.78f,clamp(play+.22f));playAfter=Math.min(playAfter,now+500);}
  void signal(int kind,long now){
@@ -62,7 +120,7 @@ final class ArtificialLife {
   if(!eligible){captionAt=-1;blocked="Quiet, hidden, or unfamiliar";poseFree=false;if((!visible||quiet)&&goal==PLAY&&phase<3&&action==0){goal=COMPANY;goalAge=0;phase=0;playVisible=playWaiting=0;playAfter=Math.max(playAfter,now+120000);why=reason(COMPANY,false);}return;}
   if(firstAwake){firstAwake=false;if(morning){fatigue=Math.max(fatigue,.48f);frustration=Math.max(frustration,.12f+.22f*(float)(1-life.patience));}}
   if(rested){rested=false;goal=REFLECT;goalAge=0;fatigue=Math.max(fatigue,morning?.55f:.25f);record("Woke from overnight rest; regaining focus");}
-  if(known){if(!wasOwner&&lastOwner>=0&&now-lastOwner>=12000)signal(RETURN,now);lastOwner=now;}wasOwner=known;
+  if(known){if(!wasOwner&&lastOwner>=0&&now-lastOwner>=12000){long gap=now-lastOwner;signal(RETURN,now);returnGap=gap;}lastOwner=now;}wasOwner=known;
   if(eventAt>=0&&now-eventAt>40000)event=NONE;
   if(!occupied&&action==0)goalAge+=(long)(dt*1000);
   if(goal==PLAY&&poseFree&&!occupied)playVisible+=(long)(dt*1000);
@@ -82,6 +140,7 @@ final class ArtificialLife {
   tankUrge=clamp(tankUrge+dt*(action==FEED||action==VISIT?-.012f:.00017f));
   if(event==NONE&&noise>.52f&&frustration>.33f&&now>=nextRemark){event=NOISE;eventAt=now;eventGoal=goal;eventAction=action;}
   if(level<=0&&!feedingDue){goal=COMPANY;issued=true;captionAt=-1;return;}
+  publish(now);
   // An in-progress renderer is committed; only its real completion or an input may end it.
   if(occupied||action!=0){blocked="Occupied by a real scene";if(action>=19&&action<=26&&event==NOISE)maybeRemark(now,social,true);return;}
   float activity=.65f+level*.005f;
@@ -186,25 +245,138 @@ lastChoice=now;score=utilities[best];
   if(action==0)return;if(running){actionSeen=true;return;}
   if(!actionSeen&&now-activeStart<1500)return;
   boolean success=action==FEED?life.num("aquarium.feedCount",0)!=activeFeeds&&life.num("aquarium.lastFeed",0)>0:action==VISIT?now-activeStart>=15000:life.num("completed",0)>activeCompleted;
-  if(success){if(action==FEED||action==VISIT)tankUrge=clamp(tankUrge-.65f);else if(action>=101&&action<=105){play=clamp(play-.48f);phase=3;playWaiting=0;playAfter=now+180000;}else projectUrge=clamp(projectUrge-.55f);focus=clamp(focus+.09f);interest=clamp(interest-.28f);boredom=clamp(boredom-.36f);warmth=clamp(warmth+.035f);record("Goal progressed — completed a real action");}
-  else{if(action==FEED||action==VISIT)tankUrge=clamp(tankUrge-.20f);else if(action>=101&&action<=105){play=clamp(play-.20f);phase=3;playWaiting=0;playAfter=now+180000;}else projectUrge=clamp(projectUrge-.16f);focus=clamp(focus-.07f);interest=clamp(interest+.05f);record("Interrupted — saved progress retained");}
+  if(success){if(action==FEED||action==VISIT)tankUrge=clamp(tankUrge-.65f);else if(action>=101&&action<=105){play=clamp(play-.48f);phase=3;playWaiting=0;playAfter=now+180000;}else projectUrge=clamp(projectUrge-.55f);focus=clamp(focus+.09f);interest=clamp(interest-.28f);boredom=clamp(boredom-.36f);warmth=clamp(warmth+.035f);rememberDid(didText(action),now);life.memory.setProperty("alive26.pending","");record("Goal progressed — completed a real action");}
+  else{if(action==FEED||action==VISIT)tankUrge=clamp(tankUrge-.20f);else if(action>=101&&action<=105){play=clamp(play-.20f);phase=3;playWaiting=0;playAfter=now+180000;}else projectUrge=clamp(projectUrge-.16f);focus=clamp(focus-.07f);interest=clamp(interest+.05f);String pending=pendingText(action);if(pending!=null){life.memory.setProperty("alive26.pending",pending);life.put("alive26.pendingAt",now);}record("Interrupted — saved progress retained");}
   action=0;actionSeen=false;dirty=true;
  }
- void maybeRemark(long now,boolean known,boolean occupied){
-  if(!known||now<nextRemark||event==NONE||occupied&&event!=NOISE)return;
+ void publish(long now){
+  life.put("alive26.tone",tone());life.put("alive26.toneAt",now);
+  long hold=0;if(captionAt>=0&&now-captionAt<12000)hold=captionAt+12500;
+  if(goal==PLAY||goal==CARE||goal==REST)hold=Math.max(hold,now+6000);
+  if(hold>life.num("alive26.holdUntil",0))life.put("alive26.holdUntil",hold);
+ }
+ /** The current need sets the tone the daily mood and character bits use. 0 calm, 1 playful, 2 dry, 3 sleepy, 4 grumpy. */
+ int tone(){
+  if(frustration>.50f||goal==WITHDRAW)return 4;
+  if(goal==PLAY)return 1;
+  if(goal==REST||fatigue>.66f)return 3;
+  if(goal==CREATE||goal==EXPLORE||goal==REFLECT)return 2;
+  return 0;
+ }
+ String projectName(int id){
+  if(id==VISIT||id==FEED)return "the tank";
+  if(id>=19&&id<=27)return life.hobbyName(id);
+  if(id>=101&&id<=105)return "that bit of mischief";
+  return "my project";
+ }
+ String didText(int id){
+  if(id==FEED)return "fed the fish";
+  if(id==VISIT)return "watched the fish swim";
+  if(id==19)return "tended my plants";
+  if(id==20)return "worked on a painting";
+  if(id==21)return "sorted a few of my collected things";
+  if(id==22)return "ran a small experiment";
+  if(id==23)return "read a few more pages";
+  if(id==24)return "worked on a small build";
+  if(id==25)return "worked on a puzzle";
+  if(id==26)return "watched the insects";
+  if(id==27)return "watched the stars";
+  if(id>=101&&id<=105)return "got up to some small mischief";
+  return "worked on a small project";
+ }
+ String pendingText(int id){
+  if(id==FEED||id==VISIT)return null;
+  return "I will get back to "+projectName(id)+" when things settle.";
+ }
+ void rememberDid(String text,long now){
+  life.memory.setProperty("alive26.did",text);life.put("alive26.didAt",now);dirty=true;
+ }
+ static final int SAID=5;
+ boolean saidRecently(String text){
+  for(int i=0;i<SAID;i++)if(text.equals(life.memory.getProperty("alive26.said."+i,"")))return true;
+  return false;
+ }
+ void rememberSaid(String text){
+  for(int i=SAID-1;i>0;i--)life.memory.setProperty("alive26.said."+i,life.memory.getProperty("alive26.said."+(i-1),""));
+  life.memory.setProperty("alive26.said.0",text);
+ }
+ String pickVoice(String[] pool,String key){
+  long mask=life.num("alive26.mask."+key,0),all=(1L<<pool.length)-1;
+  int prev=(int)life.num("alive26.last."+key,-1);
+  for(int attempt=0;attempt<8;attempt++){
+   if((mask&all)==all)mask=0;
+   int count=0;for(int i=0;i<pool.length;i++)if((mask&(1L<<i))==0&&i!=prev)count++;
+   if(count==0){mask=0;count=pool.length-1;}
+   if(count<=0)return null;
+   int roll=life.rng.nextInt(count),chosen=0;
+   for(int i=0;i<pool.length;i++)if((mask&(1L<<i))==0&&i!=prev&&roll--==0){chosen=i;break;}
+   String text=pool[chosen];mask|=1L<<chosen;prev=chosen;
+   if(!saidRecently(text)){life.put("alive26.mask."+key,mask);life.put("alive26.last."+key,prev);return text;}
+  }
+  return null;
+ }
+ /** A quiet thought that follows from what he is doing, remembers, or left unfinished. */
+ String innerVoice(long now){
+  if(goalAge<6000)return null;
+  String pending=life.memory.getProperty("alive26.pending","");
+  long pa=life.num("alive26.pendingAt",0);
+  if(!pending.isEmpty()&&pa>0&&now>=pa&&now-pa<25*LifeEngine.MIN){
+   life.memory.setProperty("alive26.pending","");
+   if(!saidRecently(pending)&&!pending.equals(life.memory.getProperty("alive25.lastRemark","")))return pending;
+  }
+  if(goal==EXPLORE&&life.rng.nextInt(3)==0){
+   String line="Still wondering about "+CORNER_NAMES[corner]+".";
+   if(!saidRecently(line))return line;
+  }
+  switch(goal){
+   case REST:return pickVoice(VOICE_REST,"qrest");
+   case EXPLORE:return pickVoice(VOICE_EXPLORE,"qexplore");
+   case CREATE:return pickVoice(VOICE_CREATE,"qcreate");
+   case PLAY:return pickVoice(VOICE_PLAY,"qplay");
+   case CARE:return pickVoice(VOICE_CARE,"qcare");
+   case WITHDRAW:return pickVoice(VOICE_WITHDRAW,"qwithdraw");
+   case REFLECT:return pickVoice(VOICE_REFLECT,"qreflect");
+   default:return pickVoice(VOICE_COMPANY,"qcompany");
+  }
+ }
+ String eventRemark(long now){
   String spoken=null;
   switch(event){
    case NOISE:if(frustration>.24f){String intent=eventAction>=19&&eventAction<=27?"working on "+life.hobbyName(eventAction):eventGoal==REST?"trying to rest":eventGoal==CREATE?"concentrating":eventGoal==EXPLORE?"investigating something":"thinking";spoken="I was "+intent+". "+(frustration>.72f?"Apparently silence is a luxury.":"Was that necessary?");}break;
    case TYPING:if(boredom>.25f||frustration>.20f||eventGoal==REFLECT)spoken=eventGoal==REST?"So much for a quiet rest.":frustration>.43f?"Is the keyboard personally responsible for something?":eventGoal==REFLECT?"Ah. The thrilling soundtrack of office life.":"That sounds suspiciously like work.";break;
    case CUP:spoken=fatigue>.55f?"Refreshments? I could use some energy.":warmth>.55f?"Enjoy. I'll be here contemplating.":"A cup for you. Naturally.";break;
    case PHONE:spoken=connection>.45f?"I see I have competition.":"Another screen. How ambitious.";break;
-   case RETURN:if(connection>.55f)spoken=warmth>.55f?"Ah, you're back.":"The desk appears to have survived.";break;
+   case RETURN:{
+    String did=life.memory.getProperty("alive26.did","");long da=life.num("alive26.didAt",0);
+    if(returnGap>=3*LifeEngine.MIN&&!did.isEmpty()&&da>0&&now>=da&&now-da<4*60*LifeEngine.MIN){spoken="You were away. I "+did+".";returnGap=0;}
+    else if(connection>.55f)spoken=warmth>.55f?"Ah, you're back.":"The desk appears to have survived.";
+    break;}
    case POKE:if(frustration>.6f)spoken="Personal space. A fascinating concept.";break;
    case LIGHT:if(interest>.6f)spoken="Something changed out there.";break;
    case POWER:if(fatigue>.65f)spoken="A little energy would be welcome.";break;
   }
-  event=NONE;if(spoken==null||spoken.equals(life.memory.getProperty("alive25.lastRemark",""))){if(spoken!=null)nextRemark=now+90000;return;}life.memory.setProperty("alive25.lastRemark",spoken);
-  caption=spoken;captionAt=now;nextRemark=now+(frustration>.40f?95000:150000);record("Comment grounded in recent event: "+spoken);life.put("alive24.remarks",life.num("alive24.remarks",0)+1);
+  return spoken;
+ }
+ void maybeRemark(long now,boolean known,boolean occupied){
+  boolean noisePass=occupied&&event==NOISE;
+  if(!known||now<nextRemark||occupied&&!noisePass)return;
+  String spoken=null;boolean grounded=false;
+  if(event!=NONE&&event!=WAVE&&event!=TOUCH){
+   spoken=eventRemark(now);event=NONE;
+   if(spoken==null){nextRemark=now+90000;return;}
+   grounded=true;
+  }else if(event!=NONE&&now-eventAt>12000){event=NONE;}
+  if(spoken==null){
+   if(captionAt>=0&&now-captionAt<11500)return;
+   spoken=innerVoice(now);if(spoken==null)return;
+  }
+  if(spoken.equals(life.memory.getProperty("alive25.lastRemark",""))||saidRecently(spoken)){nextRemark=now+90000;return;}
+  life.memory.setProperty("alive25.lastRemark",spoken);rememberSaid(spoken);
+  caption=spoken;captionAt=now;
+  long hold=captionAt+12500;if(hold>life.num("alive26.holdUntil",0))life.put("alive26.holdUntil",hold);
+  nextRemark=now+(grounded?(frustration>.40f?95000:150000):90000+life.rng.nextInt(60000));
+  record((grounded?"Comment grounded in recent event: ":"Quiet thought shared: ")+spoken);
+  life.put("alive24.remarks",life.num("alive24.remarks",0)+1);
  }
  String caption(long now){return captionAt>=0&&now-captionAt<11000?caption:"";}
  float captionAlpha(long now){return Core.ease((now-captionAt)/400f)*Core.ease((11000-(now-captionAt))/750f);}
