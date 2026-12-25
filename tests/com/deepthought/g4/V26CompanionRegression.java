@@ -23,30 +23,32 @@ public class V26CompanionRegression {
  }
 
  static void workdayRhythm(){
-  int workdays=0,coffee=0,routineDays=0;
+  int workdays=0,coffeeLines=0,coffeeDays=0,routineDays=0;
   for(int offset=0;offset<60;offset++){
    Calendar c=Calendar.getInstance();c.clear();c.set(2026,Calendar.NOVEMBER,2,8,32,0);c.add(Calendar.DAY_OF_YEAR,offset);
    int dow=c.get(Calendar.DAY_OF_WEEK);if(dow<Calendar.MONDAY||dow>Calendar.FRIDAY)continue;
-   workdays++;boolean routine=false;
+   workdays++;boolean routine=false,coffeeDay=false;
    for(int seed=0;seed<6;seed++){
     DialogueComposer.Line line=DialogueComposer.compose(life(),new Random(seed),c.getTimeInMillis(),8*60+32,dow,2,2,.6f,.4f);
-    if(line!=null){String low=line.text.toLowerCase();if(low.contains("coffee")||low.contains("eight"))coffee++;if(line.category==DialogueComposer.ROUTINE)routine=true;}
+    if(line!=null){String low=line.text.toLowerCase();if(low.contains("coffee")||low.contains("eight")){coffeeLines++;coffeeDay=true;}if(line.category==DialogueComposer.ROUTINE)routine=true;}
    }
-   if(routine)routineDays++;
+   if(routine)routineDays++;if(coffeeDay)coffeeDays++;
   }
   check(workdays>=40,"enough workdays sampled");
-  check(coffee>0&&coffee<workdays*6,"coffee window appears sometimes, not always");
+  check(coffeeDays>0&&coffeeDays<workdays,"coffee window appears on some days, not all ("+coffeeDays+"/"+workdays+", lines "+coffeeLines+")");
   check(routineDays>0&&routineDays<workdays,"routine remarks vary across workdays ("+routineDays+"/"+workdays+")");
-  int lunch=0;
+  int lunchDays=0;
   for(int offset=0;offset<30;offset++){
    Calendar c=Calendar.getInstance();c.clear();c.set(2026,Calendar.NOVEMBER,2,12,5,0);c.add(Calendar.DAY_OF_YEAR,offset);
    int dow=c.get(Calendar.DAY_OF_WEEK);if(dow<Calendar.MONDAY||dow>Calendar.FRIDAY)continue;
+   boolean lunchDay=false;
    for(int seed=0;seed<6;seed++){
     DialogueComposer.Line line=DialogueComposer.compose(life(),new Random(seed),c.getTimeInMillis(),12*60+5,dow,2,2,.6f,.4f);
-    if(line!=null){String low=line.text.toLowerCase();if(low.contains("lunch")||low.contains("noon")||low.contains("midday"))lunch++;}
+    if(line!=null){String low=line.text.toLowerCase();if(low.contains("lunch")||low.contains("noon")||low.contains("midday"))lunchDay=true;}
    }
+   if(lunchDay)lunchDays++;
   }
-  check(lunch>0,"lunch window can be noticed");
+  check(lunchDays>0,"lunch window can be noticed ("+lunchDays+" days)");
  }
 
  static void repetition(){
