@@ -64,7 +64,7 @@ final class Personality {
   if(chooseNap(l,now,idle,owner))return true;
   if(!idle||!owner||l.level<=0||speaking(now)||sleeping(now)||day!=loadedDay)return false;
   if(now<nextComment)return false;
-  DialogueComposer.Line composed=DialogueComposer.compose(l,random,lastWall,minute,dayOfWeek,temperament,mood,l.familiarity,l.play);
+  DialogueComposer.Line composed=DialogueComposer.compose(l,random,lastWall,minute,dayOfWeek,temperament,mood,(float)l.familiarity,(float)l.play);
   if(composed!=null){
    say(composed.text,DialogueComposer.pose(composed.category,mood),now);
    l.beginBehavior(DialogueComposer.banner(composed.category,mood),lastWall);
