@@ -1,12 +1,12 @@
 # Deep Thought G4 V26
 
-Source base: V25.0, commit 1dba1d8b562d727dd6a9edc804018da7f13f8a4d.
+Source base: V25.0, commit `1dba1d8b562d727dd6a9edc804018da7f13f8a4d`.
 This branch: `v26`.
 
 ## What changed in this pass
 
 ### Contextual dialogue instead of a shuffle bag
-- New `DialogueComposer` builds short remarks from real context only: time of day, workday window, daily mood, owner familiarity, play drive and recent wording.
+- New `DialogueComposer` class (inside `Personality.java`) builds short remarks from real context only: time of day, workday window, daily mood, owner familiarity, play drive and recent wording.
 - Workday rhythm windows match the owner schedule: morning start 7:00, coffee 8:30, break 9:00, lunch 12:00, break 15:00, end of workday 16:00. Windows open only sometimes, varied by day, so the same remark does not happen every day.
 - Each remark category has a persisted cooldown. The last 8 wordings are kept in `LifeEngine` memory, so wording does not repeat after a restart.
 - `Personality.choose` now asks the composer first. The old pools stay as a fallback and are still used for naps, noise and waking.
@@ -20,7 +20,7 @@ This branch: `v26`.
 
 ## Audit findings
 - V25 already contains the thermal guard (stop at 42 C, resume below 39 C), preview stale-frame restart, motivation cooldowns, play-style rotation and normal eye bounds. This pass did not bypass or replace them; V26 checks lock those limits.
-- `OfficeLife` still holds an older shuffled thought bag and timed events. It is left in place for now because the Studio and caption layout still reference its text. Moving its callers to `DialogueComposer` is the next dialogue step.
+- `OfficeLife` still holds an older shuffled thought bag and timed events. It is left in place for now because the Studio and caption layout still reference its text. Moving its callers to the contextual composer is the next dialogue step.
 - Free remarks previously came only from fixed pools in `Personality`; that path is now contextual. Noise, wake and nap replies still use the short pools.
 - The large `MainActivity` camera, overlay and attention wiring was not edited in this pass. It needs a full review with a working local toolchain and phone logs.
 
