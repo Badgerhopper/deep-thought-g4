@@ -109,11 +109,11 @@ public class V26CompanionRegression {
 
   FaceExpression f=new FaceExpression();f.steadyColors=true;
   for(int i=0;i<=60000;i+=50)f.update(i,0xff76f5c7,CompanionState.CALM,true,false,0,-1,0,false,false,false,true,true,true);
-  check(f.ownerLatch,"owner recruited on steady visual");
+  check(f.ownerLatched,"owner recruited on steady visual");
   f.update(61500,0xff76f5c7,CompanionState.CALM,false,false,0,-1,0,false,false,false,true,true,true);
-  check(f.ownerLatch,"brief identity uncertainty keeps owner warmth");
+  check(f.ownerLatched,"brief identity uncertainty keeps owner warmth");
   f.update(70500,0xff76f5c7,CompanionState.CALM,false,false,0,-1,0,false,false,false,true,true,true);
-  check(!f.ownerLatch,"long absence clears owner latch");
+  check(!f.ownerLatched,"long absence clears owner latch");
  }
 
  public static void main(String[] args){
