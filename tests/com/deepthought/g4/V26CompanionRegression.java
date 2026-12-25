@@ -27,9 +27,9 @@ public class V26CompanionRegression {
   for(int offset=0;offset<60;offset++){
    Calendar c=Calendar.getInstance();c.clear();c.set(2026,Calendar.NOVEMBER,2,8,32,0);c.add(Calendar.DAY_OF_YEAR,offset);
    int dow=c.get(Calendar.DAY_OF_WEEK);if(dow<Calendar.MONDAY||dow>Calendar.FRIDAY)continue;
-   workdays++;boolean routine=false,coffeeDay=false;
-   for(int seed=0;seed<6;seed++){
-    DialogueComposer.Line line=DialogueComposer.compose(life(),new Random(seed),c.getTimeInMillis(),8*60+32,dow,2,2,.6f,.4f);
+   workdays++;boolean routine=false,coffeeDay=false;Random rng=new Random(offset*911L+7);
+   for(int seed=0;seed<8;seed++){
+    DialogueComposer.Line line=DialogueComposer.compose(life(),rng,c.getTimeInMillis(),8*60+32,dow,2,2,.6f,.4f);
     if(line!=null){String low=line.text.toLowerCase();if(low.contains("coffee")||low.contains("eight")){coffeeLines++;coffeeDay=true;}if(line.category==DialogueComposer.ROUTINE)routine=true;}
    }
    if(routine)routineDays++;if(coffeeDay)coffeeDays++;
@@ -41,9 +41,9 @@ public class V26CompanionRegression {
   for(int offset=0;offset<30;offset++){
    Calendar c=Calendar.getInstance();c.clear();c.set(2026,Calendar.NOVEMBER,2,12,5,0);c.add(Calendar.DAY_OF_YEAR,offset);
    int dow=c.get(Calendar.DAY_OF_WEEK);if(dow<Calendar.MONDAY||dow>Calendar.FRIDAY)continue;
-   boolean lunchDay=false;
-   for(int seed=0;seed<6;seed++){
-    DialogueComposer.Line line=DialogueComposer.compose(life(),new Random(seed),c.getTimeInMillis(),12*60+5,dow,2,2,.6f,.4f);
+   boolean lunchDay=false;Random rng=new Random(offset*577L+13);
+   for(int seed=0;seed<8;seed++){
+    DialogueComposer.Line line=DialogueComposer.compose(life(),rng,c.getTimeInMillis(),12*60+5,dow,2,2,.6f,.4f);
     if(line!=null){String low=line.text.toLowerCase();if(low.contains("lunch")||low.contains("noon")||low.contains("midday"))lunchDay=true;}
    }
    if(lunchDay)lunchDays++;
