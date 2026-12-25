@@ -33,7 +33,6 @@ final class Personality {
    loadedDay=day;temperament=random.nextInt(4);napMinute=random.nextInt(3)==0?435+random.nextInt(51):-1;
    l.put("person.day",day);l.put("person.temperament",temperament);l.put("person.napMinute",napMinute);changed=true;
   }
-
   boolean morning=minute>=390&&minute<(temperament==DRY?510:480);
   mood=now<grumpyUntil?GRUMPY:morning?(temperament==DRY?GRUMPY:SLEEPY):temperament==1?PLAYFUL:temperament==2?DRY:CALM;
   if(napUntil>=0&&(!visible||now>=napUntil)){napUntil=-1;napStart=-1;peekAt=-1;}
@@ -65,6 +64,12 @@ final class Personality {
   if(chooseNap(l,now,idle,owner))return true;
   if(!idle||!owner||l.level<=0||speaking(now)||sleeping(now)||day!=loadedDay)return false;
   if(now<nextComment)return false;
+  DialogueComposer.Line composed=DialogueComposer.compose(l,random,lastWall,minute,dayOfWeek,temperament,mood,l.familiarity,l.play);
+  if(composed!=null){
+   say(composed.text,DialogueComposer.pose(composed.category,mood),now);
+   l.beginBehavior(DialogueComposer.banner(composed.category,mood),lastWall);
+   l.put("person.comments",l.num("person.comments",0)+1);return true;
+  }
   String[] pool;
   if(mood==SLEEPY||mood==GRUMPY)pool=MORNING;
   else{
