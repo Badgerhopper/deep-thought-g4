@@ -3,6 +3,29 @@
 Source base: V25.0, commit `1dba1d8b562d727dd6a9edc804018da7f13f8a4d`.
 This branch: `v26`.
 
+## V26.2 — Living clock, recall and reboot safety
+
+This pass reviewed V26 with fresh eyes before the first phone test.
+
+- The default living mind now notices real workday timing. `DialogueComposer.timed` feeds coffee, break, lunch, end-of-day, fish and occasional weekend notes into the living voice through `ArtificialLife.clock`. It uses the same cooldowns and wording history as the legacy composer, so lines do not repeat across modes.
+- Finished work now comes back as a thought even when the owner never leaves. After a meal, tank visit, project or bit of mischief he can say "Earlier I fed the fish." or "I fed the fish earlier." once. Returning to the app after a screen-off break can mention the same activity. Told activities are marked so they are not repeated. Freshness uses the wall clock, so a phone reboot cannot bring old work back as a recent thought.
+- Old unfinished thoughts expire after 25 minutes instead of sitting in memory forever.
+- Stage holds are safe across phone reboots. `alive26.holdUntil` and `alive26.beatUntil` use phone uptime; a hold saved before a reboot could block character moments for hours. Holds are now cleared on start and ignored when they are far past their short window.
+- Director and character moments claim the stage both ways: `CharacterBeat` writes `alive26.beatUntil`, and the director stays quiet while it is active. Character moments also wait while director speech or a performance hold is live.
+- The recent-wording ring grew from 5 to 8 lines and each need pool has two more lines, so quiet thoughts repeat less in a long day.
+- `pause` keeps the last owner time. Returning to the app after 12 seconds or more is treated as a real return and can surface remembered activity, instead of starting blind. Overnight rest still starts fresh.
+- Version 0.26.2 (versionCode 38). Same app ID, minSdk 23, targetSdk 28, signing, permissions, models and ABIs.
+
+### Checks added to V26CompanionRegression
+- Living clock: coffee and lunch remarks reach the living mind in the right windows, cooldowns hold, fish and weekend notes appear only when due, and a 150-second living run at 8:31 speaks the coffee line once and then returns to normal thoughts.
+- Reboot safety: stale stage holds and stale unfinished thoughts from an earlier boot are cleared or ignored; a live hold still blocks; director and character moments take turns.
+- Recall: a completed activity is spoken once in natural wording, marked as told, remembered across restart, and not repeated; returning to the app after a break surfaces it; expired unfinished thoughts are dropped.
+- Two-day simulation: 2 x 8 hours at 2-second steps with the default living mind, both fish meals per day, two absences, camera dropouts, noise and daily mood refresh. It checks calm cadence (150–280 remarks/day), varied wording (30+ per day), 3+ real scenes per day, both meals completed, feeding recalled, no back-to-back repeats, no dead silence over 15 minutes, 3+ need tones in the mood, and workday rituals appearing.
+- Existing suites still pass locally: ArtificialLifeRegression (64,822 checks), PresenceRegression (50,621), CompanionFoundationRegression (40,108), CharacterBeatRegression (112,445), PersonalityRegression (8,805), ContinuousLifeRegression (1,525).
+
+### Note found during review
+In the default living mode, `MainActivity` runs only the intention controller (`ArtificialLife`) as an autonomous selector. Character beats, stories, habitat and other legacy selectors run only when "Artificial life engine" is turned off, or in Studio previews. Stage coordination is still kept so switching modes or previews cannot stack a character bit over the director.
+
 ## V26.1 — Inner voice and continuity
 
 - `ArtificialLife` now has a quiet inner voice. When the owner is near and no action is running, he sometimes says what is actually on his mind. The line comes from his current need: company, rest, investigating, a project, play, the fish, space or quiet thought.
@@ -52,3 +75,6 @@ The tests do not prove the phone experience feels natural. Check on the LG G4:
 6. Watch the aquarium and feeding at 9:00 and 13:00.
 7. Sit near the phone for 10 minutes without touching it. Look for a few quiet remarks that match what he is doing, with gaps of about 1.5 to 2.5 minutes and no immediate repeats.
 8. Start a project or let him play, then check that a character bit waits instead of starting at the same time. Leave for several minutes and return; he may mention what he finished while you were away.
+9. In default living mode, sit near the phone at 8:20–8:50 on a workday. He may mention coffee once, then go back to need-based thoughts. Check lunch around 11:45–12:25.
+10. Feed the fish, or finish a reading or stargazing session if that option is on. Wait 1–2 minutes. He may say "Earlier I fed the fish." or similar, once.
+11. Close the app for a few minutes, or restart the phone, then reopen it. Confirm the welcome or remembered line appears and quiet thoughts are not blocked.

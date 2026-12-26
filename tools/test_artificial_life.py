@@ -7,7 +7,7 @@ a=s.index('if(living){\n   if(lightRemark')
 b=s.index('}else{\n   if(lightRemark',a)
 c=s.index('float elapsed=',b)
 branch=s[a:b];legacy=s[b:c]
-assert 'director.update(' in branch and 'director.request(' in branch and 'pursue(requested,now,wallTime)' in branch
+assert 'director.update(' in branch and 'director.request(' in branch and 'director.clock(wallTime)' in branch and 'pursue(requested,now,wallTime)' in branch
 for f in ['character.choose(', 'stories.choose(', 'habitat.choose(', 'littleWorld.choose(', 'surprises.choose(', 'brain.choose(', 'workPlay.choose(', 'personality.chooseNap(']:
  assert f not in branch and f in legacy, f
 assert 'if(!living&&!busy&&now-smallStart>=15000&&now>nextRetreat)' in s

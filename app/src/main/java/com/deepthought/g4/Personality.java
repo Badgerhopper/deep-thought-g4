@@ -226,7 +226,7 @@ final class DialogueComposer {
   int day=(int)((wall/86400000L)%1000000);
   float[] wt=new float[COUNT];
   wt[COMPANY]=.70f+familiarity*.45f+(mood==0?.20f:0);
-  boolean ritualDay=((day+win*7)%3)!=1;
+  boolean ritualDay=ritualDay(wall,win);
   if(win!=NONE&&win!=WORK&&win!=WEEKEND&&ritualDay)wt[ROUTINE]=2.2f;
   else if(win==WORK&&ritualDay)wt[ROUTINE]=.45f;
   else if(win==WEEKEND&&day%4==0)wt[ROUTINE]=1.0f;
@@ -253,6 +253,25 @@ final class DialogueComposer {
    else text=build(chosen,rng,win,mood,familiarity,play);
    if(text==null||text.isEmpty()||text.length()>72)continue;
    if(!seen(l,text)){remember(l,text,chosen,wall);return new Line(text,chosen);}
+  }
+  return null;
+ }
+ static boolean ritualDay(long wall,int win){int day=(int)((wall/86400000L)%1000000);return ((day+win*7)%3)!=1;}
+ static boolean ready(LifeEngine l,int cat,long wall){long last=l.num("v26.at."+KEYS[cat],0);return last<=0||wall-last>=GAP[cat];}
+ static boolean weekendReady(LifeEngine l,long wall){long last=l.num("v26.at.routine",0);return last<=0||wall-last>=180*MINUTE;}
+ /** Workday ritual, weekend note or fish reminder for the living mind. Returns null outside those windows or during cooldown. */
+ static Line timed(LifeEngine l,Random rng,long wall,int minute,int dow,int mood){
+  if(l==null||rng==null)return null;
+  int win=window(minute,dow);boolean fish=fishWindow(workday(dow),minute);
+  boolean routine=win!=NONE&&win!=WORK&&win!=WEEKEND&&ritualDay(wall,win)&&ready(l,ROUTINE,wall);
+  boolean weekend=win==WEEKEND&&minute>=600&&minute<960&&((wall/86400000L)%4)==0&&weekendReady(l,wall);
+  boolean fishReady=fish&&ready(l,FISH,wall);
+  if(!routine&&!weekend&&!fishReady)return null;
+  int cat=fishReady&&(!(routine||weekend)||rng.nextBoolean())?FISH:ROUTINE;
+  for(int attempt=0;attempt<8;attempt++){
+   String text=cat==FISH?p(fish?FISH_FEED:FISH_OPEN,rng)+" "+p(FISH_TAIL,rng):routine(rng,win,mood);
+   if(text==null||text.isEmpty()||text.length()>72)continue;
+   if(!seen(l,text)){remember(l,text,cat,wall);return new Line(text,cat);}
   }
   return null;
  }

@@ -48,10 +48,11 @@ final class CharacterBeat {
   }else ownerSince=-1;
   if(returnAt>=0&&now-returnAt>12000)returnAt=-1;
  }
+ boolean directorHold(LifeEngine l,long now){long hold=l.num("alive26.holdUntil",0);return hold>now&&hold-now<=30000;}
  boolean choose(LifeEngine l,long now,long wall,boolean idle,int mood,boolean owner){
   if(active()||!idle||l.level<=0)return false;
   // The foreground intention controller can claim the stage while he is speaking or acting.
-  if(now<l.num("alive26.holdUntil",0))return false;
+  if(directorHold(l,now))return false;
   if(returnAt>=0&&owner&&ownerSince>=0&&now-ownerSince>=1200&&now>=nextReturn){returnAt=-1;nextReturn=now+240000;start(l,RETURN,now,wall,false,true);return true;}
   if(now<next)return false;
   if(l.num("character.lastAt",0)>0&&wall>=l.num("character.lastAt",0)&&wall-l.num("character.lastAt",0)<35000){next=now+15000;return false;}
@@ -87,14 +88,14 @@ final class CharacterBeat {
   captionOn=demo||k==NOISE||k==RETURN||k==CUP||k==PHONE||(k!=WARM||audience)&&rng.nextInt(100)<(tone(k)==Personality.DRY_BANTER?90:70);
   line=captionOn?(demo?QUOTES[k][0]:pick(l,k)):"";
   if(!demo){
-   l.put("character.lastAt",wall);l.put("character.starts",l.num("character.starts",0)+1);
+   l.put("character.lastAt",wall);l.put("character.starts",l.num("character.starts",0)+1);l.put("alive26.beatUntil",now+(long)(length()*1000));
    l.beginBehavior(tone(k),wall);
    if(captionOn)l.put("character.lines",l.num("character.lines",0)+1);
   }
  }
  void preview(LifeEngine l,long now,long wall){start(l,1+(previewIndex++%COUNT),now,wall,true,true);}
  boolean noise(LifeEngine l,long now,long wall,boolean idle){
-  if(!idle||active()||now<nextNoise||l.level<=0)return false;
+  if(!idle||active()||now<nextNoise||l.level<=0||directorHold(l,now))return false;
   nextNoise=now+180000;start(l,NOISE,now,wall,false,true);return true;
  }
  boolean object(LifeEngine l,long now,long wall,String item,boolean idle){
@@ -103,7 +104,7 @@ final class CharacterBeat {
  }
  void finish(LifeEngine l,long now,boolean completed){
   if(!active())return;
-  if(completed&&!preview){l.put("character.completed",l.num("character.completed",0)+1);l.put("completed",l.num("completed",0)+1);}
+  if(!preview){l.put("alive26.beatUntil",0);if(completed){l.put("character.completed",l.num("character.completed",0)+1);l.put("completed",l.num("completed",0)+1);}}
   // 35–65 seconds of quiet at the normal 70% activity setting, longer at low settings.
   next=now+(long)((35000+rng.nextInt(30001))*(1.7-Math.max(0,Math.min(100,l.level))*.01));
   cancel();
