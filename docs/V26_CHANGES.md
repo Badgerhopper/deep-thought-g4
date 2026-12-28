@@ -1,5 +1,15 @@
 # Deep Thought G4 V26
 
+## V26.4 - Temper, snark, daily fixations and real-world reactions
+
+This pass gives the living mind a changing mood and a stranger inner life, so the same needs do not produce the same lines every day.
+
+- Temper: a slow mood moves with warmth, play, noise and irritation. It colours the spoken tone, the face mood and body posture. A sour temper shows as WARY, a sunny one as CONTENT.
+- Snark: dry, sour and warm snark lines join his quiet voice. Pokes get a retort, and light, cup, phone and noise events get varied replies instead of one fixed line.
+- Daily fixation: each calendar day he picks one odd preoccupation (lamp watch, spoon suspicion, secret door hunt and more). It appears in quiet thoughts, nudges his posture, and changes at day rollover. It survives a restart on the same day.
+- Real-world reactions: sudden loud sounds trigger a startled remark. A visitor (stranger) gets a wary look and a line. Camera light, cup and phone events are noticed. Recent sounds and sights come back later as callbacks in his inner voice.
+- Existing protections stay: optional hobbies off by default, camera limits, quiet and idle rules, recall and reboot safety.
+
 ## V26.3 — Life journal version label
 
 The Life journal now shows the live version label (V26) instead of the stale V25 text. It reads the label from the build version, so later versions change it without an edit.
@@ -17,7 +27,8 @@ This pass reviewed V26 with fresh eyes before the first phone test.
 - Stage holds are safe across phone reboots. `alive26.holdUntil` and `alive26.beatUntil` use phone uptime; a hold saved before a reboot could block character moments for hours. Holds are now cleared on start and ignored when they are far past their short window.
 - Director and character moments claim the stage both ways: `CharacterBeat` writes `alive26.beatUntil`, and the director stays quiet while it is active. Character moments also wait while director speech or a performance hold is live.
 - The recent-wording ring grew from 5 to 8 lines and each need pool has two more lines, so quiet thoughts repeat less in a long day.
-- `pause` keeps the last owner time. Returning to the app after 12 seconds or more is treated as a real return and can surface remembered activity, instead of starting blind. Overnight rest still starts fresh.
+- `pause` keeps the last owner time. Returning to the app after 12 seconds or more is treated as a real return and can surface remembered activity, instead of starting blind. Overnight rest still starts fresh.
+
 - Version 0.26.2 (versionCode 38). Same app ID, minSdk 23, targetSdk 28, signing, permissions, models and ABIs.
 
 ### Checks added to V26CompanionRegression

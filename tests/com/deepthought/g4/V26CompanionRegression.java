@@ -425,8 +425,58 @@ public class V26CompanionRegression {
   check(life.num("v26.lines",0)>0,"workday rituals appear across the two days");
  }
 
+static void quirkAndTemper(){
+LifeEngine l=life();ArtificialLife d=new ArtificialLife(l,0);
+long w=wall(2026,Calendar.DECEMBER,21,10,0);d.clock(w);
+d.update(1000,true,true,true,false,false,false,true,0f,false,false,70);
+int bit=d.bit;long day=SurpriseEngine.day(w);
+check(bit>=0&&bit<ArtificialLife.BITS.length,"living mind picks a daily fixation");
+check(l.num("alive26.bit",-1)==bit&&l.num("alive26.bitDay",-1)==day,"daily fixation is stored for the day");
+LifeEngine l2=life();ArtificialLife d2=new ArtificialLife(l2,0);d2.clock(w+3600000L);
+d2.update(1000,true,true,true,false,false,false,true,0f,false,false,70);
+check(d2.bit==bit,"same day keeps the same fixation after restart");
+ArtificialLife d3=new ArtificialLife(life(),0);boolean changed=false;
+for(int k=1;k<=4&&!changed;k++){
+long next=w+k*86400000L;d3.clock(next);
+d3.update(1000+k*1000L,true,true,true,false,false,false,true,0f,false,false,70);
+if(d3.bit!=bit)changed=true;}
+check(changed,"a new day brings a new fixation");
+Set<String> all=new HashSet<>();
+for(int b=0;b<ArtificialLife.BITS.length;b++){
+check(ArtificialLife.BIT_NAMES[b].length()>0,"fixation "+b+" has a name");
+check(ArtificialLife.BITS[b].length==3,"fixation "+b+" has three thoughts");
+for(String s:ArtificialLife.BITS[b]){check(s.length()<=72&&s.indexOf((char)10)<0,"fixation line is short: "+s);check(all.add(s),"fixation lines are distinct: "+s);}}
+ArtificialLife q=new ArtificialLife(life(),0);q.goal=ArtificialLife.COMPANY;q.goalAge=20000;
+boolean bitHeard=false,snarkHeard=false;
+for(int i=0;i<400;i++){
+String line=q.innerVoice(10000+i*1000L);if(line==null)continue;
+for(String s:ArtificialLife.BITS[q.bit])if(s.equals(line))bitHeard=true;
+for(String s:ArtificialLife.SNARK_DRY)if(s.equals(line))snarkHeard=true;
+for(String s:ArtificialLife.SNARK_SOUR)if(s.equals(line))snarkHeard=true;
+for(String s:ArtificialLife.SNARK_WARM)if(s.equals(line))snarkHeard=true;}
+check(bitHeard,"daily fixation shows up in his quiet thoughts");
+check(snarkHeard,"dry snark shows up in his quiet thoughts");
+ArtificialLife t=new ArtificialLife(life(),0);
+t.frustration=.8f;t.noise=.9f;t.temper=.55f;
+for(int i=1;i<=300;i++)t.update(i*1000L,true,true,true,false,false,false,true,1f,false,false,70);
+float sour=t.temper;
+ArtificialLife h=new ArtificialLife(life(),0);
+h.bit=0;h.bitDay=0;h.frustration=0;h.noise=0;h.warmth=.9f;h.connection=.9f;h.play=.5f;h.fatigue=.1f;h.temper=.5f;
+for(int i=1;i<=600;i++)h.update(i*1000L,true,true,false,false,false,false,true,0f,false,false,70);
+float sunny=h.temper;
+check(sour<.42f,"noise and irritation sour his temper ("+sour+")");
+check(sunny>.58f,"warmth and calm sweeten his temper ("+sunny+")");
+check(sour<sunny,"temper moves with how the day treats him");
+h.frustration=.34f;h.goal=ArtificialLife.COMPANY;h.temper=.2f;
+check(h.tone()==Personality.GRUMPY,"a sour temper turns mild irritation grumpy");
+check(h.surfaceMood()==CompanionState.WARY,"a sour temper shows as wary");
+h.frustration=.55f;h.temper=.6f;
+check(h.surfaceMood()==CompanionState.ANNOYED,"irritation still shows as annoyed");
+h.frustration=0;h.goal=ArtificialLife.PLAY;
+check(h.tone()==1,"a playful need keeps the playful tone");
+}
  public static void main(String[] args){
-  dialogue();workdayRhythm();repetition();migration();cameraAndEyes();innerVoice();clockContext();rebootAndStage();recall();longDays();
+  dialogue();workdayRhythm();repetition();migration();cameraAndEyes();innerVoice();clockContext();rebootAndStage();recall();longDays();quirkAndTemper();
   System.out.println("PASS "+checks+" V26 companion checks");
  }
 }

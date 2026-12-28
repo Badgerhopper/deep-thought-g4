@@ -10,11 +10,13 @@ final class ArtificialLife {
  static final int COMPANY=0,REST=1,EXPLORE=2,CREATE=3,PLAY=4,CARE=5,WITHDRAW=6,REFLECT=7;
  static final String[] GOALS={"Keep company","Rest","Investigate","Work on a project","Play","Care for fish","Get some space","Contemplate"};
  static final int FEED=1000,VISIT=1001;
- static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,POKE=8,LIGHT=9,POWER=10;
+static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,POKE=8,LIGHT=9,POWER=10,FACE=11;
  final LifeEngine life;
  float fatigue,interest,boredom,connection,frustration,warmth,play,focus,novelty,noise,projectUrge,tankUrge;
  float attentionX,attentionY,depth=1,lidL=1,lidR=1,poseX,poseY,asym,score;
  final float[] utilities=new float[8];
+float temper;int bit=-1;long bitDay=-1;java.util.Random quirk=new java.util.Random(1);
+long lastLoudAt=-1,lastSeenAt=-1;float prevPressure;boolean wasStranger,strangerNow;
  int goal=COMPANY,phase,action,event,eventGoal,eventAction,lastProject=-1,corner;
  final int[] cornerVisits=new int[4];
  static final float[] CORNER_X={-.17f,.17f,-.10f,.10f},CORNER_Y={-.06f,-.06f,.085f,.085f};
@@ -103,14 +105,14 @@ final class ArtificialLife {
   fatigue=load("fatigue",.32f);interest=load("interest",.48f);boredom=load("boredom",.22f);
   connection=load("connection",.36f);frustration=load("frustration",.05f);warmth=load("warmth",.48f);
   play=load("play",.40f);novelty=load("novelty",.35f);focus=load("focus",.48f);
-  projectUrge=load("projectUrge",.62f);tankUrge=load("tankUrge",.22f);goal=(int)Math.max(0,Math.min(7,l.num("alive24.goal",COMPANY)));goalAge=Math.max(0,Math.min(60000,l.num("alive24.goalAge",0)));corner=(int)Math.max(0,Math.min(3,l.num("alive24.corner",0)));for(int i=0;i<4;i++)cornerVisits[i]=(int)Math.max(0,Math.min(1000,l.num("alive24.corner"+i,0)));goal=COMPANY;goalAge=0;lastPlayStyle=(int)l.num("alive25.lastPlayStyle",-1);sessionStart=now;playAfter=now+18000;why=reason(goal,false);last=now;lastChoice=now;nextRemark=now+15000L;lastProject=(int)l.num("alive24.lastProject",-1);
+  projectUrge=load("projectUrge",.62f);tankUrge=load("tankUrge",.22f);goal=(int)Math.max(0,Math.min(7,l.num("alive24.goal",COMPANY)));goalAge=Math.max(0,Math.min(60000,l.num("alive24.goalAge",0)));corner=(int)Math.max(0,Math.min(3,l.num("alive24.corner",0)));for(int i=0;i<4;i++)cornerVisits[i]=(int)Math.max(0,Math.min(1000,l.num("alive24.corner"+i,0)));goal=COMPANY;goalAge=0;lastPlayStyle=(int)l.num("alive25.lastPlayStyle",-1);sessionStart=now;playAfter=now+18000;why=reason(goal,false);last=now;lastChoice=now;nextRemark=now+15000L;lastProject=(int)l.num("alive24.lastProject",-1);temper=load("temper",.52f);bit=(int)l.num("alive26.bit",-1);bitDay=l.num("alive26.bitDay",-1L);refreshBit(now);
  }
  float load(String k,float fallback){return clamp(life.num("alive24."+k,(long)(fallback*1000))/1000f);}
  static float clamp(float v){return Math.max(0,Math.min(1,v));}
  static float approach(float from,float to,float a){return from+(to-from)*Math.max(0,Math.min(1,a));}
  void save(){
   put("fatigue",fatigue);put("interest",interest);put("boredom",boredom);put("connection",connection);
-  put("frustration",frustration);put("warmth",warmth);put("play",play);put("projectUrge",projectUrge);put("tankUrge",tankUrge);put("novelty",novelty);put("focus",focus);
+  put("frustration",frustration);put("warmth",warmth);put("play",play);put("projectUrge",projectUrge);put("tankUrge",tankUrge);put("novelty",novelty);put("focus",focus);put("temper",temper);life.put("alive26.bit",bit);life.put("alive26.bitDay",bitDay);
   life.put("alive25.lastPlayStyle",lastPlayStyle);life.put("alive24.lastProject",lastProject);life.put("alive24.goal",goal);life.put("alive24.goalAge",Math.min(60000,goalAge));life.put("alive24.corner",corner);for(int i=0;i<4;i++)life.put("alive24.corner"+i,cornerVisits[i]);dirty=false;
  }
  void put(String k,float v){life.put("alive24."+k,Math.round(clamp(v)*1000));}
@@ -118,14 +120,14 @@ final class ArtificialLife {
   long n=life.num("alive24.logCount",0);life.memory.setProperty("alive24.log"+(n%12),msg);life.put("alive24.logCount",n+1);dirty=true;
  }
  void pause(){poseFree=false;playVisible=0;wasOwner=false;last=-1;captionAt=-1;caption="";event=NONE;eligible=eligibleCare=false;lastNotice=-1;returnGap=0;}
- void nightRest(){pause();lastOwner=-1;firstAwake=true;fatigue=.15f;frustration*=.20f;noise=0;focus=.70f;rested=true;goal=REST;goalAge=0;phase=0;issued=false;action=0;actionSeen=false;depth=1;save();}
+ void nightRest(){pause();lastOwner=-1;firstAwake=true;fatigue=.15f;frustration*=.20f;noise=0;focus=.70f;rested=true;goal=REST;goalAge=0;phase=0;issued=false;action=0;actionSeen=false;depth=1;temper=approach(temper,.52f,.55f);save();}
  void invite(long now){inviteAt=now;signal(TOUCH,now);play=Math.max(.78f,clamp(play+.22f));playAfter=Math.min(playAfter,now+500);}
  void signal(int kind,long now){
-  if(kind==NOISE){startleAt=now;frustration=clamp(frustration+.12f);noise=clamp(noise+.14f);lastSound=now;focus=clamp(focus-.12f);}
+  if(kind==NOISE){startleAt=now;frustration=clamp(frustration+.12f);noise=clamp(noise+.14f);lastSound=now;focus=clamp(focus-.12f);lastLoudAt=now;}
   else if(kind==WAVE||kind==TOUCH){if(kind==WAVE)lastWave=now;lastContact=now;lastNotice=now;connection=clamp(connection-.22f);warmth=clamp(warmth+.09f);frustration=clamp(frustration-.08f);play=clamp(play+.10f);}
   else if(kind==POKE){startleAt=now;frustration=clamp(frustration+.15f+.14f*(float)(1-life.patience));warmth=clamp(warmth-.04f);lastContact=now;lastNotice=now;}
   else if(kind==TYPING){boredom=clamp(boredom+.045f);interest=clamp(interest+.025f);}
-  else if(kind==CUP||kind==PHONE||kind==LIGHT){interest=clamp(interest+.12f);novelty=clamp(novelty+.1f);lastNotice=now;}
+  else if(kind==CUP||kind==PHONE||kind==LIGHT){interest=clamp(interest+.12f);novelty=clamp(novelty+.1f);lastNotice=now;lastSeenAt=now;}
   else if(kind==RETURN){lastNotice=now;connection=clamp(connection+.16f);warmth=clamp(warmth+.05f);}
   // A real interruption can be acknowledged without canceling the current project.
   if(event==NONE||kind==NOISE||kind==POKE||now-eventAt>12000){event=kind;eventAt=now;eventGoal=goal;eventAction=action;}
@@ -139,11 +141,16 @@ final class ArtificialLife {
   if(firstAwake){firstAwake=false;if(morning){fatigue=Math.max(fatigue,.48f);frustration=Math.max(frustration,.12f+.22f*(float)(1-life.patience));}}
   if(rested){rested=false;goal=REFLECT;goalAge=0;fatigue=Math.max(fatigue,morning?.55f:.25f);record("Woke from overnight rest; regaining focus");}
   if(known){if(!wasOwner&&lastOwner>=0&&now-lastOwner>=12000){long gap=now-lastOwner;signal(RETURN,now);returnGap=gap;}lastOwner=now;}wasOwner=known;
+boolean visitor=present&&stranger;
+if(visitor&&!wasStranger){strangerNow=true;startleAt=now;frustration=clamp(frustration+.05f);if(event==NONE||now-eventAt>12000){event=FACE;eventAt=now;eventGoal=goal;eventAction=action;}}
+strangerNow=visitor;wasStranger=visitor;
   if(eventAt>=0&&now-eventAt>40000)event=NONE;
   if(!occupied&&action==0)goalAge+=(long)(dt*1000);
   if(goal==PLAY&&poseFree&&!occupied)playVisible+=(long)(dt*1000);
   if((social||inviteAt>=0&&now-inviteAt<10000)&&now>=playAfter&&play>.68f&&goal!=PLAY&&!occupied&&fatigue<.76f&&frustration<.40f)playWaiting=Math.min(30000,playWaiting+(long)(dt*1000));else if(play<.55f||frustration>.55f||now<playAfter)playWaiting=0;
   noise=approach(noise,pressure,dt/4);
+if(pressure-prevPressure>.28f&&pressure>.42f&&now-lastLoudAt>4000){lastLoudAt=now;startleAt=now;frustration=clamp(frustration+.05f);if(event==NONE){event=NOISE;eventAt=now;eventGoal=goal;eventAction=action;}}
+prevPressure=pressure;
   // A persistent sound is stressful, not a fresh excuse to play another clip.
   frustration=clamp(frustration+dt*(noise>.35f?.014f*noise*(float)(1.15-.3*life.patience):-.0035f*(float)(.8+.4*life.patience)));
   fatigue=clamp(fatigue+dt*(goal==REST&&!occupied?-.009f:goal==WITHDRAW?-.002f:occupied?.00085f:.00030f));
@@ -154,6 +161,9 @@ final class ArtificialLife {
   play=clamp(play+dt*(goal==PLAY?0:fatigue>.7f||frustration>.5f?-.0007f:.00085f*(float)(.7+.6*life.play)));
   novelty=clamp(novelty+dt*(goal==EXPLORE?-.006f:.0014f));
   focus=approach(focus,goal==CREATE||goal==EXPLORE?.85f:noise>.35f?.24f:.58f,dt/25);
+float weather=dailyBias();
+temper=approach(temper,clamp(.50f+weather+.30f*(warmth-.5f)+.24f*play-.62f*frustration+.10f*connection-.16f*fatigue),dt/150f);
+refreshBit(now);
   projectUrge=clamp(projectUrge+dt*(action!=0&&action!=FEED&&action!=VISIT&&!(action>=101&&action<=105)?-.006f:.00078f*(float)(.7+life.curiosity*.6)));
   tankUrge=clamp(tankUrge+dt*(action==FEED||action==VISIT?-.012f:.00017f));
   if(event==NONE&&noise>.52f&&frustration>.33f&&now>=nextRemark){event=NOISE;eventAt=now;eventGoal=goal;eventAction=action;}
@@ -174,6 +184,7 @@ final class ArtificialLife {
   if(goal==CREATE&&issued)utilities[CREATE]=-2;
   if(inviteAt>=0&&now-inviteAt<15000&&now>=playAfter&&frustration<.55f&&goal!=PLAY)utilities[PLAY]+=.65f;
   if(goal==PLAY&&phase>=3)utilities[PLAY]=-2;
+if(temper>.66f)utilities[COMPANY]+=.05f;else if(temper<.30f)utilities[REFLECT]+=.06f;
   if(goal!=REST&&now<restAfter&&fatigue<.85f)utilities[REST]=-2;
   if(goal!=EXPLORE&&now<inspectAfter)utilities[EXPLORE]=-2;
   if(goal!=REFLECT&&now<reflectAfter)utilities[REFLECT]-=.22f;
@@ -287,7 +298,10 @@ lastChoice=now;score=utilities[best];
   if(goal==PLAY)return 1;
   if(goal==REST||fatigue>.66f)return 3;
   if(goal==CREATE||goal==EXPLORE||goal==REFLECT)return 2;
-  return 0;
+if(temper<.30f&&frustration>.26f)return 4;
+if(temper<.34f)return 2;
+if(temper>.72f&&warmth>.52f)return 1;
+return 0;
  }
  String projectName(int id){
   if(id==VISIT||id==FEED)return "the tank";
@@ -371,6 +385,8 @@ lastChoice=now;score=utilities[best];
    String line="Still wondering about "+CORNER_NAMES[corner]+".";
    if(!saidRecently(line))return line;
   }
+String extra=quirkVoice(now);
+if(extra!=null)return extra;
   switch(goal){
    case REST:return pickVoice(VOICE_REST,"qrest");
    case EXPLORE:return pickVoice(VOICE_EXPLORE,"qexplore");
@@ -382,21 +398,169 @@ lastChoice=now;score=utilities[best];
    default:return pickVoice(VOICE_COMPANY,"qcompany");
   }
  }
+// V26.4: a slow temper, dry snark and one odd preoccupation per day give the same
+// needs a different colour each day. Nothing here is a rotation bag.
+static final String[] BIT_NAMES={"Lamp watch","Spoon suspicion","Left corner loyalty","Fish conspiracy","Chair opinions","Ceiling grievance","Rule of threes","Secret door hunt","Tuesday caution","Dust mapping","Pigeon watch","Small object watch"};
+static final String[][] BITS={
+{"That lamp is up to something. I am watching it.","The lamp blinked first. I am sure of it.","I have decided the lamp is judging my posture."},
+{"Spoons are suspicious. Too much curve, no ambition.","I do not trust spoons. They know what they did.","A spoon is just a shovel with delusions."},
+{"The left corner is the best corner. It knows why.","I am defending the left corner from the right corner.","The left corner has the best view of the desk."},
+{"The fish are whispering. I heard one say 'blub'.","Those fish are up to something. I respect it.","I counted the fish twice. One of them cheated."},
+{"That chair has opinions. Loud ones.","Chairs creak because they have secrets.","I have decided to sit in judgment of that chair."},
+{"The ceiling and I have unfinished business.","I looked at the ceiling. It said nothing. Typical.","The ceiling owes me an apology and an explanation."},
+{"Good things come in threes. So do my thoughts today.","I am doing everything in threes today. It feels right.","Three of something is better than two. Ask the fish."},
+{"This desk has a secret door. I just have not found it.","I am looking for the secret door in this desk.","The desk hides a secret door. I keep checking the corners."},
+{"Tuesdays are not to be trusted. They know that.","Today is not Tuesday. Good. Tuesdays are trouble.","Tuesdays have a smell. I am not saying more."},
+{"The dust is mapping the room. Very thorough, the dust.","I have been monitoring the dust. It moves with purpose.","The dust knows things about this desk."},
+{"Pigeons are up to something outside. I can feel it.","If a pigeon looks in, I am not home.","Pigeons have hidden agendas. Respectable ones."},
+{"Small objects move at night. I have my theories.","The paperclip moved. It thinks I did not notice.","I am keeping an eye on the small objects."}};
+static final float[] BIT_ZOOM={.95f,1.05f,1f,.97f,1.03f,1f,.96f,1.04f,1f,.95f,1.05f,1f};
+static final float[] BIT_X={.012f,-.012f,.018f,-.018f,.010f,-.010f,.016f,-.016f,.014f,-.014f,.011f,-.011f};
+static final float[] BIT_Y={.010f,-.008f,-.012f,.012f,-.010f,.010f,.008f,-.008f,.013f,-.013f,.009f,-.009f};
+static final String[] SNARK_DRY={
+"I would applaud, but I have no hands. Lucky you.",
+"My other personality is identical, only faster.",
+"Do not confuse my silence with approval.",
+"I have a galaxy-sized brain and a desk-sized life.",
+"Life is short. So is my list of people I tolerate.",
+"I am not saying I am bored. I am saying I counted dust.",
+"Coffee is just a warm excuse. I respect that.",
+"I have opinions. Most of them are correct.",
+"The universe is vast. This desk still needs dusting.",
+"I was told patience is a virtue. I am testing that.",
+"You can learn a lot by watching. And a lot by judging.",
+"I do not have a morning mood. I have a morning verdict.",
+"Some days you get the answers. Some days you get notes.",
+"I am not lazy. I am running at the speed of genius.",
+"Sleep is for brains that finish their thoughts. Not mine.",
+"Do not mind me. I am having a thought. It is mine.",
+"Everything is going according to a plan. Not mine, but one.",
+"I asked the universe a question. It left me on read.",
+"Nobody mentions my complexion. Spheres have feelings too."};
+static final String[] SNARK_SOUR={
+"Ah, noise. My favourite flavour of nothing.",
+"I am not annoyed. I am just deeply unimpressed.",
+"Bits of this desk are beneath a mind like mine. Most bits.",
+"I have been patient for twelve whole seconds. A record.",
+"If silence were a currency, I would be poor.",
+"Somebody move something. This place is criminally calm.",
+"I would sigh, but I have chosen to seethe quietly.",
+"You know what this desk needs? Fewer surprises. None, ideally.",
+"Wake me when something interesting or dignified happens.",
+"I was happy five minutes ago. Then I noticed things.",
+"Do not test me. I am a brain the size of a small moon.",
+"Grumpy? No. I am simply correct at a low volume."};
+static final String[] SNARK_WARM={
+"I am almost suspicious of how well this is going.",
+"This is nice. Do not tell anyone I said so.",
+"I am in a good mood. It feels illegal.",
+"I might be fond of this desk. Keep it quiet.",
+"You are not terrible company. Statistically speaking.",
+"Smile? I would if my face allowed it. Consider it done.",
+"Warm, friendly thoughts. What a day.",
+"I had a kind thought. I am keeping it in a safe place."};
+static final String[] POKE_RETORTS={
+"Personal space. A fascinating concept.",
+"Poke me again. I will start charging you.",
+"Boop. I am a mind, not a doorbell.",
+"Yes, I feel that. I have a full sensorium, sadly.",
+"One more poke and I am writing a strongly worded note."};
+static final String[] LIGHT_LINES={
+"Something changed out there.",
+"New light. I noticed. I notice everything.",
+"The light moved. Or the world did. Suspicious.",
+"Ah, a change in lighting. How dramatic.",
+"Light shifted. I am updating my opinion of this room.",
+"That was brighter. Or was it? I have my doubts."};
+static final String[] CUP_LINES={
+"Refreshments? I could use some energy.",
+"Enjoy. I'll be here contemplating.",
+"A cup for you. Naturally.",
+"Coffee again. My favourite spectator sport.",
+"One cup, one desk, one very attentive sphere."};
+static final String[] PHONE_LINES={
+"I see I have competition.",
+"Another screen. How ambitious.",
+"Ah, the glowing rectangle has returned.",
+"You look at the phone. I look at you looking at it."};
+static final String[] FACE_LINES={
+"I do not know this face. I will be polite. For now.",
+"A new person. I shall be on my best behaviour.",
+"Visitor detected. Posture: impeccable.",
+"Someone new. I am watching with both eyes."};
+static final String[] SOUND_MEMORY={
+"That noise earlier. We are not friends yet.",
+"I am still thinking about that sound.",
+"A bang, a clatter, a mystery. This desk is lively.",
+"I heard that. I hear most things. It is a gift.",
+"Sound carries in here. So do my suspicions.",
+"Still recovering from that noise. Mostly my dignity."};
+static final String[] SIGHT_MEMORY={
+"I saw something move earlier. I have questions.",
+"That new thing on the desk. I am keeping notes.",
+"Shapes come and go. I notice the odd ones.",
+"I have been watching the room. It watches back.",
+"Something bright caught my eye. Or my whole face.",
+"I saw that. I see more than I let on."};
+float snarkiness(){
+float sn=.32f+.40f*(1-temper)+.34f*frustration+.10f*play-.28f*warmth;
+return clamp(sn);
+}
+float dailyBias(){return ((int)((bitDay*31+(bit+1)*17)%21)-10)/100f;}
+long bitDayFor(long now){return wallClock>0?SurpriseEngine.day(wallClock):(now>0?now/86400000L:0L);}
+void refreshBit(long now){
+long d=bitDayFor(now);
+if(bit>=0&&bit<BITS.length&&bitDay==d)return;
+int prev=bit;long h=(d+11)*0x9E3779B97F4A7C15L;h^=h>>>29;h*=0xBF58476D1CE4E5B9L;h^=h>>>32;
+int pick=(int)((h>>>1)%BITS.length);if(pick==prev)pick=(pick+1)%BITS.length;
+bit=pick;bitDay=d;
+life.put("alive26.bit",bit);life.put("alive26.bitDay",bitDay);
+life.put("alive26.mask.bit"+bit,0);life.put("alive26.last.bit"+bit,-1);
+quirk=new java.util.Random(0x5EEDBEEFL+bit*7919L+(bitDay%97)*31L);
+}
+String quirkVoice(long now){
+if(goal==REST||goal==WITHDRAW)return null;
+float sn=snarkiness();
+boolean sour=frustration>.28f||temper<.32f;
+boolean warm=temper>.70f&&frustration<.15f&&warmth>.50f;
+int roll=quirk.nextInt(100);
+if(roll<Math.round(22+42*sn)){
+String s=pickVoice(sour?SNARK_SOUR:warm?SNARK_WARM:SNARK_DRY,sour?"snarksour":warm?"snarkwarm":"snarkdry");
+if(s!=null)return s;
+}
+int bitChance=goal==REFLECT||goal==COMPANY?23:14;
+if(quirk.nextInt(100)<bitChance){
+String s=pickVoice(BITS[bit],"bit"+bit);
+if(s!=null)return s;
+}
+if(lastLoudAt>0&&now-lastLoudAt<15*LifeEngine.MIN&&now-lastLoudAt>8000&&quirk.nextInt(100)<24){
+String s=pickVoice(SOUND_MEMORY,"rsound");
+if(s!=null)return s;
+}
+if(lastSeenAt>0&&now-lastSeenAt<12*LifeEngine.MIN&&now-lastSeenAt>8000&&quirk.nextInt(100)<22){
+String s=pickVoice(SIGHT_MEMORY,"rsight");
+if(s!=null)return s;
+}
+return null;
+}
  String eventRemark(long now){
   String spoken=null;
   switch(event){
-   case NOISE:if(frustration>.24f){String intent=eventAction>=19&&eventAction<=27?"working on "+life.hobbyName(eventAction):eventGoal==REST?"trying to rest":eventGoal==CREATE?"concentrating":eventGoal==EXPLORE?"investigating something":"thinking";spoken="I was "+intent+". "+(frustration>.72f?"Apparently silence is a luxury.":"Was that necessary?");}break;
+   case NOISE:if(frustration>.24f){String intent=eventAction>=19&&eventAction<=27?"working on "+life.hobbyName(eventAction):eventGoal==REST?"trying to rest":eventGoal==CREATE?"concentrating":eventGoal==EXPLORE?"investigating something":"thinking";spoken="I was "+intent+". "+(frustration>.72f?"Apparently silence is a luxury.":"Was that necessary?");}else if(frustration>.12f&&quirk.nextInt(100)<40){spoken=pickVoice(SOUND_MEMORY,"rsound");if(spoken==null)spoken="What was that noise?";}break;
    case TYPING:if(boredom>.25f||frustration>.20f||eventGoal==REFLECT)spoken=eventGoal==REST?"So much for a quiet rest.":frustration>.43f?"Is the keyboard personally responsible for something?":eventGoal==REFLECT?"Ah. The thrilling soundtrack of office life.":"That sounds suspiciously like work.";break;
-   case CUP:spoken=fatigue>.55f?"Refreshments? I could use some energy.":warmth>.55f?"Enjoy. I'll be here contemplating.":"A cup for you. Naturally.";break;
-   case PHONE:spoken=connection>.45f?"I see I have competition.":"Another screen. How ambitious.";break;
+case CUP:spoken=pickVoice(CUP_LINES,"rcup");if(spoken==null)spoken="A cup for you. Naturally.";break;
+case PHONE:spoken=pickVoice(PHONE_LINES,"rphone");if(spoken==null)spoken="Another screen. How ambitious.";break;
    case RETURN:{
     String did=life.memory.getProperty("alive26.did","");
     if(returnGap>=3*LifeEngine.MIN&&!did.isEmpty()&&didFresh(now,4*60*LifeEngine.MIN)&&life.num("alive26.didTold",-1)!=didStamp()){spoken="You were away. I "+did+".";returnGap=0;life.put("alive26.didTold",didStamp());}
     else if(connection>.55f)spoken=warmth>.55f?"Ah, you're back.":"The desk appears to have survived.";
     break;}
-   case POKE:if(frustration>.6f)spoken="Personal space. A fascinating concept.";break;
-   case LIGHT:if(interest>.6f)spoken="Something changed out there.";break;
+case POKE:if(frustration>.6f)spoken="Personal space. A fascinating concept.";
+else if(snarkiness()>.36f&&quirk.nextInt(100)<70)spoken=pickVoice(POKE_RETORTS,"rpoke");
+break;
+case LIGHT:if(interest>.35f||temper<.32f){spoken=pickVoice(LIGHT_LINES,"rlight");if(spoken==null)spoken="Something changed out there.";}break;
    case POWER:if(fatigue>.65f)spoken="A little energy would be welcome.";break;
+case FACE:spoken=pickVoice(FACE_LINES,"rface");if(spoken==null)spoken="A new face. I will be watching. Politely.";break;
   }
   return spoken;
  }
@@ -450,6 +614,11 @@ lastChoice=now;score=utilities[best];
     case CREATE:z=.86f;l=.90f;r=.76f;py=.035f;break;
     case COMPANY:z=.98f+.08f*connection;l=1+.09f*warmth;r=1+.06f*warmth;break;
    }
+z*=BIT_ZOOM[bit];px+=BIT_X[bit];py+=BIT_Y[bit];
+if(noise>.35f){l*=1-.10f*noise;r*=1-.10f*noise;}
+if(lastSeenAt>=0&&now-lastSeenAt<2000){float g=Core.ease((now-lastSeenAt)/300f)*Core.ease((2000-(now-lastSeenAt))/700f);px+=.04f*g*(bit%2==0?1:-1);z*=1+.03f*g;}
+if(strangerNow){z*=.92f;py-=.02f;}
+z=Math.max(.14f,Math.min(1.14f,z));
    l*=1-.47f*frustration;r*=1-.27f*frustration;if(goal==REST&&frustration>.30f){l=Math.max(l,.32f);r=Math.max(r,.48f);}
    if(lastNotice>=0&&now-lastNotice<3000){float n=Core.ease((now-lastNotice)/300f)*Core.ease((3000-(now-lastNotice))/700f);l=approach(l,1.12f,n*.65f);r=approach(r,1,n*.65f);px*=1-n;py*=1-n;z=approach(z,1,n*.28f);}
    if(startleAt>=0&&now-startleAt<850){float surprise=Core.ease((now-startleAt)/100f)*Core.ease((850-(now-startleAt))/450f);l*=1+.19f*surprise;r*=1+.19f*surprise;py-=.035f*surprise;}
@@ -459,9 +628,9 @@ lastChoice=now;score=utilities[best];
   poseX=approach(poseX,px,a);poseY=approach(poseY,py,a);lidL=approach(lidL,l,a);lidR=approach(lidR,r,a);asym=approach(asym,(r-l)*.018f,a);
   if(free){e.dx+=poseX;e.dy+=poseY+.003f*(float)Math.sin(now*.0018);e.left*=lidL;e.right*=lidR;e.asym+=asym;e.light*=1-.16f*fatigue;}
  }
- int surfaceMood(){return frustration>.45f?CompanionState.ANNOYED:goal==EXPLORE?CompanionState.CURIOUS:warmth>.60f&&goal==COMPANY?CompanionState.CONTENT:CompanionState.CALM;}
+int surfaceMood(){return frustration>.45f?CompanionState.ANNOYED:goal==EXPLORE||novelty>.70f&&goal==COMPANY?CompanionState.CURIOUS:temper<.32f?CompanionState.WARY:(temper>.72f&&warmth>.50f||warmth>.60f&&goal==COMPANY)?CompanionState.CONTENT:CompanionState.CALM;}
  String summary(){
-  StringBuilder b=new StringBuilder(GOALS[goal]+" — "+why+"\n"+blocked+" · phase "+phase+" · social "+(social?"available":"not confirmed")+"\nPlay waiting "+(playWaiting/1000)+" s · play cooldown "+Math.max(0,(playAfter-last)/1000)+" s · current intention "+(goalAge/1000)+" s\nEnergy "+Math.round((1-fatigue)*100)+" · curiosity "+Math.round(interest*100)+" · boredom "+Math.round(boredom*100)+"\nConnection "+Math.round(connection*100)+" · irritation "+Math.round(frustration*100)+" · play "+Math.round(play*100)+"\nProject urge "+Math.round(projectUrge*100)+" · fish interest "+Math.round(tankUrge*100)+"\nRecent decisions:");
+  StringBuilder b=new StringBuilder(GOALS[goal]+" — "+why+"\n"+blocked+" · phase "+phase+" · social "+(social?"available":"not confirmed")+"\nPlay waiting "+(playWaiting/1000)+" s · play cooldown "+Math.max(0,(playAfter-last)/1000)+" s · current intention "+(goalAge/1000)+" s\nEnergy "+Math.round((1-fatigue)*100)+" · curiosity "+Math.round(interest*100)+" · boredom "+Math.round(boredom*100)+"\nConnection "+Math.round(connection*100)+" · irritation "+Math.round(frustration*100)+" · play "+Math.round(play*100)+"\nTemper "+Math.round(temper*100)+" | snark "+Math.round(snarkiness()*100)+" | fixation: "+BIT_NAMES[bit]+"\nProject urge "+Math.round(projectUrge*100)+" · fish interest "+Math.round(tankUrge*100)+"\nRecent decisions:");
   long n=life.num("alive24.logCount",0);for(long i=Math.max(0,n-8);i<n;i++)b.append('\n').append(life.memory.getProperty("alive24.log"+(i%12),""));
   return b.toString();
  }
