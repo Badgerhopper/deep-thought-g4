@@ -102,7 +102,7 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   "Ideas arrive slowly. I am patient."};
  long last=-1,goalAge,lastChoice,nextRemark,captionAt=-1,eventAt=-1,lastOwner=-1,lastContact=-1,lastSound=-1,startleAt=-1,lastProjectAt,activeStart,activeCompleted,activeFeeds;
  long laughAt=-1,lastNotice=-1,lastWave=-1,nextActionCheck,didAt=-1,pendingAt=-1,returnGap,wallClock;
- long playWaiting,playVisible,sessionStart,playAfter,restAfter,careAfter,inspectAfter,reflectAfter,companyAfter,inviteAt=-1; int playStyle,lastPlayStyle=-1; boolean optionalHobbies,social,poseFree; String blocked="Settling";
+ long playWaiting,playVisible,sessionStart,playAfter,restAfter,careAfter,inspectAfter,reflectAfter,companyAfter,inviteAt=-1; int playStyle,lastPlayStyle=-1,preferredPlay=-1; boolean optionalHobbies,social,poseFree; String blocked="Settling";
  int count;
  boolean owner,person,issued,actionSeen,dirty,wasOwner,rested,eligible,eligibleCare,firstAwake=true;
  String caption="",why="Settling into the desk";
@@ -291,7 +291,7 @@ if(temper>.66f)utilities[COMPANY]+=.05f;else if(temper<.30f)utilities[REFLECT]+=
    if(previous==CARE)careAfter=Math.max(careAfter,now+20*LifeEngine.MIN);
    if(previous==PLAY){playAfter=Math.max(playAfter,now+180000);playWaiting=0;}
    goal=best;goalAge=0;phase=0;playVisible=0;issued=false;
-   if(best==PLAY){playStyle=fatigue>.60f?1:interest>.84f?2:0;if(playStyle==lastPlayStyle)playStyle=playStyle==0?(fatigue>.42f?1:2):0;lastPlayStyle=playStyle;life.put("alive25.lastPlayStyle",playStyle);inviteAt=-1;}
+   if(best==PLAY){playStyle=preferredPlay>=0&&preferredPlay<=2?preferredPlay:(fatigue>.60f?1:interest>.84f?2:0);if(playStyle==lastPlayStyle)playStyle=playStyle==0?(fatigue>.42f?1:2):0;lastPlayStyle=playStyle;life.put("alive25.lastPlayStyle",playStyle);inviteAt=-1;}
 lastChoice=now;score=utilities[best];
    if(best==EXPLORE){int least=(corner+1)%4;for(int k=0;k<4;k++)if(cornerVisits[k]<cornerVisits[least])least=k;corner=least;cornerVisits[corner]=Math.min(1000,cornerVisits[corner]+1);if(cornerVisits[corner]>=1000)for(int k=0;k<4;k++)cornerVisits[k]/=2;}
    why=reason(best,feedingDue);record(GOALS[best]+" — "+why+" ("+Math.round(score*100)+")");count++;
