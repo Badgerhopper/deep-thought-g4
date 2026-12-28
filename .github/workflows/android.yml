@@ -64,7 +64,7 @@ jobs:
           Copy-Item "app/build/outputs/apk/debug/app-debug.apk" $apk
           $notes = @"
           LG G4 companion-life update, built from commit $env:GITHUB_SHA.
-          Adds V26 contextual dialogue: short remarks now come from the current time of day, work schedule, mood and shared history, with cooldowns and recent-wording memory instead of a fixed quote list. Adds V26 regression checks for Workday rhythm, repeated remarks, V25 migration, owner-identity uncertainty, eye bounds and camera thermal limits.
+          V27 aquarium update: a richer tank with a sand bed, river stones, pebbles, layered plants, drifting light shafts, glints on the sand, rising bubbles and floating specks. The fish have finer artwork with moving fins and ringed eyes. The angelfish pair glides in slow arcs, the two neon tetras swim as a loose school, and the corydoras darts along the sand and rests. Includes V26 contextual dialogue and the V26.9 absence fixes.
           Preserves the debug update signing key, Android 6.0 support, targetSdk 28, models, permissions, enrollment, aquarium and saved progress. Install as an update over the existing app.
           Automated checks do not prove the phone experience feels natural. Physical device testing is still required.
           "@
