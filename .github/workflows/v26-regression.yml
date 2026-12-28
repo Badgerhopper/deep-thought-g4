@@ -24,5 +24,3 @@ jobs:
             $C/ArtificialLife.java $C/CharacterBeat.java \
             tests/com/deepthought/g4/V26CompanionRegression.java
           java -cp /tmp/v26 com.deepthought.g4.V26CompanionRegression
-      - name: Probe snippets
-        run: python3 tools_probe.py
