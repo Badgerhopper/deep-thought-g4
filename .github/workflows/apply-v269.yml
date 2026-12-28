@@ -1,0 +1,59 @@
+name: apply v269
+on:
+  push:
+    branches: [v269-apply]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v269-apply
+      - name: Patch
+        run: |
+          python3 - <<'PY'
+          base='app/src/main/java/com/deepthought/g4/'
+          tests='tests/com/deepthought/g4/'
+          def patch(path,pairs):
+              s=open(path,encoding='utf-8').read()
+              for old,new in pairs:
+                  n=s.count(old)
+                  if n!=1:
+                      raise SystemExit('count=%d for %r in %s' % (n,old[:90],path))
+                  s=s.replace(old,new)
+              open(path,'w',encoding='utf-8').write(s)
+          patch(base+'ArtificialLife.java',[
+           ('if(lastOwner>=0&&now-lastOwner>=12000){long gap=now-lastOwner;signal(RETURN,now);returnGap=gap;if(gap>=30000&&event==RETURN)eventDue=now+350;}',
+            'if(lastOwner>=0&&now-lastOwner>=3*LifeEngine.MIN){long gap=now-lastOwner;signal(RETURN,now);returnGap=gap;if(gap>=3*LifeEngine.MIN&&event==RETURN)eventDue=now+350;}'),
+           ('now-lastOwner>=6000&&ownerSeenFrom>0','now-lastOwner>=2*LifeEngine.MIN&&ownerSeenFrom>0'),
+           ('else if(returnGap>=30000){spoken=pickVoice(ARRIVE_LINES,"rarrive");','else if(returnGap>=3*LifeEngine.MIN){spoken=pickVoice(ARRIVE_LINES,"rarrive");'),
+           ("else if(connection>.55f)spoken=warmth>.55f?\"Ah, you're back.\":\"The desk appears to have survived.\";\n",''),
+           ('event==RETURN&&returnGap<30000','event==RETURN&&returnGap<3*LifeEngine.MIN'),
+          ])
+          patch(base+'ShowAndTell.java',[
+           ('if(darkSince<0)darkSince=now;if(now-darkSince>=800)darkReady=true;','if(darkSince<0)darkSince=now;if(now-darkSince>=1500)darkReady=true;'),
+          ])
+          patch(tests+'BondRegression.java',[
+           ('check(show.sample(frame,w,h,3000)==ShowAndTell.NONE,"dark holds");','check(show.sample(frame,w,h,3000)==ShowAndTell.NONE,"dark holds");check(show.sample(frame,w,h,3700)==ShowAndTell.NONE,"dark stays ready");'),
+           ('fill(frame,w,h,130,128,128);check(show.sample(frame,w,h,4000)==ShowAndTell.PEEKABOO,"peekaboo detected");','fill(frame,w,h,130,128,128);check(show.sample(frame,w,h,4600)==ShowAndTell.PEEKABOO,"peekaboo detected");'),
+          ])
+          patch(tests+'V26CompanionRegression.java',[
+           ('a.cameraUp=true;long t=0;','a.cameraUp=true;long t=0;t=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);t=1000;a.update(t,true,false,false,false,false,false,true,0f,false,false,70);t=1500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);check(a.returnGap==0&&a.event!=ArtificialLife.RETURN,"brief miss is not a return");'),
+           ('for(int i=0;i<70&&leave.isEmpty();i++)','for(int i=0;i<300&&leave.isEmpty();i++)'),
+           ('t+=45000;String arrive=""','t+=185000;String arrive=""'),
+          ])
+          patch('app/build.gradle',[
+           ("versionCode 44; versionName '0.26.8'","versionCode 45; versionName '0.26.9'"),
+          ])
+          print('patched ok')
+          PY
+      - name: Save
+        run: |
+          git config user.name Badgerhopper
+          git config user.email daniel.hunter0507@gmail.com
+          git diff --stat
+          git add app tests
+          git commit -m "V26.9: require a real absence before return remarks"
+          git push
