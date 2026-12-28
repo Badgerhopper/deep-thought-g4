@@ -1,5 +1,9 @@
 # Deep Thought G4 V26
 
+## V26.3 — Life journal version label
+
+The Life journal now shows the live version label (V26) instead of the stale V25 text. It reads the label from the build version, so later versions change it without an edit.
+
 Source base: V25.0, commit `1dba1d8b562d727dd6a9edc804018da7f13f8a4d`.
 This branch: `v26`.
 
