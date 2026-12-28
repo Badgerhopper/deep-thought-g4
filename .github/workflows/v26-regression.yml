@@ -24,3 +24,9 @@ jobs:
             $C/ArtificialLife.java $C/CharacterBeat.java \
             tests/com/deepthought/g4/V26CompanionRegression.java
           java -cp /tmp/v26 com.deepthought.g4.V26CompanionRegression
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Print work play test
+        run: python3 -c "print(open('tools/test_work_play.py').read())"
