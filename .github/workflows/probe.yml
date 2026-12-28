@@ -1,0 +1,39 @@
+name: probe
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        required: true
+        type: string
+      mode:
+        default: window
+        type: string
+      start:
+        default: '1'
+        type: string
+      end:
+        default: '200'
+        type: string
+      pattern:
+        default: ''
+        type: string
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v26
+      - name: Show
+        env:
+          P: ${{ inputs.path }}
+          MODE: ${{ inputs.mode }}
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+          PATTERN: ${{ inputs.pattern }}
+        run: |
+          if [ "$MODE" = "grep" ]; then
+            grep -nE -C 3 "$PATTERN" "$P" || true
+          else
+            sed -n "${START},${END}p" "$P" | nl -ba -v "$START"
+          fi
