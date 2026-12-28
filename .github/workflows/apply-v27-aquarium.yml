@@ -19,6 +19,7 @@ jobs:
           set -euo pipefail
           git checkout 117591a619b699fcf00f5a7520a0587e4902f724 -- app/src/main/java/com/deepthought/g4/AquariumLife.java app/src/main/java/com/deepthought/g4/WorldArt.java app/src/main/java/com/deepthought/g4/FreshwaterFish.java app/build.gradle
           python3 tools/apply_v27.py
+          git checkout 117591a619b699fcf00f5a7520a0587e4902f724 -- .github/workflows/android.yml
           python3 tools/test_interactive_world.py
           python3 tools/test_aquarium_optics.py
           C=app/src/main/java/com/deepthought/g4
