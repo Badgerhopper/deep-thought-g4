@@ -1,0 +1,17 @@
+name: Probe aquarium
+on: [push]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Grep aquarium references
+        run: |
+          echo '=== V26CompanionRegression ==='
+          grep -n -i -E 'aquarium|freshwater|WorldArt|fish' tests/com/deepthought/g4/V26CompanionRegression.java | head -150
+          echo '=== InteractiveRegression ==='
+          grep -n -i -E 'aquarium|fish|pose' tests/com/deepthought/g4/InteractiveRegression.java | head -80
+          echo '=== other tests ==='
+          grep -rn -i -E 'AquariumLife|AquariumPlay|FreshwaterFish|WorldArt|AquariumFamily|AquariumPreview' tests/ | grep -v V26CompanionRegression | grep -v InteractiveRegression | head -60
+          echo '=== LifeEngineRegression ==='
+          grep -n -i -E 'aquarium|fish' tests/com/deepthought/g4/LifeEngineRegression.java | head -40
