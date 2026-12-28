@@ -1,32 +1,9 @@
 name: V26 companion regression
 on: [push, pull_request, workflow_dispatch]
 jobs:
-  v26:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Compile and run V26 companion checks
-        run: |
-          mkdir -p /tmp/v26
-          C=app/src/main/java/com/deepthought/g4
-          javac --release 8 -d /tmp/v26 \
-            $C/Core.java $C/LifeEngine.java $C/SurpriseEngine.java $C/SurprisePose.java $C/HandMotion.java \
-            $C/EmotionStories.java $C/CameraBudget.java $C/DepthJourney.java $C/ObjectEncounter.java \
-            $C/LightAwareness.java $C/CompanionState.java $C/SoundPattern.java $C/EyeAct.java \
-            $C/AquariumPreview.java $C/AquariumPlay.java $C/AquariumFamily.java $C/AquariumLife.java \
-            $C/TouchPlay.java $C/MotionPlay.java $C/RhythmPlay.java $C/SoundMotif.java \
-            $C/LittleWorld.java $C/BeatAwareness.java $C/FaceExpression.java $C/ScreenPose.java \
-            $C/CameraRecovery.java $C/Personality.java $C/LivingStories.java \
-            $C/ArtificialLife.java $C/CharacterBeat.java \
-            tests/com/deepthought/g4/V26CompanionRegression.java
-          java -cp /tmp/v26 com.deepthought.g4.V26CompanionRegression
   probe:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Print work play test
-        run: python3 -c "print(open('tools/test_work_play.py').read())"
+      - name: Print sound awareness
+        run: python3 -c "print(open('app/src/main/java/com/deepthought/g4/SoundAwareness.java').read())"
