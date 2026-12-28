@@ -318,7 +318,7 @@ if(laughing&&!lastLaughing&&now-lastComedyCue>20000&&!quiet){lastComedyCue=now;f
   touchPlay.move(e.getX()/h,e.getY()/h,Math.max(1,fingers),now);fingers=0;int kind=touchPlay.up(now,action==MotionEvent.ACTION_CANCEL);recoverUntil=now+1500;if(kind!=TouchPlay.TAP)glassInvitation.cancel();
   if(kind==TouchPlay.MENU){menu();return true;}
   if(kind==TouchPlay.PET||kind==TouchPlay.TICKLE||kind==TouchPlay.HIGH_FIVE){
-   irritation=Math.max(0,irritation-.30f);pokes=0;sulkUntil=0;brain.touch(true);if(living())director.signal(ArtificialLife.TOUCH,now);companion.touch(now,true);if(!living())react(kind==TouchPlay.PET?92:kind==TouchPlay.HIGH_FIVE?90:95,1);if(kind==TouchPlay.HIGH_FIVE&&feedback!=null&&!quiet)feedback.haptic(3);feedback.cue(1,false);
+   irritation=Math.max(0,irritation-.30f);pokes=0;sulkUntil=0;brain.touch(true);if(living())director.signal(ArtificialLife.TOUCH,now);companion.touch(now,true);if(!living())react(kind==TouchPlay.PET?92:kind==TouchPlay.HIGH_FIVE?90:95,1);if(feedback!=null&&!quiet)feedback.haptic(kind==TouchPlay.HIGH_FIVE?3:kind==TouchPlay.TICKLE?1:0);feedback.cue(1,false);
   }else if(kind==TouchPlay.SWIPE){react(63,e.getX()>downX?1:-1);}
   else if(kind==TouchPlay.TAP){
    boolean hit=false;for(int i=0;i<2;i++)if(Math.abs(downX-eyeCX[i])<eyeRX[i]+h*.04f&&Math.abs(downY-eyeCY[i])<Math.max(eyeRY[i],h*.08f)+h*.025f){

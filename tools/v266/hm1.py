@@ -7,7 +7,7 @@ def run():
  (r'''boolean[] defaults={false,false,false,true,true,true,true,true,true,true,false},checked=new boolean[11];''',
   r'''boolean[] defaults={false,true,false,true,true,true,true,true,true,true,false},checked=new boolean[11];'''),
  (r'''feedback.cue(1,kind==TouchPlay.HIGH_FIVE);''',
-  r'''if(kind==TouchPlay.HIGH_FIVE&&feedback!=null&&!quiet)feedback.haptic(3);feedback.cue(1,false);'''),
+  r'''if(feedback!=null&&!quiet)feedback.haptic(kind==TouchPlay.HIGH_FIVE?3:kind==TouchPlay.TICKLE?1:0);feedback.cue(1,false);'''),
  (r'''companion.touch(now,false);
     if(!living()){''',
   r'''companion.touch(now,false);if(feedback!=null&&!quiet)feedback.haptic(pokes>=3?2:1);
