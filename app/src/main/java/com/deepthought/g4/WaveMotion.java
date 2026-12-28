@@ -14,13 +14,13 @@ final class WaveMotion {
   if(gen!=generation||angle!=rotation){reset("Camera orientation changed");generation=gen;rotation=angle;}
   boolean gap=last>=0&&(now<=last||now-last>500),moved=ready&&(Math.abs(cx-faceX)>.018f||Math.abs(cy-faceY)>.025f||Math.abs(fw-faceW)>faceW*.15f);
   boolean compare=ready&&!gap&&!moved;mass[0]=mass[1]=0;sum[0]=sum[1]=0;int outside=0,outsideCells=0,signed=0;
-  float y0=Math.max(.02f,top-fh*.40f),y1=Math.min(.94f,bottom+fh*.40f);
+  float y0=Math.max(.02f,top-fh*.50f),y1=Math.min(.94f,bottom+fh*.50f);
   for(int y=0;y<H;y++)for(int x=0;x<W;x++){
    int at=y*W+x,value=pixels[(y*height/H)*width+x*width/W]&255,delta=value-previous[at];previous[at]=(short)value;
    if(!compare)continue;float xx=(x+.5f)/W,yy=(y+.5f)/H;signed+=delta;
    boolean face=xx>left-fw*.08f&&xx<right+fw*.08f&&yy>top-fh*.10f&&yy<bottom+fh*.12f;
-   int region=yy>=y0&&yy<=y1?(xx>=Math.max(.02f,left-fw*1.35f)&&xx<left-fw*.10f?0:xx>right+fw*.10f&&xx<=Math.min(.98f,right+fw*1.35f)?1:-1):-1;
-   if(region>=0){if(Math.abs(delta)>22){mass[region]++;sum[region]+=xx;}}
+   int region=yy>=y0&&yy<=y1?(xx>=Math.max(.02f,left-fw*1.75f)&&xx<left-fw*.06f?0:xx>right+fw*.06f&&xx<=Math.min(.98f,right+fw*1.75f)?1:-1):-1;
+   if(region>=0){if(Math.abs(delta)>16){mass[region]++;sum[region]+=xx;}}
    else if(!face){outsideCells++;if(Math.abs(delta)>22)outside++;}
   }
   ready=true;last=now;faceX=cx;faceY=cy;faceW=fw;
@@ -28,7 +28,7 @@ final class WaveMotion {
   if(Math.abs(signed/(float)(W*H))>10||outside>Math.max(30,outsideCells*.16f)){clearMotion();stableSince=now;status="Ignoring room or lighting motion";return false;}
   if(now-stableSince<350||now-lastEvent<10000)return false;
   for(int k=0;k<2;k++){
-   int count=mass[k];if(count<7||count>W*H*.16f){if(began[k]>=0&&now-began[k]>2400){began[k]=-1;samples[k]=turns[k]=direction[k]=0;}continue;}
+   int count=mass[k];if(count<5||count>W*H*.16f){if(began[k]>=0&&now-began[k]>2400){began[k]=-1;samples[k]=turns[k]=direction[k]=0;}continue;}
    float x=sum[k]/count;if(began[k]<0||now-began[k]>2400){began[k]=now;lastX[k]=low[k]=high[k]=x;turns[k]=direction[k]=samples[k]=0;}
    samples[k]++;low[k]=Math.min(low[k],x);high[k]=Math.max(high[k],x);float dx=x-lastX[k];
    float excursion=Math.max(.025f,fw*.28f);

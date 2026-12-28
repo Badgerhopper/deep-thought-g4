@@ -23,11 +23,15 @@ final class SoundAwareness {
     while(running){
      int count=mic.read(samples,0,samples.length);if(count<=0)break;
      double power=0;for(int i=0;i<count;i++){double x=samples[i]/32768.;power+=x*x;}
-     level=Math.sqrt(power/count);long now=android.os.SystemClock.uptimeMillis();sampledAt=now;
-     boolean allowed=gate.allowed();int event=allowed?detector.sample(level,now):0;baseline=detector.baseline;
-     boolean taps=desk.samples(samples,count,now,baseline,allowed&&detector.began>=0&&now-detector.began>=5000);tapsStatus=desk.status;
+     level=Math.sqrt(power/count);
+     // V26.5: catch short claps and knocks with the loudest 50 ms slice instead of diluting them over 200 ms.
+     double peak=0;for(int from=0;from+400<=count;from+=400){double slice=0;for(int i=from;i<from+400;i++){double x=samples[i]/32768.;slice+=x*x;}peak=Math.max(peak,Math.sqrt(slice/400));}
+     if(peak<=0)peak=level;
+     long now=android.os.SystemClock.uptimeMillis();sampledAt=now;
+     boolean allowed=gate.allowed();int event=allowed?detector.sample(peak,now):0;baseline=detector.baseline;
+     boolean taps=desk.samples(samples,count,now,baseline,allowed&&detector.began>=0&&now-detector.began>=3000);tapsStatus=desk.status;
      if(taps&&running)listener.sound(3);else if(event!=0&&running)listener.sound(event);
-     status=!allowed?"Ignoring own sound":detector.began>=0&&now-detector.began>=5000?"Listening (local levels only)":"Calibrating";
+     status=!allowed?"Ignoring own sound":detector.began>=0&&now-detector.began>=3000?"Listening (local levels only)":"Calibrating";
     }
    }catch(Exception ignored){status="Microphone unavailable";}
    finally{

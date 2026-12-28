@@ -1,4 +1,12 @@
 # Deep Thought G4 V26
+## V26.5 - Clearer real-world reactions, more snark and odd little habits
+
+- Sounds: faster calibration, short sharp sounds and three quick knocks are noticed, and reactions come back after 12 s instead of 45 s. Each short clap is measured in 50 ms slices so it is not lost in a 200 ms average. A fresh loud sound, wave or poke gets an immediate on-screen reply instead of waiting for the slow remark clock.
+- Waving: detection reaches wider beside the face, tolerates dimmer contrast and accepts a recently confirmed owner. The wave reply is longer and bouncy (two-beat wink and nod) and comes with a caption from a new wave pool.
+- Snark and quirks: most quiet thoughts now come from dry, sour or warm snark, the daily fixation, new weird-thought and self-praise pools. Generic filler is rarer. Scheduled odd tics (double blink, side glance, ceiling stare, suspicious squint) and a glance toward his fixation when he speaks add visible oddity.
+- Sound awareness stays off by default. Turn it on in Studio > Settings > Sound awareness and allow microphone access.
+- V26CompanionRegression now checks immediate wave, noise and poke replies, line limits, the higher quirk rate, bounded tics and the more sensitive sound detector.
+
 
 ## V26.4 - Temper, snark, daily fixations and real-world reactions
 

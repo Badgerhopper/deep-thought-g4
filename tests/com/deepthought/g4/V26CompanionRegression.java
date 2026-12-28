@@ -475,8 +475,72 @@ check(h.surfaceMood()==CompanionState.ANNOYED,"irritation still shows as annoyed
 h.frustration=0;h.goal=ArtificialLife.PLAY;
 check(h.tone()==1,"a playful need keeps the playful tone");
 }
+ static void realWorld(){
+  // V26.5: loud sounds, waves and pokes get an immediate, visible reply.
+  LifeEngine lw=life();ArtificialLife w=new ArtificialLife(lw,0);
+  long t=0;for(int i=0;i<10;i++){t+=500;w.update(t,true,true,true,false,false,false,true,0f,false,false,70);}
+  w.signal(ArtificialLife.WAVE,t);
+  boolean waveSaid=false;String waveLine="";
+  for(int i=0;i<8&&!waveSaid;i++){t+=250;w.update(t,true,true,true,false,false,false,true,0f,false,false,70);String c=w.caption(t);if(!c.isEmpty()){waveSaid=true;waveLine=c;}}
+  check(waveSaid&&waveLine.length()<=72&&waveLine.indexOf((char)10)<0,"wave gets an immediate readable reply");
+  boolean inWave=false;for(String s:ArtificialLife.WAVE_LINES)if(s.equals(waveLine))inWave=true;
+  check(inWave,"wave reply comes from the wave pool: "+waveLine);
+  LifeEngine ln=life();ArtificialLife n=new ArtificialLife(ln,0);t=0;
+  for(int i=0;i<10;i++){t+=500;n.update(t,true,true,true,false,false,false,true,0f,false,false,70);}
+  n.signal(ArtificialLife.NOISE,t);
+  boolean noiseSaid=false;String noiseLine="";
+  for(int i=0;i<8&&!noiseSaid;i++){t+=250;n.update(t,true,true,true,false,false,false,true,0f,false,false,70);String c=n.caption(t);if(!c.isEmpty()){noiseSaid=true;noiseLine=c;}}
+  check(noiseSaid&&noiseLine.length()<=72,"loud sound gets an immediate readable reply");
+  boolean inNoise=false;for(String s:ArtificialLife.NOISE_LINES)if(s.equals(noiseLine))inNoise=true;
+  check(inNoise,"sound reply comes from the noise pool: "+noiseLine);
+  LifeEngine lp=life();ArtificialLife p=new ArtificialLife(lp,0);t=0;
+  for(int i=0;i<10;i++){t+=500;p.update(t,true,true,true,false,false,false,true,0f,false,false,70);}
+  p.signal(ArtificialLife.POKE,t);
+  boolean pokeSaid=false;String pokeLine="";
+  for(int i=0;i<8&&!pokeSaid;i++){t+=250;p.update(t,true,true,true,false,false,false,true,0f,false,false,70);String c=p.caption(t);if(!c.isEmpty()){pokeSaid=true;pokeLine=c;}}
+  check(pokeSaid&&pokeLine.length()<=72,"poke gets an immediate readable retort");
+  boolean inPoke=pokeLine.equals("Personal space. A fascinating concept.");
+  for(String s:ArtificialLife.POKE_RETORTS)if(s.equals(pokeLine))inPoke=true;
+  check(inPoke,"poke retort comes from the poke pool: "+pokeLine);
+  // New flavour pools are short, single-line and distinct.
+  Set<String> pool=new HashSet<String>();
+  String[][] pools={ArtificialLife.WAVE_LINES,ArtificialLife.NOISE_LINES,ArtificialLife.POKE_RETORTS,ArtificialLife.WEIRD_THOUGHTS,ArtificialLife.SELF_LINES};
+  for(String[] arr:pools)for(String s:arr){check(s.length()<=72&&s.indexOf((char)10)<0,"flavour line stays readable: "+s);for(String other:pool)check(!s.equals(other),"flavour lines are distinct: "+s);pool.add(s);}
+  // Most quiet thoughts now carry snark, oddity or a daily fixation instead of filler.
+  ArtificialLife q=new ArtificialLife(life(),0);q.goal=ArtificialLife.COMPANY;q.goalAge=20000;
+  int quirky=0,total=0;
+  for(int i=0;i<300;i++){
+   String line=q.innerVoice(10000+i*1000L);if(line==null)continue;total++;
+   boolean hit=false;
+   for(String s:ArtificialLife.BITS[q.bit])if(s.equals(line))hit=true;
+   for(String s:ArtificialLife.WEIRD_THOUGHTS)if(s.equals(line))hit=true;
+   for(String s:ArtificialLife.SELF_LINES)if(s.equals(line))hit=true;
+   for(String s:ArtificialLife.SNARK_DRY)if(s.equals(line))hit=true;
+   for(String s:ArtificialLife.SNARK_SOUR)if(s.equals(line))hit=true;
+   for(String s:ArtificialLife.SNARK_WARM)if(s.equals(line))hit=true;
+   if(hit)quirky++;
+  }
+  check(total>=250&&quirky*100>=total*55,"most quiet thoughts carry snark, oddity or a fixation ("+quirky+"/"+total+")");
+  // Scheduled odd tics appear in the body language and stay bounded.
+  LifeEngine lt=life();ArtificialLife d=new ArtificialLife(lt,0);long u=0;
+  for(int i=0;i<240;i++){u+=500;d.update(u,true,true,true,false,false,false,true,0f,false,false,70);EyeAct eye=new EyeAct();d.pose(eye,u,500,true,true);check(d.depth>=.13f&&d.depth<=1.2f&&eye.left>0&&eye.right>0&&Float.isFinite(eye.dx)&&Float.isFinite(eye.dy),"odd tics stay bounded");}
+  check(d.ticAt>0,"living mind schedules small odd tics");
+  // More sensitive sound detector: quick calibration, sharp sounds and repeated knocks.
+  SoundPattern sp=new SoundPattern();
+  for(long k=0;k<=3000;k+=200)check(sp.sample(.008,k)==0,"shorter calibration stays silent");
+  check(sp.sample(.09,3200)==1,"short sharp sound is noticed sooner");
+  check(sp.sample(.09,3400)==0,"steady loud sound is not repeated");
+  SoundPattern knocks=new SoundPattern();
+  for(long k=0;k<=3000;k+=200)knocks.sample(.008,k);
+  check(knocks.sample(.03,3200)==0,"first knock is a pulse");
+  knocks.sample(.008,3400);
+  check(knocks.sample(.03,3600)==0,"second knock is a pulse");
+  knocks.sample(.008,3800);
+  check(knocks.sample(.03,4000)==2,"three quick knocks are noticed as a pattern");
+ }
+
  public static void main(String[] args){
-  dialogue();workdayRhythm();repetition();migration();cameraAndEyes();innerVoice();clockContext();rebootAndStage();recall();longDays();quirkAndTemper();
+  dialogue();workdayRhythm();repetition();migration();cameraAndEyes();innerVoice();clockContext();rebootAndStage();recall();longDays();quirkAndTemper();realWorld();
   System.out.println("PASS "+checks+" V26 companion checks");
  }
 }

@@ -5,18 +5,19 @@ final class SoundPattern {
  int sample(double level,long now){
   if(Double.isNaN(level)||Double.isInfinite(level)||level<0)return 0;
   if(began<0)began=now;
-  if(now-began<5000){baseline=Math.max(.003,baseline+(level-baseline)*.08);return 0;}
-  boolean above=level>Math.max(.035,baseline*2.5);
+  if(now-began<2500){baseline=Math.max(.002,baseline+(level-baseline)*.10);return 0;}
+  boolean above=level>Math.max(.020,baseline*2.0);
   int event=0;
   if(above&&!high){
-   if(lastPulse>=0&&now-lastPulse>=600&&now-lastPulse<=4000)pulses++;else pulses=1;
+   if(lastPulse>=0&&now-lastPulse>=350&&now-lastPulse<=4000)pulses++;else pulses=1;
    lastPulse=now;highSince=now;
-   if(pulses>=3&&now-lastReaction>=45000){event=2;pulses=0;}
-   else if(level>.06&&level>baseline*3.5&&now-lastReaction>=45000){event=1;}
+   boolean ready=now-lastReaction>=12000;
+   if(ready&&pulses>=3){event=2;pulses=0;}
+   else if(ready&&level>Math.max(.055,baseline*3.0)){event=1;}
   }
   high=above;
   if(lastPulse>=0&&now-lastPulse>5000)pulses=0;
-  if(!above)baseline=Math.max(.003,baseline+(level-baseline)*.02);
+  if(!above)baseline=Math.max(.002,baseline+(level-baseline)*.02);
   if(event!=0)lastReaction=now;
   return event;
  }
