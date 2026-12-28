@@ -6,14 +6,14 @@ final class SoundPattern {
   if(Double.isNaN(level)||Double.isInfinite(level)||level<0)return 0;
   if(began<0)began=now;
   if(now-began<2500){baseline=Math.max(.002,baseline+(level-baseline)*.10);return 0;}
-  boolean above=level>Math.max(.020,baseline*2.0);
+  boolean above=level>Math.max(.012,baseline*1.8);
   int event=0;
   if(above&&!high){
    if(lastPulse>=0&&now-lastPulse>=350&&now-lastPulse<=4000)pulses++;else pulses=1;
    lastPulse=now;highSince=now;
    boolean ready=now-lastReaction>=12000;
    if(ready&&pulses>=3){event=2;pulses=0;}
-   else if(ready&&level>Math.max(.055,baseline*3.0)){event=1;}
+   else if(ready&&level>Math.max(.034,baseline*3.0)){event=1;}
   }
   high=above;
   if(lastPulse>=0&&now-lastPulse>5000)pulses=0;
