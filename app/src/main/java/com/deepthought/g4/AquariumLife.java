@@ -84,20 +84,48 @@ final class AquariumLife {
  void stop(LifeEngine life,long now){studioPreview.cancel(now,"tank closed");if(studioPreview.last!=0)life.memory.setProperty("aquarium.preview.last",studioPreview.summary(now));play.cancel();demoPlay=false;if(started>=0){started=-1;feeding=false;nextVisit=Math.max(nextVisit,now+20*LifeEngine.MIN);}flush(life);touchAt=lastContact=-10000;}
  void flush(LifeEngine life){life.put("aquarium.activeMs",life.num("aquarium.activeMs",0)+activeMs);activeMs=0;}
  void tap(float x,float y,long now){touchX=Math.max(.05f,Math.min(.95f,x));touchY=Math.max(.08f,Math.min(.9f,y));if(now-lastContact>700)touchAt=now;lastContact=rippleAt=now;}
+ static float turn(float velocity,float gain){return Math.max(-1f,Math.min(1f,velocity*gain));}
  void pose(float t,int i,float attraction,float targetX,float targetY,float[] out){
   fish(t,i,attraction,targetX,targetY,out);
   if(i<2){
-   float phase=t*.10f+i*(familyStage>=1?.30f:2.2f),x=.50f+.28f*(float)Math.sin(phase),y=.41f+(i==0?-.08f:.09f)+.035f*(float)Math.sin(t*.23f+i);
-   if(familyStage>=2&&familyStage<=5){x=.20f+(i==0?-.055f:.075f)+.03f*(float)Math.sin(t*.22f+i);y=.52f+(i==0?-.09f:.08f);}
-   float approach=(familyStage==3||familyStage==4)&&i==0?0:attraction;if(familyStage==2)x+=(i==0?1:-1)*.025f*(.5f+.5f*(float)Math.sin(t*.45f));out[0]=x+(targetX-x)*approach*.58f;out[1]=y+(targetY-y)*approach*.62f;out[2]=.65f+.14f*(float)Math.sin(t*.1f+i*.4f);out[3]=familyStage>=2&&familyStage<=4?(i==0?1:-1):(float)Math.cos(phase);
-  }else if(i==4){out[1]=.83f+.025f*(float)Math.sin(t*.4f);out[0]=.50f+.37f*(float)Math.sin(t*.16f);out[3]=(float)Math.cos(t*.16f);}
+   // A slow angelfish pair glides in soft arcs and small linked turns.
+   float phase=t*.095f+i*(familyStage>=1?.30f:4.6f),drift=(float)Math.cos(t*.21f+i*1.3f);
+   float vx=.27f*.095f*(float)Math.cos(phase)+.05f*.21f*drift;
+   float x=.50f+.27f*(float)Math.sin(phase)+.05f*(float)Math.sin(t*.21f+i*1.3f);
+   float y=.405f+(i==0?-.07f:.08f)+.04f*(float)Math.sin(t*.165f+i*1.2f)+.015f*(float)Math.sin(t*.43f+i);
+   float facing=turn(vx,26f);
+   if(familyStage>=2&&familyStage<=5){x=.20f+(i==0?-.055f:.075f)+.03f*(float)Math.sin(t*.22f+i);y=.52f+(i==0?-.09f:.08f);facing=familyStage>=2&&familyStage<=4?(i==0?1:-1):(float)Math.cos(t*.095f+i*.30f);if(familyStage==2)x+=(i==0?1:-1)*.025f*(.5f+.5f*(float)Math.sin(t*.45f));}
+   float approach=(familyStage==3||familyStage==4)&&i==0?0:attraction;out[0]=x+(targetX-x)*approach*.58f;out[1]=y+(targetY-y)*approach*.62f;out[2]=.65f+.14f*(float)Math.sin(t*.09f+i*.4f);out[3]=facing;
+  }else if(i==4){
+   // A corydoras makes short darts along the sand, then rests.
+   float swing=(float)Math.sin(t*.043f),x=.50f+.33f*(float)Math.sin(t*.11f+.8f*swing)+.05f*(float)Math.sin(t*.31f+1.7f);
+   float vx=.33f*(.11f+.8f*.043f*(float)Math.cos(t*.043f))*(float)Math.cos(t*.11f+.8f*swing)+.05f*.31f*(float)Math.cos(t*.31f+1.7f);
+   out[0]=x+(targetX-x)*attraction*.45f;out[1]=.835f+.02f*(float)Math.sin(t*.33f+.3f)+.012f*(float)Math.sin(t*.31f+.7f)+(targetY-.835f)*attraction*.5f;out[2]=.72f+.09f*(float)Math.sin(t*.07f+1.1f);out[3]=turn(vx,15f);
+  }
  }
  float fade(long now){if(started<0)return 0;return HandMotion.ease((now-started)/1400f)*(manual?1:HandMotion.ease((20000-(now-started))/1800f));}
  float feed(long now){return feedAt<0?-1:(now-feedAt)/1000f;}
  static void fish(float t,int i,float attraction,float targetX,float targetY,float[] out){
-  float phase=t*(.13f+i*.012f)+i*1.7f;
-  float x=.5f+.44f*(float)Math.sin(phase),y=.25f+(i%3)*.20f+.055f*(float)Math.sin(t*.37f+i*2);
-  out[0]=x+(targetX-x)*attraction*.65f;out[1]=y+(targetY-y)*attraction*.55f;
-  out[2]=.52f+.38f*(float)Math.sin(t*.14f+i*.9f);out[3]=(float)Math.cos(phase);
+  float x,y,z,facing;
+  if(i==2||i==3){
+   // Two neon tetras keep a loose school around one drifting centre.
+   float sway=(float)Math.sin(t*.047f),centerX=.50f+.30f*(float)Math.sin(t*.125f+.65f*sway),centerY=.47f+.085f*(float)Math.sin(t*.073f+1.1f);
+   float own=(i==2?-.045f:.050f),weave=(float)Math.sin(t*.43f+i*1.9f);
+   float vx=.30f*(.125f+.65f*.047f*(float)Math.cos(t*.047f))*(float)Math.cos(t*.125f+.65f*sway)-own*.19f*(float)Math.sin(t*.19f+i*.35f)+.022f*.43f*(float)Math.cos(t*.43f+i*1.9f);
+   x=centerX+own*(float)Math.cos(t*.19f+i*.35f)+.022f*weave;y=centerY+(i==2?-.030f:.028f)+.020f*(float)Math.sin(t*.25f+i*1.7f);
+   z=.50f+.22f*(float)Math.sin(t*.058f+i*.42f+.9f)+.06f*(float)Math.sin(t*.17f+i*.8f);facing=turn(vx,14f);
+  }else if(i==4){
+   float swing=(float)Math.sin(t*.043f);
+   float vx=.33f*(.11f+.8f*.043f*(float)Math.cos(t*.043f))*(float)Math.cos(t*.11f+.8f*swing)+.05f*.31f*(float)Math.cos(t*.31f+1.7f);
+   x=.50f+.33f*(float)Math.sin(t*.11f+.8f*swing)+.05f*(float)Math.sin(t*.31f+1.7f);y=.835f+.02f*(float)Math.sin(t*.33f+.3f)+.012f*(float)Math.sin(t*.31f+.7f);
+   z=.72f+.09f*(float)Math.sin(t*.07f+1.1f);facing=turn(vx,15f);
+  }else{
+   // The lone swimmer and the angelfish base path: broad lazy figure curves.
+   float vx=.37f*.105f*(float)Math.cos(t*.105f+i*.9f+1.3f)+.06f*.27f*(float)Math.cos(t*.27f+i*1.4f+.5f);
+   x=.5f+.37f*(float)Math.sin(t*.105f+i*.9f+1.3f)+.06f*(float)Math.sin(t*.27f+i*1.4f+.5f);
+   y=.50f+(i==0?-.09f:i==1?.06f:.02f)+.14f*(float)Math.sin(t*.071f+i*1.1f+.4f)+.04f*(float)Math.sin(t*.21f+i*2f);
+   z=.55f+.28f*(float)Math.sin(t*.052f+i*.6f+2.2f)+.07f*(float)Math.sin(t*.13f+i);facing=turn(vx,16f);
+  }
+  out[0]=x+(targetX-x)*attraction*.65f;out[1]=y+(targetY-y)*attraction*.55f;out[2]=z;out[3]=facing;
  }
 }
