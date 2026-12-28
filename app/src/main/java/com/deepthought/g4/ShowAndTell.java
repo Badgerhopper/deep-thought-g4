@@ -23,7 +23,7 @@ final class ShowAndTell {
   for(int gy=0;gy<H;gy++)for(int gx=0;gx<W;gx++){int x=gx*w/W,y=gy*h/H;sum+=nv21[y*w+x]&255;count++;}
   float mean=sum/(float)count;
   if(mean<22f){
-   if(darkSince<0)darkSince=now;if(now-darkSince>=800)darkReady=true;clearColor();return NONE;
+   if(darkSince<0)darkSince=now;if(now-darkSince>=1500)darkReady=true;clearColor();return NONE;
   }
   if(darkReady&&darkSince>=0&&now-darkSince<=9000&&now-lastPeek>12000){darkReady=false;darkSince=-1;lastPeek=now;clearColor();return PEEKABOO;}
   if(now-darkSince>9000){darkReady=false;darkSince=-1;}

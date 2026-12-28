@@ -208,10 +208,10 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   if(firstAwake){firstAwake=false;if(morning){fatigue=Math.max(fatigue,.48f);frustration=Math.max(frustration,.12f+.22f*(float)(1-life.patience));}}
   if(rested){rested=false;goal=REFLECT;goalAge=0;fatigue=Math.max(fatigue,morning?.55f:.25f);record("Woke from overnight rest; regaining focus");}
   if(known){
-   if(!wasOwner){ownerSeenFrom=now;if(lastOwner>=0&&now-lastOwner>=12000){long gap=now-lastOwner;signal(RETURN,now);returnGap=gap;if(gap>=30000&&event==RETURN)eventDue=now+350;}}
+   if(!wasOwner){ownerSeenFrom=now;if(lastOwner>=0&&now-lastOwner>=3*LifeEngine.MIN){long gap=now-lastOwner;signal(RETURN,now);returnGap=gap;if(gap>=3*LifeEngine.MIN&&event==RETURN)eventDue=now+350;}}
    lastOwner=now;
   }
-  if(cameraUp&&!known&&lastOwner>0&&!wasOwner&&now-lastOwner>=6000&&ownerSeenFrom>0&&lastOwner-ownerSeenFrom>=20000&&now-lastLeave>180000&&(event==NONE||now-eventAt>12000)){event=LEAVE;eventAt=now;eventGoal=goal;eventAction=action;eventDue=now+400;lastLeave=now;ownerSeenFrom=-1;}
+  if(cameraUp&&!known&&lastOwner>0&&!wasOwner&&now-lastOwner>=2*LifeEngine.MIN&&ownerSeenFrom>0&&lastOwner-ownerSeenFrom>=20000&&now-lastLeave>180000&&(event==NONE||now-eventAt>12000)){event=LEAVE;eventAt=now;eventGoal=goal;eventAction=action;eventDue=now+400;lastLeave=now;ownerSeenFrom=-1;}
   wasOwner=known;
 boolean visitor=present&&stranger;
 if(visitor&&!wasStranger){strangerNow=true;startleAt=now;frustration=clamp(frustration+.05f);if(event==NONE||now-eventAt>12000){event=FACE;eventAt=now;eventGoal=goal;eventAction=action;}}
@@ -785,9 +785,8 @@ case PHONE:spoken=pickVoice(PHONE_LINES,"rphone");if(spoken==null)spoken="Anothe
    case RETURN:{
     String did=life.memory.getProperty("alive26.did","");
     if(returnGap>=3*LifeEngine.MIN&&!did.isEmpty()&&didFresh(now,4*60*LifeEngine.MIN)&&life.num("alive26.didTold",-1)!=didStamp()){spoken="You were away. I "+did+".";returnGap=0;life.put("alive26.didTold",didStamp());}
-    else if(returnGap>=30000){spoken=pickVoice(ARRIVE_LINES,"rarrive");if(spoken==null)spoken="There you are. I was getting bored.";returnGap=0;}
-    else if(connection>.55f)spoken=warmth>.55f?"Ah, you're back.":"The desk appears to have survived.";
-    break;}
+    else if(returnGap>=3*LifeEngine.MIN){spoken=pickVoice(ARRIVE_LINES,"rarrive");if(spoken==null)spoken="There you are. I was getting bored.";returnGap=0;}
+        break;}
  case POKE:if(frustration>.6f)spoken="Personal space. A fascinating concept.";
 else{spoken=pickVoice(POKE_RETORTS,"rpoke");if(spoken==null)spoken="Boop. I am a mind, not a doorbell.";}
 break;
@@ -811,7 +810,7 @@ case RHYTHM:spoken=pickVoice(RHYTHM_LINES,"rrhythm");if(spoken==null)spoken="Was
  /** V26.5: a fresh real-world input gets a quick reply instead of waiting for the slow remark clock. */
  void reactNow(long now,boolean known){
   if(eventDue<0)return;
-  if(event==NONE||event==TOUCH||event==TYPING||event==POWER||event==RETURN&&returnGap<30000){eventDue=-1;return;}
+  if(event==NONE||event==TOUCH||event==TYPING||event==POWER||event==RETURN&&returnGap<3*LifeEngine.MIN){eventDue=-1;return;}
   if(now<eventDue||(!known&&event!=LEAVE))return;
   if(captionAt>=0&&now-captionAt<3500)return;
   if(now-lastReactAt<3500){eventDue=now+500;return;}

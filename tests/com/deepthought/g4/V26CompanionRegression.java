@@ -545,11 +545,11 @@ check(h.tone()==1,"a playful need keeps the playful tone");
   Set<String> seen=new HashSet<String>();
   for(String[] arr:fresh){check(arr.length>=4,"V26.6 pool has enough lines");for(String s:arr){check(s.length()<=72&&s.indexOf((char)10)<0,"V26.6 line is short: "+s);check(seen.add(s),"V26.6 lines are distinct: "+s);}}
   check(ArtificialLife.PAYOFF_LINES.length==ArtificialLife.SETUP_LINES.length,"setup and payoff counts match");
-  LifeEngine l=life();ArtificialLife a=new ArtificialLife(l,0);a.cameraUp=true;long t=0;
+  LifeEngine l=life();ArtificialLife a=new ArtificialLife(l,0);a.cameraUp=true;long t=0;t=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);t=1000;a.update(t,true,false,false,false,false,false,true,0f,false,false,70);t=1500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);check(a.returnGap==0&&a.event!=ArtificialLife.RETURN,"brief miss is not a return");
   for(int i=0;i<44;i++){t+=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);}
-  String leave="";for(int i=0;i<70&&leave.isEmpty();i++){t+=500;a.update(t,true,false,false,false,false,false,true,0f,false,false,70);String c=a.caption(t);if(inPool(ArtificialLife.LEAVE_LINES,c))leave=c;}
+  String leave="";for(int i=0;i<300&&leave.isEmpty();i++){t+=500;a.update(t,true,false,false,false,false,false,true,0f,false,false,70);String c=a.caption(t);if(inPool(ArtificialLife.LEAVE_LINES,c))leave=c;}
   check(!leave.isEmpty(),"departure gets a line: "+leave);
-  t+=45000;String arrive="";for(int i=0;i<20&&arrive.isEmpty();i++){t+=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);String c=a.caption(t);if(inPool(ArtificialLife.ARRIVE_LINES,c))arrive=c;}
+  t+=185000;String arrive="";for(int i=0;i<20&&arrive.isEmpty();i++){t+=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);String c=a.caption(t);if(inPool(ArtificialLife.ARRIVE_LINES,c))arrive=c;}
   check(!arrive.isEmpty(),"return gets a line: "+arrive);
   ArtificialLife b=new ArtificialLife(life(),0);Calendar cal=Calendar.getInstance();cal.set(2026,Calendar.JANUARY,5,12,5,0);cal.set(Calendar.MILLISECOND,0);b.clock(cal.getTimeInMillis());b.signal(ArtificialLife.WAVE,1000);b.signal(ArtificialLife.POKE,2000);b.signal(ArtificialLife.NOISE,3000);String cb=b.callbackVoice(4000);check(cb!=null&&cb.length()<=72&&(cb.contains("wav")||cb.contains("Wav")||cb.contains("pok")||cb.contains("Pok")||cb.contains("loud")||cb.contains("noise")),"action callback recalls the day: "+cb);
   ArtificialLife p=new ArtificialLife(life(),0);p.nextSetupAt=0;p.nextRemark=0;long u=0;String setup="",pay="";long setupAt=0,payAt=0;

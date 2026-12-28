@@ -13,8 +13,8 @@ public final class BondRegression {
   int w=64,h=48;byte[] frame=new byte[w*h*3/2];ShowAndTell show=new ShowAndTell();
   fill(frame,w,h,130,128,128);check(show.sample(frame,w,h,1000)==ShowAndTell.NONE,"bright frame");
   fill(frame,w,h,6,128,128);check(show.sample(frame,w,h,2000)==ShowAndTell.NONE,"dark starts");
-  check(show.sample(frame,w,h,3000)==ShowAndTell.NONE,"dark holds");
-  fill(frame,w,h,130,128,128);check(show.sample(frame,w,h,4000)==ShowAndTell.PEEKABOO,"peekaboo detected");
+  check(show.sample(frame,w,h,3000)==ShowAndTell.NONE,"dark holds");check(show.sample(frame,w,h,3700)==ShowAndTell.NONE,"dark stays ready");
+  fill(frame,w,h,130,128,128);check(show.sample(frame,w,h,4600)==ShowAndTell.PEEKABOO,"peekaboo detected");
   ShowAndTell colors=new ShowAndTell();fill(frame,w,h,120,200,80);
   check(colors.sample(frame,w,h,10000)==ShowAndTell.NONE,"first color frame");
   check(colors.sample(frame,w,h,11500)==ShowAndTell.BLUE,"blue shown");
