@@ -15,14 +15,22 @@ final class CompanionFeedback {
  void release(){if(track!=null){try{track.stop();}catch(Exception ignored){}track.release();track=null;}}
  void haptic(int kind){
   long now=SystemClock.uptimeMillis();if(paused||closed||!haptics)return;
-  long gap=kind==1?180:kind==2?5000:kind==3?450:kind==0?100:350;
+  long gap=kind==1?220:kind==2?5000:kind==3?600:kind==0?120:400;
   if(now-lastVibrate<gap)return;lastVibrate=now;
   try{Vibrator v=(Vibrator)context.getSystemService(Context.VIBRATOR_SERVICE);if(v==null||!v.hasVibrator())return;
-   if(kind==0)v.vibrate(12);
-   else if(kind==1)v.vibrate(new long[]{0,10,55,10},-1);
-   else if(kind==2)v.vibrate(42);
-   else if(kind==3)v.vibrate(new long[]{0,14,50,14,50,20},-1);
-   else v.vibrate(22);
+   if(Build.VERSION.SDK_INT>=26){
+    VibrationEffect effect;
+    if(kind==0)effect=VibrationEffect.createOneShot(35,255);
+    else if(kind==1)effect=VibrationEffect.createWaveform(new long[]{0,35,65,35},new int[]{0,255,0,255},-1);
+    else if(kind==2)effect=VibrationEffect.createOneShot(160,255);
+    else if(kind==3)effect=VibrationEffect.createWaveform(new long[]{0,40,55,40,55,55},new int[]{0,255,0,255,0,255},-1);
+    else effect=VibrationEffect.createOneShot(50,255);
+    v.vibrate(effect);
+   }else if(kind==0)v.vibrate(35);
+   else if(kind==1)v.vibrate(new long[]{0,35,65,35},-1);
+   else if(kind==2)v.vibrate(160);
+   else if(kind==3)v.vibrate(new long[]{0,40,55,40,55,55},-1);
+   else v.vibrate(50);
   }catch(Exception ignored){}
  }
  void cue(int kind,boolean vibrate){
