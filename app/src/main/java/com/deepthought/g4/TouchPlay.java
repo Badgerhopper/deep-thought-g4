@@ -13,11 +13,11 @@ final class TouchPlay {
   if(start<0)return NONE;long duration=now-start;start=-1;
   if(canceled){result=NONE;return NONE;}
   if(pointers>1)result=HIGH_FIVE;
-  else if(duration>850&&path<.06f)result=MENU;
+  else if(duration>700&&path<.06f)result=MENU;
   else if(reversals>=3&&path>.20f&&duration>=350)result=TICKLE;
   else if(path>.12f&&duration>350)result=PET;
   else if(path>.12f)result=SWIPE;
-  else if(duration>=450&&path<.06f)result=HOLD;
+  else if(duration>=420&&path<.06f)result=HOLD;
   else result=TAP;
   resultAt=now;return result;
  }
