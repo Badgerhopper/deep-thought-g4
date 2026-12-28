@@ -13,7 +13,7 @@ final class SoundPattern {
    lastPulse=now;highSince=now;
    boolean ready=now-lastReaction>=12000;
    if(ready&&pulses>=3){event=2;pulses=0;}
-   else if(ready&&level>Math.max(.034,baseline*3.0)){event=1;}
+   else if(ready&&level>Math.max(.050,baseline*3.0)){event=1;}
   }
   high=above;
   if(lastPulse>=0&&now-lastPulse>5000)pulses=0;
