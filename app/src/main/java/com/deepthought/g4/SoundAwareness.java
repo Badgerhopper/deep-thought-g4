@@ -5,6 +5,7 @@ import android.media.MediaRecorder;
 final class SoundAwareness {
  interface Listener {void sound(int kind);}
  interface Gate {boolean allowed();}
+ static final double DISPLAY_GAIN=12.0;
  volatile String tapsStatus="Off";volatile long sampledAt=-1;volatile boolean running;volatile String status="Off";volatile double level,baseline=.008;
  private long nextAttempt;private AudioRecord recorder;private Thread thread;
  void start(Listener listener){start(listener,()->true);}
@@ -23,13 +24,15 @@ final class SoundAwareness {
     while(running){
      int count=mic.read(samples,0,samples.length);if(count<=0)break;
      double power=0;for(int i=0;i<count;i++){double x=samples[i]/32768.;power+=x*x;}
-     level=Math.sqrt(power/count);
-     // V26.5: catch short claps and knocks with the loudest 50 ms slice instead of diluting them over 200 ms.
+     double raw=Math.sqrt(power/count);
+     // V26.7: show the loudest 50 ms slice with gain so claps jump well above the quiet baseline.
      double peak=0;for(int from=0;from+400<=count;from+=400){double slice=0;for(int i=from;i<from+400;i++){double x=samples[i]/32768.;slice+=x*x;}peak=Math.max(peak,Math.sqrt(slice/400));}
-     if(peak<=0)peak=level;
+     if(peak<=0)peak=raw;
      long now=android.os.SystemClock.uptimeMillis();sampledAt=now;
-     boolean allowed=gate.allowed();int event=allowed?detector.sample(peak,now):0;baseline=detector.baseline;
-     boolean taps=desk.samples(samples,count,now,baseline,allowed&&detector.began>=0&&now-detector.began>=3000);tapsStatus=desk.status;
+     boolean allowed=gate.allowed();int event=allowed?detector.sample(peak,now):0;double rawBaseline=detector.baseline;
+     boolean taps=desk.samples(samples,count,now,rawBaseline,allowed&&detector.began>=0&&now-detector.began>=3000);tapsStatus=desk.status;
+     level=Math.min(1.0,peak*DISPLAY_GAIN);
+     baseline=Math.min(1.0,rawBaseline*DISPLAY_GAIN);
      if(taps&&running)listener.sound(3);else if(event!=0&&running)listener.sound(event);
      status=!allowed?"Ignoring own sound":detector.began>=0&&now-detector.began>=3000?"Listening (local levels only)":"Calibrating";
     }
