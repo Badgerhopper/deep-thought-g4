@@ -1,7 +1,7 @@
 package com.deepthought.g4;
 /** Tracks paths rather than screen pressure, which is not dependable on this phone. */
 final class TouchPlay {
- static final int NONE=0,TAP=1,PET=2,TICKLE=3,SWIPE=4,HIGH_FIVE=5,MENU=6;
+ static final int NONE=0,TAP=1,PET=2,TICKLE=3,SWIPE=4,HIGH_FIVE=5,MENU=6,HOLD=7;
  long start=-1,lastMove,resultAt=-10000;float secondX,secondY;float x,y,originX,originY,path,lastX,lastY;int reversals,lastDirection,pointers=1,result;boolean moved;
  void down(float x,float y,long now){start=lastMove=now;this.x=originX=lastX=x;this.y=originY=lastY=y;secondX=x+.10f;secondY=y;path=0;reversals=lastDirection=0;pointers=1;moved=false;}
  void move(float x,float y,int count,long now){
@@ -13,10 +13,11 @@ final class TouchPlay {
   if(start<0)return NONE;long duration=now-start;start=-1;
   if(canceled){result=NONE;return NONE;}
   if(pointers>1)result=HIGH_FIVE;
-  else if(duration>700&&path<.06f)result=MENU;
+  else if(duration>850&&path<.06f)result=MENU;
   else if(reversals>=3&&path>.20f&&duration>=350)result=TICKLE;
   else if(path>.12f&&duration>350)result=PET;
   else if(path>.12f)result=SWIPE;
+  else if(duration>=450&&path<.06f)result=HOLD;
   else result=TAP;
   resultAt=now;return result;
  }
