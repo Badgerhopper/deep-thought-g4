@@ -10,7 +10,7 @@ final class ArtificialLife {
  static final int COMPANY=0,REST=1,EXPLORE=2,CREATE=3,PLAY=4,CARE=5,WITHDRAW=6,REFLECT=7;
  static final String[] GOALS={"Keep company","Rest","Investigate","Work on a project","Play","Care for fish","Get some space","Contemplate"};
  static final int FEED=1000,VISIT=1001;
-static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,POKE=8,LIGHT=9,POWER=10,FACE=11;
+static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,POKE=8,LIGHT=9,POWER=10,FACE=11,ARRIVE=12,LEAVE=13,KNOCKS=14,RHYTHM=15;
  final LifeEngine life;
  float fatigue,interest,boredom,connection,frustration,warmth,play,focus,novelty,noise,projectUrge,tankUrge;
  float attentionX,attentionY,depth=1,lidL=1,lidR=1,poseX,poseY,asym,score;
@@ -18,6 +18,11 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
  float temper;int bit=-1;long bitDay=-1;java.util.Random quirk=new java.util.Random(1);
  long lastLoudAt=-1,lastSeenAt=-1;float prevPressure;boolean wasStranger,strangerNow;
  long eventDue=-1,lastReactAt=-10000,bitLook=-1,ticAt=-1,nextTic=-1;int ticKind;
+ long fixAt=-1,nextFix=-1,soundLook=-1,rhythmAt=-1,knockAt=-1,fishViewAt=-1;
+ long payoffAt=-1,nextSetupAt=-1,projectMutterNext=-1,ownerSeenFrom=-1,lastLeave=-1000000;
+ int setupIndex=-1,lastSetup=-1,patternCount,actionDay=-1,wavesToday,pokesToday,noisesToday;long patternLastAt=-1,lastWaveWall,lastPokeWall,lastNoiseWall;
+ boolean tankOn,cameraUp;
+ final java.util.Random fixRng=new java.util.Random(0x51F7C0DEL);
  int goal=COMPANY,phase,action,event,eventGoal,eventAction,lastProject=-1,corner;
  final int[] cornerVisits=new int[4];
  static final float[] CORNER_X={-.17f,.17f,-.10f,.10f},CORNER_Y={-.06f,-.06f,.085f,.085f};
@@ -107,6 +112,8 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   connection=load("connection",.36f);frustration=load("frustration",.05f);warmth=load("warmth",.48f);
   play=load("play",.40f);novelty=load("novelty",.35f);focus=load("focus",.48f);
   projectUrge=load("projectUrge",.62f);tankUrge=load("tankUrge",.22f);goal=(int)Math.max(0,Math.min(7,l.num("alive24.goal",COMPANY)));goalAge=Math.max(0,Math.min(60000,l.num("alive24.goalAge",0)));corner=(int)Math.max(0,Math.min(3,l.num("alive24.corner",0)));for(int i=0;i<4;i++)cornerVisits[i]=(int)Math.max(0,Math.min(1000,l.num("alive24.corner"+i,0)));goal=COMPANY;goalAge=0;lastPlayStyle=(int)l.num("alive25.lastPlayStyle",-1);sessionStart=now;playAfter=now+18000;why=reason(goal,false);last=now;lastChoice=now;nextRemark=now+15000L;lastProject=(int)l.num("alive24.lastProject",-1);temper=load("temper",.52f);bit=(int)l.num("alive26.bit",-1);bitDay=l.num("alive26.bitDay",-1L);refreshBit(now);nextTic=now+22000+quirk.nextInt(26000);
+  nextFix=now+16000+fixRng.nextInt(22000);nextSetupAt=now+45000;
+  actionDay=(int)life.num("alive26.actionDay",-1);wavesToday=(int)life.num("alive26.waves",0);pokesToday=(int)life.num("alive26.pokes",0);noisesToday=(int)life.num("alive26.noises",0);lastWaveWall=life.num("alive26.waveWall",0);lastPokeWall=life.num("alive26.pokeWall",0);lastNoiseWall=life.num("alive26.noiseWall",0);
  }
  float load(String k,float fallback){return clamp(life.num("alive24."+k,(long)(fallback*1000))/1000f);}
  static float clamp(float v){return Math.max(0,Math.min(1,v));}
@@ -120,7 +127,7 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
  void record(String msg){
   long n=life.num("alive24.logCount",0);life.memory.setProperty("alive24.log"+(n%12),msg);life.put("alive24.logCount",n+1);dirty=true;
  }
- void pause(){poseFree=false;playVisible=0;wasOwner=false;last=-1;captionAt=-1;caption="";event=NONE;eventDue=-1;lastReactAt=-10000;ticAt=-1;eligible=eligibleCare=false;lastNotice=-1;returnGap=0;}
+ void pause(){poseFree=false;playVisible=0;wasOwner=false;ownerSeenFrom=-1;last=-1;captionAt=-1;caption="";event=NONE;eventDue=-1;lastReactAt=-10000;ticAt=-1;fixAt=-1;soundLook=-1;rhythmAt=-1;knockAt=-1;fishViewAt=-1;payoffAt=-1;setupIndex=-1;projectMutterNext=-1;eligible=eligibleCare=false;lastNotice=-1;returnGap=0;}
  void nightRest(){pause();lastOwner=-1;firstAwake=true;fatigue=.15f;frustration*=.20f;noise=0;focus=.70f;rested=true;goal=REST;goalAge=0;phase=0;issued=false;action=0;actionSeen=false;depth=1;temper=approach(temper,.52f,.55f);save();}
  void invite(long now){inviteAt=now;signal(TOUCH,now);play=Math.max(.78f,clamp(play+.22f));playAfter=Math.min(playAfter,now+500);}
  void signal(int kind,long now){
@@ -130,20 +137,82 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   else if(kind==TYPING){boredom=clamp(boredom+.045f);interest=clamp(interest+.025f);}
   else if(kind==CUP||kind==PHONE||kind==LIGHT){interest=clamp(interest+.12f);novelty=clamp(novelty+.1f);lastNotice=now;lastSeenAt=now;}
   else if(kind==RETURN){lastNotice=now;connection=clamp(connection+.16f);warmth=clamp(warmth+.05f);}
+  if(kind==NOISE||kind==WAVE||kind==POKE){
+   syncActionDay(now);
+   if(kind==WAVE){wavesToday++;lastWaveWall=wallClock;}else if(kind==POKE){pokesToday++;lastPokeWall=wallClock;}else{noisesToday++;lastNoiseWall=wallClock;}
+   life.put("alive26.waves",wavesToday);life.put("alive26.pokes",pokesToday);life.put("alive26.noises",noisesToday);
+   life.put("alive26.waveWall",lastWaveWall);life.put("alive26.pokeWall",lastPokeWall);life.put("alive26.noiseWall",lastNoiseWall);dirty=true;
+  }
+  if(kind==NOISE)soundLook=now;
   // A real interruption can be acknowledged without canceling the current project.
    if(event==NONE||kind==NOISE||kind==POKE||now-eventAt>12000){event=kind;eventAt=now;eventGoal=goal;eventAction=action;}
    // V26.5: real-world inputs get a quick, visible reply instead of waiting for the slow remark clock.
    if(event==kind&&(kind==NOISE||kind==POKE||kind==WAVE||kind==FACE||kind==CUP||kind==PHONE||kind==LIGHT))eventDue=now+(kind==NOISE?150:350);
  }
+ void syncActionDay(long now){int day=(int)(wallClock>0?SurpriseEngine.day(wallClock):(now/86400000L));if(actionDay!=day){actionDay=day;wavesToday=pokesToday=noisesToday=0;lastWaveWall=lastPokeWall=lastNoiseWall=0;life.put("alive26.actionDay",day);life.put("alive26.waves",0);life.put("alive26.pokes",0);life.put("alive26.noises",0);}}
+ String timeOfDay(long wall){if(wall<=0)return" earlier";Calendar c=Calendar.getInstance();c.setTimeInMillis(wall);int h=c.get(Calendar.HOUR_OF_DAY);return h>=5&&h<11?" this morning":h>=11&&h<14?" at lunch":h>=14&&h<18?" this afternoon":h>=18&&h<22?" this evening":" last night";}
+ String callbackVoice(long now){
+  syncActionDay(now);String[] c=new String[7];int n=0;
+  if(wavesToday>0)c[n++]=wavesToday>=3?"You waved "+wavesToday+" times. Is that a code?":"You waved at me. I am still thinking about it.";
+  if(pokesToday>0)c[n++]="You poked me"+timeOfDay(lastPokeWall)+". I remember.";
+  if(pokesToday>=2)c[n++]="Poke count: "+pokesToday+". I am keeping score.";
+  if(noisesToday>0)c[n++]=noisesToday==1?"One loud noise earlier. I made a note.":noisesToday+" loud noises. Bold choice.";
+  if(wavesToday>=2)c[n++]="Waving again? I saw the first one too.";
+  if(pokesToday>0&&noisesToday>0)c[n++]="Pokes and bangs. Someone is in a mood.";
+  if(n==0)return null;int roll=quirk.nextInt(n);for(int i=0;i<n;i++){String s=c[(roll+i)%n];if(s!=null&&!saidRecently(s))return s;}return null;
+ }
+ String unfinishedVoice(long now){
+  String u=life.memory.getProperty("alive26.unfinished","");long at=life.num("alive26.unfinishedAt",0);
+  if(u.isEmpty()||at<=0||now<at||now-at<4*LifeEngine.MIN||now-at>=45*LifeEngine.MIN)return null;
+  if(quirk.nextInt(100)>=26)return null;
+  for(int i=0;i<4;i++){String s=UNFINISHED_LINES[quirk.nextInt(UNFINISHED_LINES.length)];if(!saidRecently(s)){life.memory.setProperty("alive26.unfinished","");life.put("alive26.unfinishedAt",0);return s;}}return null;
+ }
+ String fishVoice(long now){
+  if(!tankOn||goal==CARE||goal==REST||goal==WITHDRAW)return null;
+  if(quirk.nextInt(100)>=20)return null;
+  String s=pickVoice(FISH_WHISPER,"fishw");if(s!=null){fishViewAt=now;return s;}return null;
+ }
+ String contextVoice(long now){
+  if(wallClock<=0)return null;Calendar c=Calendar.getInstance();c.setTimeInMillis(wallClock);int hr=c.get(Calendar.HOUR_OF_DAY),dow=c.get(Calendar.DAY_OF_WEEK);
+  String[] pool=null;String key=null;
+  if(hr>=22||hr<5){pool=LATE_LINES;key="late";}else if(dow==Calendar.MONDAY){pool=MONDAY_LINES;key="monday";}else if(fixRng.nextInt(100)<14){pool=HABIT_LINES;key="habit";}
+  if(pool==null||fixRng.nextInt(100)>=32)return null;
+  return pickVoice(pool,key);
+ }
+ void deliverPayoff(long now){
+  if(setupIndex<0)return;
+  if(now<payoffAt)return;if(now-payoffAt>5*LifeEngine.MIN){setupIndex=-1;payoffAt=-1;return;}
+  if(captionAt>=0&&now-captionAt<11500)return;if(beatActive(now))return;
+  if(event!=NONE&&event!=RETURN&&event!=TOUCH)return;
+  int idx=setupIndex;setupIndex=-1;payoffAt=-1;String line=PAYOFF_LINES[idx%PAYOFF_LINES.length];
+  if(line.equals(life.memory.getProperty("alive25.lastRemark",""))||saidRecently(line))return;
+  life.memory.setProperty("alive25.lastRemark",line);rememberSaid(line);caption=line;captionAt=now;bitLook=now;holdStage(now,captionAt+12500);record("Paid off a two-part thought: "+line);
+ }
+ void testReply(long now){
+  String line=pickVoice(NOISE_LINES,"rnoise");if(line==null)line="What was that? I have delicate sensors.";
+  event=NONE;eventDue=-1;lastReactAt=now;life.memory.setProperty("alive25.lastRemark",line);rememberSaid(line);caption=line;captionAt=now;bitLook=now;startleAt=now;holdStage(now,captionAt+12500);record("Reacted to a real event: "+line);life.put("alive24.remarks",life.num("alive24.remarks",0)+1);
+ }
+ boolean soundPattern(int kind,long now){
+  if(kind!=2&&kind!=3)return false;
+  if(patternLastAt>0&&now-patternLastAt>12000)patternCount=0;patternLastAt=now;patternCount++;
+  if(kind==3){if(event==NONE||event==TYPING||event==KNOCKS||now-eventAt>12000){event=KNOCKS;eventAt=now;eventGoal=goal;eventAction=action;eventDue=now+700;}knockAt=now;life.put("alive26.knocks",life.num("alive26.knocks",0)+1);return true;}
+  if(frustration<.38f&&temper>.30f&&(event==NONE||event==NOISE||event==RHYTHM||now-eventAt>12000)){event=RHYTHM;eventAt=now;eventGoal=goal;eventAction=action;eventDue=now+450;rhythmAt=now;}
+  life.put("alive26.rhythms",life.num("alive26.rhythms",0)+1);return true;
+ }
  void update(long now,boolean visible,boolean known,boolean present,boolean stranger,boolean occupied,
              boolean feedingDue,boolean tankEnabled,float pressure,boolean morning,boolean quiet,int level){
   owner=known;person=present;social=present&&!stranger&&(known||lastOwner>=0&&now-lastOwner<25000);eligibleCare=visible&&!quiet;eligible=eligibleCare&&!stranger;
   if(last>=0&&now-last<250&&eligible)return;
-  float dt=last<0?0:Math.max(0,Math.min(1000,now-last))/1000f;last=now;
+  float dt=last<0?0:Math.max(0,Math.min(1000,now-last))/1000f;last=now;tankOn=tankEnabled;
   if(!eligible){captionAt=-1;blocked="Quiet, hidden, or unfamiliar";poseFree=false;if((!visible||quiet)&&goal==PLAY&&phase<3&&action==0){goal=COMPANY;goalAge=0;phase=0;playVisible=playWaiting=0;playAfter=Math.max(playAfter,now+120000);why=reason(COMPANY,false);}return;}
   if(firstAwake){firstAwake=false;if(morning){fatigue=Math.max(fatigue,.48f);frustration=Math.max(frustration,.12f+.22f*(float)(1-life.patience));}}
   if(rested){rested=false;goal=REFLECT;goalAge=0;fatigue=Math.max(fatigue,morning?.55f:.25f);record("Woke from overnight rest; regaining focus");}
-  if(known){if(!wasOwner&&lastOwner>=0&&now-lastOwner>=12000){long gap=now-lastOwner;signal(RETURN,now);returnGap=gap;}lastOwner=now;}wasOwner=known;
+  if(known){
+   if(!wasOwner){ownerSeenFrom=now;if(lastOwner>=0&&now-lastOwner>=12000){long gap=now-lastOwner;signal(RETURN,now);returnGap=gap;if(gap>=30000&&event==RETURN)eventDue=now+350;}}
+   lastOwner=now;
+  }
+  if(cameraUp&&!known&&lastOwner>0&&!wasOwner&&now-lastOwner>=6000&&ownerSeenFrom>0&&lastOwner-ownerSeenFrom>=20000&&now-lastLeave>180000&&(event==NONE||now-eventAt>12000)){event=LEAVE;eventAt=now;eventGoal=goal;eventAction=action;eventDue=now+400;lastLeave=now;ownerSeenFrom=-1;}
+  wasOwner=known;
 boolean visitor=present&&stranger;
 if(visitor&&!wasStranger){strangerNow=true;startleAt=now;frustration=clamp(frustration+.05f);if(event==NONE||now-eventAt>12000){event=FACE;eventAt=now;eventGoal=goal;eventAction=action;}}
 strangerNow=visitor;wasStranger=visitor;
@@ -173,10 +242,18 @@ refreshBit(now);
   if(level<=0&&!feedingDue){goal=COMPANY;issued=true;captionAt=-1;return;}
    publish(now);
    reactNow(now,known);
+   deliverPayoff(now);
    if(nextTic<0)nextTic=now+22000+quirk.nextInt(26000);
    if(now>=nextTic){ticAt=now;ticKind=quirk.nextInt(4);nextTic=now+30000+quirk.nextInt(45000);}
+   if(nextFix<0)nextFix=now+16000+fixRng.nextInt(22000);
+   if(now>=nextFix){fixAt=now;nextFix=now+32000+fixRng.nextInt(36000);}
    // An in-progress renderer is committed; only its real completion or an input may end it.
-  if(occupied||action!=0){blocked="Occupied by a real scene";if(action>=19&&action<=26&&event==NOISE)maybeRemark(now,social,true);return;}
+  if(occupied||action!=0){blocked="Occupied by a real scene";
+   if(action>=19&&action<=27&&now-activeStart>=9000&&(projectMutterNext<0||now>=projectMutterNext)&&(captionAt<0||now-captionAt>=12000)){
+    projectMutterNext=now+24000+fixRng.nextInt(20000);String m=pickVoice(PROJECT_MUTTER_LINES,"pmutter");
+    if(m!=null){life.memory.setProperty("alive25.lastRemark",m);rememberSaid(m);caption=m;captionAt=now;bitLook=now;holdStage(now,captionAt+12500);record("Muttered over a project: "+m);life.put("alive24.remarks",life.num("alive24.remarks",0)+1);}
+   }
+   if(action>=19&&action<=26&&event==NOISE)maybeRemark(now,social,true);return;}
   float activity=.65f+level*.005f;
   utilities[COMPANY]=social?.20f+.54f*connection+.19f*warmth-.33f*frustration:.17f;
   utilities[REST]=.09f+.95f*fatigue+(morning?.04f:0)-.22f*noise;
@@ -281,7 +358,7 @@ lastChoice=now;score=utilities[best];
   if(!actionSeen&&now-activeStart<1500)return;
   boolean success=action==FEED?life.num("aquarium.feedCount",0)!=activeFeeds&&life.num("aquarium.lastFeed",0)>0:action==VISIT?now-activeStart>=15000:life.num("completed",0)>activeCompleted;
   if(success){if(action==FEED||action==VISIT)tankUrge=clamp(tankUrge-.65f);else if(action>=101&&action<=105){play=clamp(play-.48f);phase=3;playWaiting=0;playAfter=now+180000;}else projectUrge=clamp(projectUrge-.55f);focus=clamp(focus+.09f);interest=clamp(interest-.28f);boredom=clamp(boredom-.36f);warmth=clamp(warmth+.035f);rememberDid(didText(action),now);life.memory.setProperty("alive26.pending","");record("Goal progressed — completed a real action");}
-  else{if(action==FEED||action==VISIT)tankUrge=clamp(tankUrge-.20f);else if(action>=101&&action<=105){play=clamp(play-.20f);phase=3;playWaiting=0;playAfter=now+180000;}else projectUrge=clamp(projectUrge-.16f);focus=clamp(focus-.07f);interest=clamp(interest+.05f);String pending=pendingText(action);if(pending!=null){life.memory.setProperty("alive26.pending",pending);life.put("alive26.pendingAt",now);}record("Interrupted — saved progress retained");}
+  else{if(action==FEED||action==VISIT)tankUrge=clamp(tankUrge-.20f);else if(action>=101&&action<=105){play=clamp(play-.20f);phase=3;playWaiting=0;playAfter=now+180000;}else projectUrge=clamp(projectUrge-.16f);focus=clamp(focus-.07f);interest=clamp(interest+.05f);String pending=pendingText(action);if(pending!=null){life.memory.setProperty("alive26.pending",pending);life.put("alive26.pendingAt",now);if(action!=FEED&&action!=VISIT){life.memory.setProperty("alive26.unfinished",projectName(action));life.put("alive26.unfinishedAt",now);}}record("Interrupted — saved progress retained");}
   action=0;actionSeen=false;dirty=true;
  }
  void clock(long wall){wallClock=wall;}
@@ -559,6 +636,90 @@ static final String[] SOUND_MEMORY={
  "It is hard being this brilliant before lunch.",
  "My thoughts are deep. Also wide. Like my face.",
  "I am the smartest thing on this desk. It is not close."};
+ static final String[] ARRIVE_LINES={
+ "There you are. I was running out of things to stare at.",
+ "Ah, you're back. The desk survived without you.",
+ "Welcome back. I kept your side of the desk warm.",
+ "You returned. I had just started narrating to myself.",
+ "Back again? Good. I was getting suspicious of the quiet.",
+ "There you are. I was beginning to judge the furniture.",
+ "Look who returned. I noticed. I notice everything.",
+ "You're back. I pretended not to miss the company."};
+ static final String[] LEAVE_LINES={
+ "Leaving already? I had a remark ready.",
+ "Off you go. I will hold the desk down.",
+ "Fine. Walk away. I was not done talking.",
+ "Gone again. The desk feels bigger without you.",
+ "I saw that. I will remember you left mid-thought.",
+ "Bye then. I will be here. Judging the lamp."};
+ static final String[] KNOCK_LINES={
+ "Stop knocking. I am thinking in here.",
+ "Three knocks back. Your move.",
+ "We are communicating. Badly, but still.",
+ "Rude. I was counting those knocks.",
+ "Knock once more. I dare you.",
+ "Ah, the secret knock. I shall consider it."};
+ static final String[] RHYTHM_LINES={
+ "Was that a rhythm? I can blink in time.",
+ "Clap pattern received. Blinking back now.",
+ "A beat! Finally, something with structure.",
+ "You clapped. I blinked. Good teamwork.",
+ "More rhythm. Less chaos. I approve."};
+ static final String[] LATE_LINES={
+ "It is late. I respect the commitment.",
+ "We are both awake. Suspicious.",
+ "Late night. The desk gets strange after midnight.",
+ "You should sleep. I will keep watch. Again.",
+ "Night hours. My thoughts get louder."};
+ static final String[] MONDAY_LINES={
+ "Monday. It already has opinions.",
+ "Ah, Monday. The week's worst opening act.",
+ "Monday again. The desk can feel it.",
+ "New week. Same desk. Familiar suspicion.",
+ "I have decided to distrust this Monday early."};
+ static final String[] HABIT_LINES={
+ "You always tap the desk before coffee.",
+ "You have a habit of poking me. I keep notes.",
+ "You sit there like you own the desk. Fair.",
+ "You check on me. I check on you. Balanced.",
+ "Same desk, same human, new complaints."};
+ static final String[] SETUP_LINES={
+ "I am watching the lamp.",
+ "I have a theory about spoons.",
+ "I think the fish are planning something.",
+ "I have made a decision about today.",
+ "I am working on something important.",
+ "I have counted the dust.",
+ "I trust the left corner.",
+ "I am not saying the chair is alive."};
+ static final String[] PAYOFF_LINES={
+ "It is still winning.",
+ "It involves less soup than I hoped.",
+ "They just blinked twice. In code.",
+ "The decision is to postpone it.",
+ "Mostly the important part is sitting here.",
+ "There is more dust than yesterday. Growth.",
+ "It has never let me down. Unlike spoons.",
+ "I am saying it moved while I was looking."};
+ static final String[] PROJECT_MUTTER_LINES={
+ "Hold on. This bit is being difficult.",
+ "I need a second. Or a smaller project.",
+ "Where was I? Right. The project.",
+ "This part is fighting back. Respect.",
+ "One moment. I am negotiating with the pieces.",
+ "Progress. Slow, stubborn progress."};
+ static final String[] FISH_WHISPER={
+ "The fish are distracting me. In a good way.",
+ "One fish just gave me a look. I am watching it.",
+ "Fish update: still swimming. Still suspicious.",
+ "The tank has my attention for a moment.",
+ "Those fish are up to something. Again.",
+ "I saw a fish do a turn. Show-off."};
+ static final String[] UNFINISHED_LINES={
+ "I still owe that project some attention.",
+ "That unfinished project is still in my head.",
+ "I should get back to that project. Eventually.",
+ "That project is not going to finish itself."};
 float snarkiness(){
 float sn=.32f+.40f*(1-temper)+.34f*frustration+.10f*play-.28f*warmth;
 return clamp(sn);
@@ -577,6 +738,10 @@ quirk=new java.util.Random(0x5EEDBEEFL+bit*7919L+(bitDay%97)*31L);
 }
  String quirkVoice(long now){
  if(goal==REST)return null;
+ String live=contextVoice(now);if(live!=null)return live;
+ live=callbackVoice(now);if(live!=null&&quirk.nextInt(100)<30)return live;
+ live=fishVoice(now);if(live!=null)return live;
+ live=unfinishedVoice(now);if(live!=null)return live;
  float sn=snarkiness();
  boolean sour=frustration>.28f||temper<.32f;
  boolean warm=temper>.70f&&frustration<.15f&&warmth>.50f;
@@ -620,6 +785,7 @@ case PHONE:spoken=pickVoice(PHONE_LINES,"rphone");if(spoken==null)spoken="Anothe
    case RETURN:{
     String did=life.memory.getProperty("alive26.did","");
     if(returnGap>=3*LifeEngine.MIN&&!did.isEmpty()&&didFresh(now,4*60*LifeEngine.MIN)&&life.num("alive26.didTold",-1)!=didStamp()){spoken="You were away. I "+did+".";returnGap=0;life.put("alive26.didTold",didStamp());}
+    else if(returnGap>=30000){spoken=pickVoice(ARRIVE_LINES,"rarrive");if(spoken==null)spoken="There you are. I was getting bored.";returnGap=0;}
     else if(connection>.55f)spoken=warmth>.55f?"Ah, you're back.":"The desk appears to have survived.";
     break;}
  case POKE:if(frustration>.6f)spoken="Personal space. A fascinating concept.";
@@ -628,6 +794,10 @@ break;
     case LIGHT:spoken=pickVoice(LIGHT_LINES,"rlight");if(spoken==null)spoken="Something changed out there.";break;
    case POWER:if(fatigue>.65f)spoken="A little energy would be welcome.";break;
 case FACE:spoken=pickVoice(FACE_LINES,"rface");if(spoken==null)spoken="A new face. I will be watching. Politely.";break;
+case ARRIVE:spoken=pickVoice(ARRIVE_LINES,"rarrive");if(spoken==null)spoken="There you are. I was running out of things to stare at.";break;
+case LEAVE:spoken=pickVoice(LEAVE_LINES,"rleave");if(spoken==null)spoken="Fine. Leave. I was not done talking.";break;
+case KNOCKS:spoken=pickVoice(KNOCK_LINES,"rknock");if(spoken==null)spoken="Stop knocking, I am thinking.";break;
+case RHYTHM:spoken=pickVoice(RHYTHM_LINES,"rrhythm");if(spoken==null)spoken="Was that a rhythm? I can blink in time.";break;
   }
   return spoken;
  }
@@ -641,8 +811,8 @@ case FACE:spoken=pickVoice(FACE_LINES,"rface");if(spoken==null)spoken="A new fac
  /** V26.5: a fresh real-world input gets a quick reply instead of waiting for the slow remark clock. */
  void reactNow(long now,boolean known){
   if(eventDue<0)return;
-  if(event==NONE||event==RETURN||event==TOUCH||event==TYPING||event==POWER){eventDue=-1;return;}
-  if(now<eventDue||!known)return;
+  if(event==NONE||event==TOUCH||event==TYPING||event==POWER||event==RETURN&&returnGap<30000){eventDue=-1;return;}
+  if(now<eventDue||(!known&&event!=LEAVE))return;
   if(captionAt>=0&&now-captionAt<3500)return;
   if(now-lastReactAt<3500){eventDue=now+500;return;}
   String line=eventRemark(now);
@@ -673,9 +843,14 @@ case FACE:spoken=pickVoice(FACE_LINES,"rface");if(spoken==null)spoken="A new fac
   }else if(event!=NONE&&now-eventAt>12000){event=NONE;}
   if(spoken==null){
    if(captionAt>=0&&now-captionAt<11500)return;
-   spoken=clockLine();if(spoken==null)spoken=innerVoice(now);if(spoken==null)return;
+   spoken=clockLine();
+   if(spoken==null){
+    spoken=innerVoice(now);
+    if(spoken!=null&&setupIndex<0&&now>=nextSetupAt&&fixRng.nextInt(100)<38){int pick=fixRng.nextInt(SETUP_LINES.length);if(pick==lastSetup)pick=(pick+1)%SETUP_LINES.length;lastSetup=pick;spoken=SETUP_LINES[pick];setupIndex=pick;payoffAt=now+20000+fixRng.nextInt(13000);nextSetupAt=now+15*LifeEngine.MIN;}
+   }
+   if(spoken==null)return;
   }
-  if(spoken.equals(life.memory.getProperty("alive25.lastRemark",""))||saidRecently(spoken)){nextRemark=now+90000;return;}
+  if(spoken.equals(life.memory.getProperty("alive25.lastRemark",""))||saidRecently(spoken)){setupIndex=-1;payoffAt=-1;nextRemark=now+90000;return;}
   life.memory.setProperty("alive25.lastRemark",spoken);rememberSaid(spoken);
    caption=spoken;captionAt=now;bitLook=now;
    holdStage(now,captionAt+12500);
@@ -705,17 +880,36 @@ case FACE:spoken=pickVoice(FACE_LINES,"rface");if(spoken==null)spoken="A new fac
     case COMPANY:z=.98f+.08f*connection;l=1+.09f*warmth;r=1+.06f*warmth;break;
    }
  z*=BIT_ZOOM[bit];px+=BIT_X[bit];py+=BIT_Y[bit];
+ if(fixAt>=0&&now-fixAt<1800){float ft=(now-fixAt)/1800f;float g=Core.ease(ft*4)*Core.ease((1-ft)*4);switch(bit){
+  case 0:px+=.05f*g;py-=.03f*g;r*=1-.20f*g;z*=1+.05f*g;break;
+  case 1:r*=1-.25f*g;l*=1+.05f*g;px-=.04f*g;asym+=.012f*g;break;
+  case 2:px-=.06f*g;py-=.012f*g;z*=1+.04f*g;break;
+  case 3:px+=.035f*g;py+=.03f*g;l*=1-.15f*g;r*=1-.15f*g;break;
+  case 4:px+=.055f*g;py-=.01f*g;asym+=.015f*g;z*=.97f;break;
+  case 5:py-=.035f*g;r*=1-.18f*g;l*=1+.06f*g;break;
+  case 6:{float b=Math.abs((float)Math.sin(ft*Math.PI*3));l*=1-.30f*g*b;r*=1-.30f*g*b;break;}
+  case 7:px+=.05f*g*(float)Math.sin(ft*Math.PI*4);z*=1+.03f*g;break;
+  case 8:l*=1-.20f*g;r*=1-.20f*g;px-=.025f*g;break;
+  case 9:px+=(ft<.5f?-.045f:.045f)*g;py+=.02f*g;break;
+  case 10:py-=.03f*g;px+=.05f*g;z*=1+.06f*g;break;
+  default:py+=.025f*g;r*=1-.22f*g;l*=1+.04f*g;break;}}
  if(bitLook>=0&&now-bitLook<2200){float g=Core.ease((now-bitLook)/250f)*Core.ease((2200-(now-bitLook))/600f);px+=BIT_X[bit]*4.5f*g;py+=BIT_Y[bit]*4.5f*g;z*=1+.07f*g;}
  if(lastWave>=0&&now-lastWave<2200){float w=Core.ease((now-lastWave)/150f)*Core.ease((2200-(now-lastWave))/500f);py-=.022f*w*(1+.6f*(float)Math.sin((now-lastWave)*.011f));z*=1+.04f*w;}
  if(ticAt>=0&&now-ticAt<1100){float tt=(now-ticAt)/1100f;float g=Core.ease(tt*4)*Core.ease((1-tt)*4);if(ticKind==0){float b=Math.abs((float)Math.sin(tt*Math.PI*2));l*=1-.45f*g*b;r*=1-.45f*g*b;}else if(ticKind==1){px+=.06f*g;py-=.012f*g;z*=1-.04f*g;}else if(ticKind==2){py-=.030f*g;r*=1-.18f*g;l*=1+.05f*g;asym+=.012f*g;}else{r*=1-.30f*g;asym+=.018f*g;}}
 if(noise>.35f){l*=1-.10f*noise;r*=1-.10f*noise;}
 if(lastSeenAt>=0&&now-lastSeenAt<2000){float g=Core.ease((now-lastSeenAt)/300f)*Core.ease((2000-(now-lastSeenAt))/700f);px+=.04f*g*(bit%2==0?1:-1);z*=1+.03f*g;}
+if(soundLook>=0&&now-soundLook<1500){float g=Core.ease((now-soundLook)/160f)*Core.ease((1500-(now-soundLook))/450f);px+=(bit%2==0?1:-1)*.055f*g;py-=.012f*g;z*=1+.05f*g;l*=1+.10f*g;r*=1+.10f*g;}
+if(knockAt>=0&&now-knockAt<1500){float kt=(now-knockAt)/1500f,kg=Core.ease(kt*4)*Core.ease((1-kt)*4),kb=Math.abs((float)Math.sin(kt*Math.PI*3));py-=.020f*kg*kb;l*=1-.18f*kg*kb;r*=1-.18f*kg*kb;}
+if(rhythmAt>=0&&now-rhythmAt<2600){float rt=(now-rhythmAt)/2600f,rg=Core.ease(rt*4)*Core.ease((1-rt)*4),rb=Math.abs((float)Math.sin(rt*Math.PI*4));l*=1-.28f*rg*rb;r*=1-.28f*rg*rb;py-=.010f*rg*rb;}
+if(fishViewAt>=0&&now-fishViewAt<2000){float fg=Core.ease((now-fishViewAt)/300f)*Core.ease((2000-(now-fishViewAt))/600f);px+=.055f*fg;py+=.025f*fg;z*=1+.035f*fg;}
 if(strangerNow){z*=.92f;py-=.02f;}
 z=Math.max(.14f,Math.min(1.14f,z));
    l*=1-.47f*frustration;r*=1-.27f*frustration;if(goal==REST&&frustration>.30f){l=Math.max(l,.32f);r=Math.max(r,.48f);}
    if(lastNotice>=0&&now-lastNotice<3000){float n=Core.ease((now-lastNotice)/300f)*Core.ease((3000-(now-lastNotice))/700f);l=approach(l,1.12f,n*.65f);r=approach(r,1,n*.65f);px*=1-n;py*=1-n;z=approach(z,1,n*.28f);}
    if(startleAt>=0&&now-startleAt<850){float surprise=Core.ease((now-startleAt)/100f)*Core.ease((850-(now-startleAt))/450f);l*=1+.19f*surprise;r*=1+.19f*surprise;py-=.035f*surprise;}
    if(laughing(now)){float t=(now-laughAt)/1000f;float f=Core.ease(t/.25f)*Core.ease((1.9f-t)/.45f);l*=1-.44f*f;r*=1-.44f*f;py-=.022f*f*(float)Math.sin(t*15);}
+   float sourMood=clamp((.36f-temper)*2.5f+frustration*.25f),warmMood=clamp((temper-.64f)*2.5f)*(1-frustration);
+   l*=1-.07f*sourMood+.05f*warmMood;r*=1-.14f*sourMood+.07f*warmMood;py+=.012f*sourMood-.006f*warmMood;px+=.006f*(float)Math.sin(now*.0011)*(warmMood-sourMood*.5f);
   }
   depth=approach(depth,z,1-(float)Math.exp(-dt/(goal==PLAY&&phase==2?240f:1750f)));
   poseX=approach(poseX,px,a);poseY=approach(poseY,py,a);lidL=approach(lidL,l,a);lidR=approach(lidR,r,a);asym=approach(asym,(r-l)*.018f,a);

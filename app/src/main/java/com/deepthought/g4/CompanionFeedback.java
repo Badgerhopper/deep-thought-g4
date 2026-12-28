@@ -13,9 +13,21 @@ final class CompanionFeedback {
  void resume(){paused=false;}
  void pause(){paused=true;epoch++;if(tts!=null)tts.stop();worker.execute(()->release());}
  void release(){if(track!=null){try{track.stop();}catch(Exception ignored){}track.release();track=null;}}
+ void haptic(int kind){
+  long now=SystemClock.uptimeMillis();if(paused||closed||!haptics)return;
+  long gap=kind==1?180:kind==2?5000:kind==3?450:kind==0?100:350;
+  if(now-lastVibrate<gap)return;lastVibrate=now;
+  try{Vibrator v=(Vibrator)context.getSystemService(Context.VIBRATOR_SERVICE);if(v==null||!v.hasVibrator())return;
+   if(kind==0)v.vibrate(12);
+   else if(kind==1)v.vibrate(new long[]{0,10,55,10},-1);
+   else if(kind==2)v.vibrate(42);
+   else if(kind==3)v.vibrate(new long[]{0,14,50,14,50,20},-1);
+   else v.vibrate(22);
+  }catch(Exception ignored){}
+ }
  void cue(int kind,boolean vibrate){
   long now=SystemClock.uptimeMillis();if(paused||closed)return;
-  if(vibrate&&haptics&&now-lastVibrate>4000){lastVibrate=now;suppressUntil=Math.max(suppressUntil,now+500);try{Vibrator v=(Vibrator)context.getSystemService(Context.VIBRATOR_SERVICE);if(v!=null&&v.hasVibrator())v.vibrate(kind==5?18:12);}catch(Exception ignored){}}
+  if(vibrate&&haptics){haptic(kind==5||kind==6?3:kind==2||kind==3?1:0);suppressUntil=Math.max(suppressUntil,now+500);}
   if(!enabled||now-lastCue<(kind==6||kind==5?120:1600))return;lastCue=now;suppressUntil=Math.max(suppressUntil,now+1100);final int token=epoch;final int serial=++audioSerial;
   worker.execute(()->{if(paused||closed||token!=epoch)return;try{release();int rate=SoundMotif.RATE;short[] pcm=SoundMotif.samples(kind);int n=pcm.length;
    track=new AudioTrack(AudioManager.STREAM_MUSIC,rate,AudioFormat.CHANNEL_OUT_MONO,AudioFormat.ENCODING_PCM_16BIT,n*2,AudioTrack.MODE_STATIC);track.write(pcm,0,n);track.setStereoVolume(volume,volume);track.play();
