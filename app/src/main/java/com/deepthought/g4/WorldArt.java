@@ -11,42 +11,43 @@ final class WorldArt {
  void color(int c){p.setShader(null);p.setColor(c);p.setStyle(Paint.Style.FILL);}
  int a255(float value){return Math.max(0,Math.min(255,Math.round(value)));}
  void tint(int rgb,int alpha){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor((alpha<<24)|(rgb&0xffffff));}
- void weed(Canvas c,float w,float h,float x,float baseY,float height,float lean,float sway,float thick,int rgb,int opacity,float fade,float t,int seed){
-  float tipX=x+lean+sway,tipY=baseY-height;
-  tint(rgb,a255(fade*opacity));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*thick));
-  path.reset();path.moveTo(x,baseY);path.cubicTo(x+lean*.15f,baseY-height*.38f,x+lean*.55f+sway*.35f,baseY-height*.72f,tipX,tipY);c.drawPath(path,p);p.setStyle(Paint.Style.FILL);
+ void weedInto(Path stems,Path leaves,float w,float h,float x,float baseY,float height,float lean,float sway,float t,int seed){
+  stems.moveTo(x,baseY);stems.cubicTo(x+lean*.15f,baseY-height*.38f,x+lean*.55f+sway*.35f,baseY-height*.72f,x+lean+sway,baseY-height);
   for(int i=0;i<4;i++){
    float f=.30f+i*.18f,flut=(float)Math.sin(t*1.1f+seed+i*1.7f);
-   float lx=x+lean*f*f+.86f*sway*f*f,ly=baseY-height*f,side=((i+seed)&1)==0?1:-1,len=height*(.22f-.028f*i)*(1+.08f*flut),wid=Math.max(h*.004f,len*.22f);
-   path.reset();path.moveTo(lx,ly);path.quadTo(lx+side*len*.55f,ly-len*.50f-flut*wid*.4f,lx+side*len,ly-len*.72f-flut*wid);path.quadTo(lx+side*len*.42f,ly-len*.26f,lx,ly);path.close();
-   tint(rgb,a255(fade*opacity*(.80f+.10f*(i%2))));c.drawPath(path,p);
+   float lx=x+lean*f*f+.86f*sway*f*f,ly=baseY-height*f,side=((i+seed)&1)==0?1:-1,len=height*(.22f-.028f*i)*(1+.08f*flut),wid=Math.max(h*.004f,len*.25f);
+   leaves.moveTo(lx,ly);leaves.quadTo(lx+side*len*.55f,ly-len*.50f-flut*wid*.4f,lx+side*len,ly-len*.72f-flut*wid);leaves.quadTo(lx+side*len*.42f,ly-len*.26f,lx,ly);leaves.close();
   }
  }
  void back(Canvas c,float w,float h,float fade,float tiltX,float tiltY,float t){
   if(width!=(int)w||height!=(int)h){width=(int)w;height=(int)h;water=new LinearGradient(0,0,0,h,new int[]{0xff11475e,0xff0a3044,0xff071d29,0xff050f16},null,Shader.TileMode.CLAMP);}
   p.setShader(water);p.setAlpha(a255(fade*255));c.drawRect(0,0,w,h,p);p.setShader(null);
   // Soft moving surface bands near the top.
-  for(int i=0;i<3;i++){float sx=w*(.24f+i*.27f+.07f*(float)Math.sin(t*.13f+i*2.1f))+tiltX*w*.01f;tint(0x9fe2f2,a255(fade*(11-i*2)));c.drawOval(sx-w*.20f,h*(.012f+i*.014f),sx+w*.20f,h*(.034f+i*.018f),p);}
+  for(int i=0;i<2;i++){float sx=w*(.27f+i*.36f+.08f*(float)Math.sin(t*.13f+i*2.1f))+tiltX*w*.01f;tint(0x9fe2f2,a255(fade*(11-i*2)));c.drawOval(sx-w*.20f,h*(.012f+i*.014f),sx+w*.20f,h*(.034f+i*.018f),p);}
   // Broad light shafts bend gently in the water.
-  for(int i=0;i<4;i++){float top=w*(.12f+i*.235f)+tiltX*w*.012f,sway=w*.045f*(float)Math.sin(t*.11f+i*1.7f),shaft=w*(.045f+i*.008f),endY=h*(.72f+.05f*(i%2));path.reset();path.moveTo(top,0);path.lineTo(top+shaft,0);path.lineTo(top+sway+shaft*2.6f,endY);path.lineTo(top+sway+shaft*.6f,endY);path.close();tint(0x8fd9ee,a255(fade*(7+(i%2)*3)));c.drawPath(path,p);}
+  path.reset();for(int i=0;i<4;i++){float top=w*(.12f+i*.235f)+tiltX*w*.012f,sway=w*.045f*(float)Math.sin(t*.11f+i*1.7f),shaft=w*(.045f+i*.008f),endY=h*(.72f+.05f*(i%2));path.moveTo(top,0);path.lineTo(top+shaft,0);path.lineTo(top+sway+shaft*2.6f,endY);path.lineTo(top+sway+shaft*.6f,endY);path.close();}tint(0x8fd9ee,a255(fade*9));c.drawPath(path,p);
   // A distant rock shelf sits behind the plants.
   path.reset();path.moveTo(w*.50f,h*.905f);path.cubicTo(w*.58f,h*.74f,w*.70f,h*.70f,w*.80f,h*.77f);path.cubicTo(w*.87f,h*.82f,w*.92f,h*.86f,w*.97f,h*.905f);path.close();tint(0x0c2932,a255(fade*150));c.drawPath(path,p);
-  // Back row of soft plants, then a brighter middle row.
-  for(int i=0;i<5;i++){float x=w*(.07f+i*.215f),height=h*(.34f+.045f*(i%3)),lean=w*.035f*(float)Math.sin(i*2.2f+.5f),sway=w*.028f*(float)Math.sin(t*.55f+i*1.3f);weed(c,w,h,x,h*.905f,height,lean,sway,.008f,0x2a6b66,70,fade,t,i);}
-  for(int i=0;i<4;i++){float x=w*(.16f+i*.235f),height=h*(.26f+.05f*(i%2)),lean=w*.03f*(float)Math.sin(i*1.9f+1.2f),sway=w*.03f*(float)Math.sin(t*.62f+i*1.7f+.6f);weed(c,w,h,x,h*.915f,height,lean,sway,.007f,0x3d8a70,120,fade,t,i+5);}
-  // Sandy bed with a lit rim and soft shade.
+    // Back row of soft plants, then a brighter middle row. Each row is two path draws.
+  path.reset();pixelPath.reset();
+  for(int i=0;i<5;i++){float x=w*(.07f+i*.215f),height=h*(.34f+.045f*(i%3)),lean=w*.035f*(float)Math.sin(i*2.2f+.5f),sway=w*.028f*(float)Math.sin(t*.55f+i*1.3f);weedInto(path,pixelPath,w,h,x,h*.905f,height,lean,sway,t,i);}
+  tint(0x2a6b66,a255(fade*70));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*.008f));c.drawPath(path,p);p.setStyle(Paint.Style.FILL);tint(0x2a6b66,a255(fade*62));c.drawPath(pixelPath,p);
+  path.reset();pixelPath.reset();
+  for(int i=0;i<4;i++){float x=w*(.16f+i*.235f),height=h*(.26f+.05f*(i%2)),lean=w*.03f*(float)Math.sin(i*1.9f+1.2f),sway=w*.03f*(float)Math.sin(t*.62f+i*1.7f+.63f);weedInto(path,pixelPath,w,h,x,h*.915f,height,lean,sway,t,i+5);}
+  tint(0x3d8a70,a255(fade*120));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*.007f));c.drawPath(path,p);p.setStyle(Paint.Style.FILL);tint(0x3d8a70,a255(fade*106));c.drawPath(pixelPath,p);
+// Sandy bed with a lit rim and soft shade.
   path.reset();path.moveTo(0,h);path.lineTo(0,h*.912f);path.cubicTo(w*.18f,h*.884f,w*.34f,h*.906f,w*.52f,h*.918f);path.cubicTo(w*.70f,h*.928f,w*.86f,h*.886f,w,h*.902f);path.lineTo(w,h);path.close();tint(0x273b3c,a255(fade*242));c.drawPath(path,p);
   path.reset();path.moveTo(0,h*.912f);path.cubicTo(w*.18f,h*.884f,w*.34f,h*.906f,w*.52f,h*.918f);path.cubicTo(w*.70f,h*.928f,w*.86f,h*.886f,w,h*.902f);tint(0x7d9b88,a255(fade*72));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*.0035f));c.drawPath(path,p);p.setStyle(Paint.Style.FILL);
   tint(0x16272b,a255(fade*120));c.drawOval(-w*.10f,h*.955f,w*.60f,h*1.08f,p);c.drawOval(w*.42f,h*.965f,w*1.12f,h*1.09f,p);
   // Caustic glints drift across the sand.
-  for(int i=0;i<4;i++){float cx=w*(.14f+i*.23f+.03f*(float)Math.sin(t*.27f+i*2.2f));tint(0xbfe9ef,a255(fade*(9+(i%2)*4)));c.drawOval(cx,h*.896f+h*.014f*(i%2),cx+w*.11f,h*.905f+h*.014f*(i%2),p);}
+  for(int i=0;i<3;i++){float cx=w*(.14f+i*.31f+.03f*(float)Math.sin(t*.27f+i*2.2f));tint(0xbfe9ef,a255(fade*(9+(i%2)*4)));c.drawOval(cx,h*.896f+h*.014f*(i%2),cx+w*.11f,h*.905f+h*.014f*(i%2),p);}
   // Two smooth river stones resting on the sand.
   tint(0x1d343c,a255(fade*236));c.drawOval(w*.06f,h*.838f,w*.205f,h*.918f,p);tint(0x3f6069,a255(fade*80));c.drawOval(w*.075f,h*.846f,w*.165f,h*.884f,p);
   tint(0x213b42,a255(fade*236));c.drawOval(w*.80f,h*.850f,w*.955f,h*.925f,p);tint(0x456972,a255(fade*75));c.drawOval(w*.815f,h*.858f,w*.905f,h*.892f,p);
   // Scattered pebbles.
-  for(int i=0;i<12;i++){float px=w*(.05f+i*.079f+.014f*(float)Math.sin(i*2.7f+1f)),py=h*(.918f+.024f*(i%4)*.33f+.012f*(float)Math.sin(i*1.9f)+.012f*(i%2)),rx=h*(.0052f+.0022f*(i%3)),ry=rx*(.55f+.1f*(i%2));tint(i%2==0?0x7e978d:0x5a7570,a255(fade*(50+12*(i%3))));c.drawOval(px-rx,py-ry,px+rx,py+ry,p);}
+  for(int i=0;i<6;i++){float px=w*(.08f+i*.155f+.016f*(float)Math.sin(i*2.7f+1f)),py=h*(.918f+.024f*(i%3)*.33f+.012f*(float)Math.sin(i*1.9f)+.012f*(i%2)),rx=h*(.0058f+.0024f*(i%3)),ry=rx*(.55f+.1f*(i%2));tint(i%2==0?0x7e978d:0x5a7570,a255(fade*(50+12*(i%3))));c.drawOval(px-rx,py-ry,px+rx,py+ry,p);}
   // Soft dark edges frame the glass.
-  for(int i=0;i<3;i++){tint(0x020a0e,a255(fade*(12-i*3)));c.drawRect(0,0,w*(.045f-i*.013f),h,p);c.drawRect(w*(1-.045f+i*.013f),0,w,h,p);}
+  tint(0x020a0e,a255(fade*12));c.drawRect(0,0,w*.045f,h,p);c.drawRect(w*.955f,0,w,h,p);
   p.setAlpha(255);p.setShader(null);p.setStyle(Paint.Style.FILL);
  }
  void front(Canvas c,float w,float h,long now,AquariumLife tank,float tiltX,float tiltY){
@@ -71,17 +72,13 @@ final class WorldArt {
   }
   playArt(c,w,h,now,tank);
   // Rising bubbles with a bright glint.
-  for(int i=0;i<9;i++){
-   float rise=(t*(.035f+.010f*(i%3))+i*.137f)%1f;if(rise<0)rise+=1;
-   float bx=w*(.06f+i*.108f)+tiltX*w*.018f+w*.011f*(float)Math.sin(rise*12f+i*1.9f+t*.6f),by=h*(.985f-rise*.90f),br=h*(.0032f+.0015f*(i%3));
+  for(int i=0;i<5;i++){float rise=(t*(.041f+.013f*(i%3))+i*.21f)%1f;if(rise<0)rise+=1;float bx=w*(.09f+i*.20f)+tiltX*w*.018f+w*.011f*(float)Math.sin(rise*12f+i*1.9f+t*.6f),by=h*(.985f-rise*.90f),br=h*(.0036f+.0015f*(i%3));
    int base=a255(fade*(62+18*(float)Math.sin(i*2.1f+t*.5f)));
    tint(0xa8dcea,base);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*.0011f));c.drawCircle(bx,by,br,p);
    p.setStyle(Paint.Style.FILL);tint(0xe4f7fb,a255(fade*(95+20*(i%2))));c.drawCircle(bx-br*.34f,by-br*.34f,br*.32f,p);
   }
   // Slow drifting specks.
-  for(int i=0;i<10;i++){
-   float fx=w*((i*.173f+t*.007f*(1+(i%3)*.35f))%1f),fy=h*(.14f+.74f*(.5f+.5f*(float)Math.sin(t*.09f+i*1.31f)));
-   tint(0xc4e9f1,a255(fade*(20+9*(float)Math.sin(t*.5f+i*1.9f))));c.drawCircle(fx+tiltX*w*.012f,fy,h*(.0011f+.0005f*(i%2)),p);
+  for(int i=0;i<6;i++){float fx=w*((i*.167f+t*.009f*(1+(i%3)*.35f))%1f),fy=h*(.14f+.74f*(.5f+.5f*(float)Math.sin(t*.09f+i*1.31f)));tint(0xc4e9f1,a255(fade*(22+9*(float)Math.sin(t*.5f+i*1.9f))));c.drawCircle(fx+tiltX*w*.012f,fy,h*(.0013f+.0005f*(i%2)),p);
   }
   if(now-tank.rippleAt<1200)ripple(c,w*tank.touchX,h*tank.touchY,h*.10f,(now-tank.rippleAt)/1200f,fade);
   p.setAlpha(255);p.setShader(null);p.setStyle(Paint.Style.FILL);
