@@ -1,0 +1,56 @@
+name: Scratch index
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        required: true
+        description: Source file
+      pattern:
+        required: true
+        description: Python regex
+      prefix:
+        required: true
+        description: Output prefix
+      ctx:
+        default: '80'
+        description: Context chars each side
+      max:
+        default: '80'
+        description: Max matches
+permissions:
+  contents: write
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v271
+      - name: Index matches
+        env:
+          SRC: ${{ inputs.path }}
+          PAT: ${{ inputs.pattern }}
+          CTX: ${{ inputs.ctx }}
+          MAX: ${{ inputs.max }}
+          PREFIX: ${{ inputs.prefix }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess
+          text=open(os.environ['SRC'],encoding='utf-8').read()
+          pat=re.compile(os.environ['PAT'])
+          ctx=int(os.environ['CTX']); mx=int(os.environ['MAX']); prefix=os.environ['PREFIX']
+          os.makedirs('.scratch',exist_ok=True)
+          out=[]; total=0
+          for m in pat.finditer(text):
+              total+=1
+              if len(out)>=mx: continue
+              s=max(0,m.start()-ctx); e=min(len(text),m.end()+ctx)
+              snip=text[s:e].replace('\n',' ').replace('\r',' ')
+              out.append('#%d off=%d line=%d | %s'%(total,m.start(),text.count('\n',0,m.start())+1,snip))
+          open('.scratch/%s_index.txt'%prefix,'w',encoding='utf-8').write('total=%d shown=%d\n'%(total,len(out))+'\n'.join(out)+'\n')
+          subprocess.run(['git','config','user.email','actions@github.com'],check=True)
+          subprocess.run(['git','config','user.name','Actions'],check=True)
+          subprocess.run(['git','add','.scratch'],check=True)
+          subprocess.run(['git','commit','-m','scratch index '+prefix],check=True)
+          subprocess.run(['git','push','origin','HEAD:v271'],check=True)
+          PY

@@ -1,0 +1,45 @@
+name: Scratch read
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        required: true
+        description: Source file
+      offset:
+        required: true
+        description: Start char offset
+      length:
+        default: '9000'
+        description: Chars to read
+      prefix:
+        required: true
+        description: Output prefix
+permissions:
+  contents: write
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v271
+      - name: Read slice
+        env:
+          SRC: ${{ inputs.path }}
+          OFF: ${{ inputs.offset }}
+          LEN: ${{ inputs.length }}
+          PREFIX: ${{ inputs.prefix }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess
+          text=open(os.environ['SRC'],encoding='utf-8').read()
+          off=int(os.environ['OFF']); ln=int(os.environ['LEN']); prefix=os.environ['PREFIX']
+          os.makedirs('.scratch',exist_ok=True)
+          open('.scratch/%s_read.txt'%prefix,'w',encoding='utf-8').write(text[off:off+ln])
+          open('.scratch/%s_pos.txt'%prefix,'w').write('total=%d start=%d end=%d\n'%(len(text),off,min(len(text),off+ln)))
+          subprocess.run(['git','config','user.email','actions@github.com'],check=True)
+          subprocess.run(['git','config','user.name','Actions'],check=True)
+          subprocess.run(['git','add','.scratch'],check=True)
+          subprocess.run(['git','commit','-m','scratch read '+prefix],check=True)
+          subprocess.run(['git','push','origin','HEAD:v271'],check=True)
+          PY
