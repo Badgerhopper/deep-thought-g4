@@ -9,7 +9,7 @@ final class WorldArt {
   for(int i=0;i<3;i++)fishShaders[i]=new LinearGradient(-.3f,-.65f,.25f,.65f,colors[i],null,Shader.TileMode.CLAMP);
  }
  void color(int c){p.setShader(null);p.setColor(c);p.setStyle(Paint.Style.FILL);}
- int a255(float value){return Math.max(0,Math.min(255,Math.round(value)));}
+ int a255(float value){return Math.max(0,Math.min(255,Math.round(value)));} void ovalInto(Path q,float x,float y,float rx,float ry){float kx=rx*.55228475f,ky=ry*.55228475f;q.moveTo(x+rx,y);q.cubicTo(x+rx,y+ky,x+kx,y+ry,x,y+ry);q.cubicTo(x-kx,y+ry,x-rx,y+ky,x-rx,y);q.cubicTo(x-rx,y-ky,x-kx,y-ry,x,y-ry);q.cubicTo(x+kx,y-ry,x+rx,y-ky,x+rx,y);q.close();}
  void tint(int rgb,int alpha){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor((alpha<<24)|(rgb&0xffffff));}
  void weedInto(Path stems,Path leaves,float w,float h,float x,float baseY,float height,float lean,float sway,float t,int seed){
   stems.moveTo(x,baseY);stems.cubicTo(x+lean*.15f,baseY-height*.38f,x+lean*.55f+sway*.35f,baseY-height*.72f,x+lean+sway,baseY-height);
@@ -23,7 +23,7 @@ final class WorldArt {
   if(width!=(int)w||height!=(int)h){width=(int)w;height=(int)h;water=new LinearGradient(0,0,0,h,new int[]{0xff11475e,0xff0a3044,0xff071d29,0xff050f16},null,Shader.TileMode.CLAMP);}
   p.setShader(water);p.setAlpha(a255(fade*255));c.drawRect(0,0,w,h,p);p.setShader(null);
   // Soft moving surface bands near the top.
-  for(int i=0;i<2;i++){float sx=w*(.27f+i*.36f+.08f*(float)Math.sin(t*.13f+i*2.1f))+tiltX*w*.01f;tint(0x9fe2f2,a255(fade*(11-i*2)));c.drawOval(sx-w*.20f,h*(.012f+i*.014f),sx+w*.20f,h*(.034f+i*.018f),p);}
+  float sx=w*(.43f+.08f*(float)Math.sin(t*.13f))+tiltX*w*.01f;tint(0x9fe2f2,a255(fade*11));c.drawOval(sx-w*.20f,h*.018f,sx+w*.20f,h*.048f,p);
   // Broad light shafts bend gently in the water.
   path.reset();for(int i=0;i<4;i++){float top=w*(.12f+i*.235f)+tiltX*w*.012f,sway=w*.045f*(float)Math.sin(t*.11f+i*1.7f),shaft=w*(.045f+i*.008f),endY=h*(.72f+.05f*(i%2));path.moveTo(top,0);path.lineTo(top+shaft,0);path.lineTo(top+sway+shaft*2.6f,endY);path.lineTo(top+sway+shaft*.6f,endY);path.close();}tint(0x8fd9ee,a255(fade*9));c.drawPath(path,p);
   // A distant rock shelf sits behind the plants.
@@ -38,16 +38,15 @@ final class WorldArt {
 // Sandy bed with a lit rim and soft shade.
   path.reset();path.moveTo(0,h);path.lineTo(0,h*.912f);path.cubicTo(w*.18f,h*.884f,w*.34f,h*.906f,w*.52f,h*.918f);path.cubicTo(w*.70f,h*.928f,w*.86f,h*.886f,w,h*.902f);path.lineTo(w,h);path.close();tint(0x273b3c,a255(fade*242));c.drawPath(path,p);
   path.reset();path.moveTo(0,h*.912f);path.cubicTo(w*.18f,h*.884f,w*.34f,h*.906f,w*.52f,h*.918f);path.cubicTo(w*.70f,h*.928f,w*.86f,h*.886f,w,h*.902f);tint(0x7d9b88,a255(fade*72));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*.0035f));c.drawPath(path,p);p.setStyle(Paint.Style.FILL);
-  tint(0x16272b,a255(fade*120));c.drawOval(-w*.10f,h*.955f,w*.60f,h*1.08f,p);c.drawOval(w*.42f,h*.965f,w*1.12f,h*1.09f,p);
+  tint(0x16272b,a255(fade*120));c.drawOval(-w*.10f,h*.955f,w*1.12f,h*1.08f,p);
   // Caustic glints drift across the sand.
-  for(int i=0;i<3;i++){float cx=w*(.14f+i*.31f+.03f*(float)Math.sin(t*.27f+i*2.2f));tint(0xbfe9ef,a255(fade*(9+(i%2)*4)));c.drawOval(cx,h*.896f+h*.014f*(i%2),cx+w*.11f,h*.905f+h*.014f*(i%2),p);}
+  float cx=w*(.43f+.04f*(float)Math.sin(t*.27f+2.2f));tint(0xbfe9ef,a255(fade*12));c.drawOval(cx,h*.90f,cx+w*.12f,h*.91f,p);
   // Two smooth river stones resting on the sand.
-  tint(0x1d343c,a255(fade*236));c.drawOval(w*.06f,h*.838f,w*.205f,h*.918f,p);tint(0x3f6069,a255(fade*80));c.drawOval(w*.075f,h*.846f,w*.165f,h*.884f,p);
-  tint(0x213b42,a255(fade*236));c.drawOval(w*.80f,h*.850f,w*.955f,h*.925f,p);tint(0x456972,a255(fade*75));c.drawOval(w*.815f,h*.858f,w*.905f,h*.892f,p);
+  tint(0x27434c,a255(fade*236));c.drawOval(w*.06f,h*.838f,w*.205f,h*.918f,p);c.drawOval(w*.80f,h*.850f,w*.955f,h*.925f,p);
   // Scattered pebbles.
-  for(int i=0;i<6;i++){float px=w*(.08f+i*.155f+.016f*(float)Math.sin(i*2.7f+1f)),py=h*(.918f+.024f*(i%3)*.33f+.012f*(float)Math.sin(i*1.9f)+.012f*(i%2)),rx=h*(.0058f+.0024f*(i%3)),ry=rx*(.55f+.1f*(i%2));tint(i%2==0?0x7e978d:0x5a7570,a255(fade*(50+12*(i%3))));c.drawOval(px-rx,py-ry,px+rx,py+ry,p);}
+  path.reset();for(int i=0;i<6;i++){float px=w*(.08f+i*.155f+.016f*(float)Math.sin(i*2.7f+1f)),py=h*(.918f+.024f*(i%3)*.33f+.012f*(float)Math.sin(i*1.9f)+.012f*(i%2)),rx=h*(.0058f+.0024f*(i%3)),ry=rx*(.55f+.1f*(i%2));ovalInto(path,px,py,rx,ry);}tint(0x6f8a82,a255(fade*62));c.drawPath(path,p);
   // Soft dark edges frame the glass.
-  tint(0x020a0e,a255(fade*12));c.drawRect(0,0,w*.045f,h,p);c.drawRect(w*.955f,0,w,h,p);
+  path.reset();path.moveTo(0,0);path.lineTo(w*.045f,0);path.lineTo(w*.045f,h);path.lineTo(0,h);path.close();path.moveTo(w*.955f,0);path.lineTo(w,0);path.lineTo(w,h);path.lineTo(w*.955f,h);path.close();tint(0x020a0e,a255(fade*12));c.drawPath(path,p);
   p.setAlpha(255);p.setShader(null);p.setStyle(Paint.Style.FILL);
  }
  void front(Canvas c,float w,float h,long now,AquariumLife tank,float tiltX,float tiltY){
@@ -72,14 +71,11 @@ final class WorldArt {
   }
   playArt(c,w,h,now,tank);
   // Rising bubbles with a bright glint.
-  for(int i=0;i<5;i++){float rise=(t*(.041f+.013f*(i%3))+i*.21f)%1f;if(rise<0)rise+=1;float bx=w*(.09f+i*.20f)+tiltX*w*.018f+w*.011f*(float)Math.sin(rise*12f+i*1.9f+t*.6f),by=h*(.985f-rise*.90f),br=h*(.0036f+.0015f*(i%3));
-   int base=a255(fade*(62+18*(float)Math.sin(i*2.1f+t*.5f)));
-   tint(0xa8dcea,base);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*.0011f));c.drawCircle(bx,by,br,p);
-   p.setStyle(Paint.Style.FILL);tint(0xe4f7fb,a255(fade*(95+20*(i%2))));c.drawCircle(bx-br*.34f,by-br*.34f,br*.32f,p);
-  }
+  path.reset();pixelPath.reset();
+  for(int i=0;i<5;i++){float rise=(t*(.041f+.013f*(i%3))+i*.21f)%1f;if(rise<0)rise+=1;float bx=w*(.09f+i*.20f)+tiltX*w*.018f+w*.011f*(float)Math.sin(rise*12f+i*1.9f+t*.6f),by=h*(.985f-rise*.90f),br=h*(.0036f+.0015f*(i%3));ovalInto(path,bx,by,br,br);ovalInto(pixelPath,bx-br*.34f,by-br*.34f,br*.32f,br*.32f);}
+  tint(0xa8dcea,a255(fade*70));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*.0011f));c.drawPath(path,p);p.setStyle(Paint.Style.FILL);tint(0xe4f7fb,a255(fade*105));c.drawPath(pixelPath,p);
   // Slow drifting specks.
-  for(int i=0;i<6;i++){float fx=w*((i*.167f+t*.009f*(1+(i%3)*.35f))%1f),fy=h*(.14f+.74f*(.5f+.5f*(float)Math.sin(t*.09f+i*1.31f)));tint(0xc4e9f1,a255(fade*(22+9*(float)Math.sin(t*.5f+i*1.9f))));c.drawCircle(fx+tiltX*w*.012f,fy,h*(.0013f+.0005f*(i%2)),p);
-  }
+  path.reset();for(int i=0;i<6;i++){float fx=w*((i*.167f+t*.009f*(1+(i%3)*.35f))%1f),fy=h*(.14f+.74f*(.5f+.5f*(float)Math.sin(t*.09f+i*1.31f)));float rr=h*(.0013f+.0005f*(i%2));ovalInto(path,fx+tiltX*w*.012f,fy,rr,rr);}tint(0xc4e9f1,a255(fade*26));c.drawPath(path,p);
   if(now-tank.rippleAt<1200)ripple(c,w*tank.touchX,h*tank.touchY,h*.10f,(now-tank.rippleAt)/1200f,fade);
   p.setAlpha(255);p.setShader(null);p.setStyle(Paint.Style.FILL);
   if(tank.manual){color(0x779bb7bf);p.setStrokeWidth(h*.003f);c.drawLine(w-h*.075f,h*.035f,w-h*.035f,h*.075f,p);c.drawLine(w-h*.035f,h*.035f,w-h*.075f,h*.075f,p);}
@@ -102,12 +98,7 @@ final class WorldArt {
   p.setAlpha(255);p.setShader(null);p.setStyle(Paint.Style.FILL);
  }
  // Only scene entry/exit changes opacity. Distance is conveyed by size and layering.
- void glass(Canvas c,float w,float h,float fade){
-  // Glass reflections lie over the distant eyes but under the solid foreground fish.
-  p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(0xffa5cbd3);p.setAlpha(Math.round(16*fade));
-  path.reset();path.moveTo(w*.13f,0);path.lineTo(w*.20f,0);path.lineTo(w*.39f,h);path.lineTo(w*.32f,h);path.close();c.drawPath(path,p);
-  p.setAlpha(Math.round(9*fade));path.reset();path.moveTo(w*.70f,0);path.lineTo(w*.72f,0);path.lineTo(w*.91f,h);path.lineTo(w*.89f,h);path.close();c.drawPath(path,p);p.setAlpha(255);
- }
+ void glass(Canvas c,float w,float h,float fade){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(0xffa5cbd3);p.setAlpha(Math.round(12*fade));path.reset();path.moveTo(w*.13f,0);path.lineTo(w*.20f,0);path.lineTo(w*.39f,h);path.lineTo(w*.32f,h);path.close();path.moveTo(w*.70f,0);path.lineTo(w*.72f,0);path.lineTo(w*.91f,h);path.lineTo(w*.89f,h);path.close();c.drawPath(path,p);p.setAlpha(255);}
  void drawFish(Canvas c,float x,float y,float size,float facing,int kind,float t,float fade){
   float turn=Math.max(-1,Math.min(1,facing)),side=(float)Math.sqrt(turn*turn+.025f),dir=turn/side;
   float breadth=.52f+.48f*Math.abs(turn),left=-breadth*(.88f-.18f*dir),right=breadth*(.88f+.18f*dir);
