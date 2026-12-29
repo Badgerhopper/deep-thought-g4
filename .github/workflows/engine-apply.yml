@@ -1,0 +1,49 @@
+name: engine core apply
+on: push
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: "!contains(github.event.head_commit.message, 'engine-core applied')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: apply and test
+        run: |
+          set +e
+          (
+            set -e
+            python3 tools/engine_patch/apply.py
+            C=app/src/main/java/com/deepthought/g4
+            mkdir -p /tmp/core
+            javac --release 8 -d /tmp/core $C/Core.java $C/LifeEngine.java $C/SurpriseEngine.java $C/SurprisePose.java $C/HandMotion.java $C/EmotionStories.java $C/CameraBudget.java $C/DepthJourney.java $C/ObjectEncounter.java $C/LightAwareness.java $C/CompanionState.java $C/SoundPattern.java $C/EyeAct.java $C/LittleWorld.java $C/BeatAwareness.java $C/Personality.java $C/ArtificialLife.java $C/PresenceMotion.java $C/CameraRecovery.java $C/ScreenPose.java tests/com/deepthought/g4/ArtificialLifeRegression.java tests/com/deepthought/g4/PresenceRegression.java tests/com/deepthought/g4/CompanionFoundationRegression.java tests/com/deepthought/g4/PersonalityCoreRegression.java
+            java -cp /tmp/core com.deepthought.g4.ArtificialLifeRegression
+            java -cp /tmp/core com.deepthought.g4.PresenceRegression
+            java -cp /tmp/core com.deepthought.g4.CompanionFoundationRegression
+            java -cp /tmp/core com.deepthought.g4.PersonalityCoreRegression
+            python3 tools/test_artificial_life.py
+          ) > /tmp/out.txt 2>&1
+          code=$?
+          cp /tmp/out.txt tools/engine_apply_log.txt
+          tail -n 60 /tmp/out.txt
+          exit $code
+      - name: report
+        if: always()
+        run: |
+          git config user.name engine
+          git config user.email engine@example.com
+          git add tools/engine_apply_log.txt
+          git commit -m "engine-core log ${{ github.run_id }}" || true
+          git push || true
+      - name: commit
+        if: success()
+        run: |
+          git config user.name engine
+          git config user.email engine@example.com
+          git add app/src/main/java/com/deepthought/g4/ArtificialLife.java tests/com/deepthought/g4/PersonalityCoreRegression.java .github/workflows/life-regression.yml
+          git commit -m "V28 personality core: engine-core applied"
+          git push
