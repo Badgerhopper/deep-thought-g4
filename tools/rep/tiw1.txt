@@ -1,0 +1,38 @@
+ons;
+  void invalidate(){invalidations++;}
+  void startTank(boolean feed){aquarium.start(brain,SystemClock.now,1800000000000L,true,feed);}
+  __MAIN_QUEUE_METHOD__
+  void frame(long now,boolean visible){SystemClock.now=now;aquarium.advancePreview(brain,now,visible);aquarium.tick(brain,now,1800000000000L,false);aquarium.updatePlay(brain,now,false,true,true);art.front(canvas,960,540,now,aquarium,0,0);art.previewCaption(canvas,960,540,now,aquarium.studioPreview);}
+ }
+ static void previewIntegration(){
+  for(int row:new int[]{38,40,41,42}){
+   int kind=AquariumPreview.studioKind(row);if(kind==0)throw new AssertionError("Studio mapping");SystemClock.now=1000;QueuedFace face=new QueuedFace();face.queueAquariumPreview(kind);
+   if(face.aquarium.greet(.8f,.4f,1100))throw new AssertionError("menu touch replaced queued preview");
+   for(long now=1000;now<20000;now+=90)face.frame(now,false);
+   if(!face.aquarium.studioPreview.pending()||face.aquarium.studioPreview.actionFrames!=0)throw new AssertionError("preview ran behind menu");
+   for(long now=20000;now<22000;now+=90)face.frame(now,true);
+   face.frame(80000,true);if(face.aquarium.greet(.8f,.4f,80001))throw new AssertionError("touch replaced selected preview");if(!face.aquarium.studioPreview.running())throw new AssertionError("stalled UI skipped preview");
+   for(long now=80090;now<100000;now+=90)face.frame(now,true);
+   if(!face.aquarium.studioPreview.result.equals("Complete")||face.aquarium.studioPreview.actionFrames<15||face.invalidations!=1)throw new AssertionError("Studio action never drew: "+face.aquarium.studioPreview.summary(40000));
+   if(face.brain.num("aquarium.feedCount",0)!=0)throw new AssertionError("preview consumed a meal");
+   if(face.canvas.stack!=0)throw new AssertionError("preview canvas leak");
+  }
+  System.out.println("PASS actual Main queue method, all four Studio routes, delayed focus, visible action drawing and after-hours previews");
+ }
+ public static void main(String[] args){
+  WorldArt art=new WorldArt();LifeEngine life=new LifeEngine(0,new java.util.Random(1),"");AquariumLife tank=new AquariumLife(0,new java.util.Random(1));Canvas canvas=new Canvas();int frames=0;
+  for(int width:new int[]{960,1280,1920}){int height=width*9/16;tank.start(life,10000,1800000000000L,true,true);
+   for(int tick=0;tick<300;tick++){long now=10000+tick*90;tank.tick(life,now,1800000000000L+tick*90,false);if(tick%19==0)tank.tap((tick%100)/100f,.4f,now);float fade=tank.fade(now);
+    art.back(canvas,width,height,fade,.8f,-.6f,tick*.09f);art.front(canvas,width,height,now,tank,.8f,-.6f);
+    if(canvas.stack!=0)throw new AssertionError("unbalanced canvas");frames++;
+   }
+  }
+  // Seed a translucent paint state, as water plants, bubbles and ripples do.
+  for(int kind=0;kind<3;kind++)for(float facing:new float[]{-1,-.2f,-.001f,0,.001f,.2f,1}){
+   canvas.legacyGuard=true;art.p.setColor(0x22447788);art.p.setAlpha(55);canvas.bodyAlpha=-1;canvas.minScale=Float.MAX_VALUE;
+   art.drawFish(canvas,300,200,24,facing,kind,4,1);
+   if(canvas.bodyAlpha!=255)throw new AssertionError("fish body must occlude bright eyes, alpha="+canvas.bodyAlpha);
+   if(canvas.minScale<24||canvas.stack!=0)throw new AssertionError("collapsed turn or unbalanced fish canvas");
+   if(art.p.alpha!=255||art.p.shader!=null||art.p.style!=Paint.Style.FILL)throw new AssertionError("fish paint leaked");
+   art.drawFish(canvas,300,200,24,facing,kind,4,.5f);
+   if(canvas.bodyAlpha!=128)throw new AssertionError("only transition fade may reduc
