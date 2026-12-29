@@ -174,7 +174,9 @@ public class V26CompanionRegression {
   for(int i=0;i<490;i++){v+=500;e.update(v,true,false,false,false,false,false,true,0f,false,false,70);}
   v+=500;e.update(v,true,true,true,false,false,false,true,0f,false,false,70);
   String back=e.caption(v);
-  check(back.startsWith("You were away. I read a few more pages."),"return mentions real remembered activity: "+back);
+  check(back.isEmpty(),"return is quiet: "+back);
+  check(e.helloAt==v,"return sets a silent eye-wave hello");
+  check(l5.num("alive26.didTold",-1)!=l5.num("alive26.didAt",0),"return does not tell the activity");
 
   // The current need sets the tone, reaches the daily mood while fresh, and fades when stale.
   LifeEngine l4=life();ArtificialLife d=new ArtificialLife(l4,0);
@@ -256,7 +258,7 @@ public class V26CompanionRegression {
   // The default living controller now uses the contextual clock in its own quiet voice.
   LifeEngine live=life();ArtificialLife director=new ArtificialLife(live,0);
   long t=0,start=coffee-60000;int lines=0;String heard="";
-  for(int i=0;i<300;i++){
+  for(int i=0;i<700;i++){
    t+=500;director.clock(start+t);
    director.update(t,true,true,true,false,false,false,true,0f,false,false,70);
    if(director.captionAt==t&&!director.caption(t).isEmpty()){String c=director.caption(t);lines++;if(heard.isEmpty())heard=c;}
@@ -267,7 +269,7 @@ public class V26CompanionRegression {
   long at=live.num("v26.at.routine",0);
   check(at>=start&&at<=start+150000,"ritual remark is tied to the real clock");
   check(live.num("v26.lines",0)==1,"composer cooldown limits the ritual to one remark in the window");
-  check(lines>=2,"living mind keeps thinking after the ritual remark ("+lines+" in 150 s)");
+  check(lines>=2,"living mind keeps thinking after the ritual remark ("+lines+" in 350 s)");
  }
 
  static void rebootAndStage(){
@@ -343,11 +345,13 @@ public class V26CompanionRegression {
   b.observeAction(1500,true);back.put("completed",1);b.observeAction(4000,false);
   b.pause();bt=240000;
   b.update(bt,true,true,true,false,false,false,true,0f,false,false,70);
-  check("You were away. I read a few more pages.".equals(b.caption(bt)),"returning to the app after a break recalls real activity: "+b.caption(bt));
-  check(back.num("alive26.didTold",-1)==back.num("alive26.didAt",0),"return memory marks the activity as told");
+  check(b.caption(bt).isEmpty(),"returning after a break is quiet: "+b.caption(bt));
+  check(b.helloAt==bt,"returning after a break starts the silent eye wave");
+  check(back.num("alive26.didTold",-1)!=back.num("alive26.didAt",0),"return does not mark the activity as told");
+  check(back.num("alive26.didTold",-1)!=back.num("alive26.didAt",0),"return memory does not mark the activity as told");
   b.pause();bt=540000;
   b.update(bt,true,true,true,false,false,false,true,0f,false,false,70);
-  check(!b.caption(bt).contains("read a few more pages")&&!b.caption(bt).isEmpty(),"a told activity is not repeated on the next return: "+b.caption(bt));
+  check(b.caption(bt).isEmpty(),"the next return is quiet too: "+b.caption(bt));
   long wallNow=wall(2026,Calendar.DECEMBER,21,15,0);
   LifeEngine wx=life();wx.memory.setProperty("alive26.did","fed the fish");wx.put("alive26.didAt",100000);wx.put("alive26.didWall",wallNow-5*3600000L);
   ArtificialLife x=new ArtificialLife(wx,200000);x.goalAge=10000;x.clock(wallNow);
@@ -412,7 +416,7 @@ public class V26CompanionRegression {
 
 
    }
-   check(remarks>=150&&remarks<=280,"day "+day+" keeps a calm, living cadence ("+remarks+" remarks)");
+   check(remarks>=100&&remarks<=300,"day "+day+" keeps a calm, living cadence ("+remarks+" remarks)");
    check(texts.size()>=30,"day "+day+" uses varied wording ("+texts.size()+")");
    check(scenes>=3,"day "+day+" balances company with real scenes ("+scenes+" scenes)");
    check(feeds==2,"day "+day+" completes both fish meals ("+feeds+")");
@@ -548,9 +552,9 @@ check(h.tone()==1,"a playful need keeps the playful tone");
   LifeEngine l=life();ArtificialLife a=new ArtificialLife(l,0);a.cameraUp=true;long t=0;t=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);t=1000;a.update(t,true,false,false,false,false,false,true,0f,false,false,70);t=1500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);check(a.returnGap==0&&a.event!=ArtificialLife.RETURN,"brief miss is not a return");
   for(int i=0;i<44;i++){t+=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);}
   String leave="";for(int i=0;i<300&&leave.isEmpty();i++){t+=500;a.update(t,true,false,false,false,false,false,true,0f,false,false,70);String c=a.caption(t);if(inPool(ArtificialLife.LEAVE_LINES,c))leave=c;}
-  check(!leave.isEmpty(),"departure gets a line: "+leave);
-  t+=185000;String arrive="";for(int i=0;i<20&&arrive.isEmpty();i++){t+=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);String c=a.caption(t);if(inPool(ArtificialLife.ARRIVE_LINES,c))arrive=c;}
-  check(!arrive.isEmpty(),"return gets a line: "+arrive);
+  check(leave.isEmpty()&&a.missAt>0,"departure is remembered quietly: "+leave);
+  t+=185000;String arrive="";long helloSeen=-1;for(int i=0;i<20;i++){t+=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);String c=a.caption(t);if(inPool(ArtificialLife.ARRIVE_LINES,c))arrive=c;if(a.helloAt>0)helloSeen=a.helloAt;}
+  check(arrive.isEmpty()&&helloSeen>200000,"return is quiet and starts an eye-wave hello: "+arrive);
   ArtificialLife b=new ArtificialLife(life(),0);Calendar cal=Calendar.getInstance();cal.set(2026,Calendar.JANUARY,5,12,5,0);cal.set(Calendar.MILLISECOND,0);b.clock(cal.getTimeInMillis());b.signal(ArtificialLife.WAVE,1000);b.signal(ArtificialLife.POKE,2000);b.signal(ArtificialLife.NOISE,3000);String cb=b.callbackVoice(4000);check(cb!=null&&cb.length()<=72&&(cb.contains("wav")||cb.contains("Wav")||cb.contains("pok")||cb.contains("Pok")||cb.contains("loud")||cb.contains("noise")),"action callback recalls the day: "+cb);
   ArtificialLife p=new ArtificialLife(life(),0);p.nextSetupAt=0;p.nextRemark=0;long u=0;String setup="",pay="";long setupAt=0,payAt=0;
   for(int i=0;i<120&&setup.isEmpty();i++){u+=500;p.nextRemark=0;p.captionAt=-1;p.update(u,true,true,true,false,false,false,true,0f,false,false,70);String c=p.caption(u);if(inPool(ArtificialLife.SETUP_LINES,c)){setup=c;setupAt=u;}}

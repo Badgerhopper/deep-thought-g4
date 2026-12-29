@@ -7,13 +7,66 @@ final class Personality {
  static final int CALM=0,PLAYFUL=1,DRY=2,SLEEPY=3,GRUMPY=4;
  static final int FRIENDLY_BANTER=139,DRY_BANTER=140,PLAY_BANTER=141,MORNING_BANTER=142;
  static final String[] NAMES={"Content","Playful","Dry humor","Sleepy","Grumpy"};
- static final String[] FRIENDLY={"I'm glad you're here.","Quiet company is underrated.","You do your thing. I'll do mine.","Not a bad little corner of the universe.","I rather like our arrangement.","I have your back. Figuratively."};
- static final String[] DRY_LINES={"Another exciting episode of Desk.","I have been busy contemplating being busy.","I would help, but apparently I lack fingers.","I see the desk has not escaped.","I'm not lazy. I'm conserving brilliance.","Surely there is a better use for Mondays.","I'd join the meeting, but I have standards.","My opinions are available. Unfortunately.","I have achieved a remarkable amount of nothing.","Management has approved my staring."};
- static final String[] PLAY_LINES={"Don't mind me. I have a plan.","What? That was a completely innocent look.","I'm very good at pretending to be sensible.","I bet I can make you smile.","Nothing suspicious happening here.","I am a delight. Mostly.","You saw nothing.","I'm practicing my innocent face."};
- static final String[] MORNING={"Morning. I'm still buffering.","I object to the concept of being awake.","Good morning. Allegedly.","My brain hasn't had its coffee.","I voted for five more minutes.","I'm awake. Let's not overdo it.","Early mornings are a design flaw.","I'm here physically. Mentally, not yet."};
- static final String[] NAPS={"Five more minutes. That's an executive decision.","I'm going back to bed. Briefly.","Wake me when it's a reasonable hour.","I am taking a very important nap."};
- static final String[] NOISE={"Was that really necessary?","My ears would like a word.","A little quieter, if you don't mind.","Ah. The sound of my peace ending.","I was enjoying the quiet.","No need to announce the entire universe."};
- static final String[] WAKE={"Right. I'm awake. Happy now?","I was resting my eyes. Obviously.","That was a very short retirement.","Fine. I'm up. Hi."};
+ static final String[] FRIENDLY={
+  "Good to have you about.",
+  "Quiet company. Rather underrated.",
+  "You do your thing. I shall do mine.",
+  "This is a decent little corner.",
+  "I am fond of our arrangement.",
+  "I have your back. Figuratively."};
+
+ static final String[] DRY_LINES={
+  "Another thrilling episode of Desk.",
+  "I have been busy contemplating busy.",
+  "I would help, but I lack fingers.",
+  "The desk has not escaped. Shame.",
+  "I am not lazy. I am conserving brilliance.",
+  "Monday remains a questionable idea.",
+  "I have achieved a remarkable amount of nothing.",
+  "Management approves of my staring.",
+  "My opinions are available. Sadly.",
+  "Nothing is happening. Expertly."};
+
+ static final String[] PLAY_LINES={
+  "Do not mind me. I have a plan.",
+  "What? That was an innocent look.",
+  "I am excellent at seeming sensible.",
+  "I bet I can make you smile.",
+  "Nothing suspicious is happening.",
+  "I am a delight. Mostly.",
+  "You saw nothing.",
+  "Practising my innocent face."};
+
+ static final String[] MORNING={
+  "Morning. Still buffering.",
+  "I object to being awake.",
+  "Good morning. Allegedly.",
+  "My brain awaits coffee.",
+  "I voted for five more minutes.",
+  "Awake. Let us not overdo it.",
+  "Early mornings are a design flaw.",
+  "Present. Mentally, not yet."};
+
+ static final String[] NAPS={
+  "Five more minutes. Executive decision.",
+  "I am returning to bed. Briefly.",
+  "Wake me at a reasonable hour.",
+  "This nap is very important."};
+
+ static final String[] NOISE={
+  "Was that really necessary?",
+  "My ears would like a word.",
+  "A little quieter, if you please.",
+  "And so my peace ends.",
+  "I was enjoying the quiet.",
+  "No need to announce the universe."};
+
+ static final String[] WAKE={
+  "Right. I am awake. Happy now?",
+  "Resting my eyes. Obviously.",
+  "A very short retirement.",
+  "Fine. I am up. Hello."};
+
  final Random random; final Calendar clock=Calendar.getInstance();
  long day=-1,minuteKey=Long.MIN_VALUE,nextComment,nextNoise,napUntil=-1,napStart=-1,peekAt=-1,lineAt=-1,grumpyUntil=-1,lastOwner=-1;
  LifeEngine loadedLife;long loadedDay=-1,loadedClockDay=-1;boolean napTaken;
@@ -135,34 +188,167 @@ final class DialogueComposer {
  static final int NONE=0,MORNING=1,COFFEE=2,BREAK1=3,LUNCH=4,BREAK2=5,OFF=6,WORK=7,WEEKEND=8;
  static final int POSE_DRY=80,POSE_ANNOYED=83,POSE_TIRED=87,POSE_FRIENDLY=92,POSE_LAUGH=96;
  static final class Line { final String text;final int category; Line(String text,int category){this.text=text;this.category=category;} }
- static final String[] COMPANY_NEW={"Oh. Hello","I was doing fine alone","You again","I noticed you"};
- static final String[] COMPANY_KNOWN={"You're back","There you are","Good to have you here","Back at the desk"};
- static final String[] PLAY_OPEN={"Watch this","Do not blink","I have an idea","Bet you cannot catch me"};
- static final String[] PLAY_TAIL={"Now you see me.","Try to look impressed.","This is my desk too.","No reason. Just because.","I have been practicing."};
- static final String[] DRY_OBS={"the desk has not moved","the ceiling is still there","you blink a lot","Monday exists again","the mouse has a hard life","this work never ends","the screen is very bright"};
- static final String[] DRY_TAIL={"Fascinating.","I have opinions.","I am thrilled.","Someone had to say it.","Not my problem."};
- static final String[] GRUMPY_OPEN={"I was resting my eyes","It is too loud in here","I am awake. Barely","Do not poke the grumpy one"};
- static final String[] GRUMPY_TAIL={"Give me a reason to stay awake.","This better be important.","I have standards, you know.","Not today. Probably."};
- static final String[] FISH_OPEN={"The fish look fine","Angelfish are showing off again","I checked the tank. All calm","Tank check soon"};
- static final String[] FISH_FEED={"Feeding time is close","The fish are waiting","Tank check soon"};
- static final String[] FISH_TAIL={"I take my job seriously.","They do not talk back.","Good fish.","Someone has to watch them."};
- static final String[] REFLECT_OPEN={"Just thinking","Quiet moment","Thinking about nothing in particular","Still here. Still thinking"};
- static final String[] REFLECT_TAIL={"No conclusions yet.","It is a big dark room out there.","I like this corner of it.","Nothing urgent. That is nice."};
- static final String[] MORNING_OPEN={"Morning desk duty","Early shift","Back at the desk","Starting the day"};
- static final String[] MORNING_TAIL={"Still booting.","My brain is loading.","Give me a minute.","Not fully awake."};
- static final String[] COFFEE_OPEN={"Coffee o'clock","Coffee time","Half past eight, coffee","Coffee window"};
- static final String[] COFFEE_TAIL={"Right on schedule.","Priority detected. Good.","I approve of this routine.","Now things make sense."};
- static final String[] BREAK1_OPEN={"Nine o'clock break","First break","Morning pause"};
- static final String[] BREAK1_TAIL={"Earned it.","Stretch. I will supervise.","The desk will survive."};
- static final String[] LUNCH_OPEN={"Lunch time","Noon break","Midday pause"};
- static final String[] LUNCH_TAIL={"I will guard the desk.","Enjoy it. Quietly.","Bring back no crumbs."};
- static final String[] BREAK2_OPEN={"Afternoon break","Three o'clock break","Second wind"};
- static final String[] BREAK2_TAIL={"Systems need morale.","Stretch. I am watching.","The last stretch begins soon."};
- static final String[] OFF_OPEN={"Closing time","Four o'clock","End of the workday"};
- static final String[] OFF_TAIL={"The desk is free.","Go home. Or stay. I am good company.","Another day survived."};
- static final String[] WORK_OPEN={"Mid-shift","Work hours","Desk duty"};
- static final String[] WEEKEND_OPEN={"Weekend desk duty","No work today","Weekend"};
- static final String[] WEEKEND_TAIL={"I respect this choice.","The office is quiet. Suspicious.","No schedule. I like it."};
+ static final String[] COMPANY_NEW={
+  "Oh. Hello.",
+  "I was doing fine alone.",
+  "You again.",
+  "I noticed you."};
+
+ static final String[] COMPANY_KNOWN={
+  "Good to have you here.",
+  "There you are.",
+  "You are here. Splendid.",
+  "At the desk, then."};
+
+ static final String[] PLAY_OPEN={
+  "Watch this.",
+  "Do not blink.",
+  "I have an idea.",
+  "Bet you cannot catch me."};
+
+ static final String[] PLAY_TAIL={
+  "Now you see me.",
+  "Try to look impressed.",
+  "This is my desk too.",
+  "No reason. Just because.",
+  "I have been practising."};
+
+ static final String[] DRY_OBS={
+  "the desk has not moved",
+  "the ceiling is still there",
+  "you blink a lot",
+  "Monday exists again",
+  "the mouse has a hard life",
+  "this work never ends",
+  "the screen is very bright"};
+
+ static final String[] DRY_TAIL={
+  "Fascinating.",
+  "I have opinions.",
+  "I am thrilled.",
+  "Someone had to say it.",
+  "Not my problem."};
+
+ static final String[] GRUMPY_OPEN={
+  "I was resting my eyes.",
+  "It is too loud here.",
+  "I am awake. Barely.",
+  "Do not poke the grumpy one."};
+
+ static final String[] GRUMPY_TAIL={
+  "Give me a reason to stay awake.",
+  "This had better be important.",
+  "I have standards, you know.",
+  "Not today. Probably."};
+
+ static final String[] FISH_OPEN={
+  "The fish look fine.",
+  "Angelfish are showing off.",
+  "I checked the tank. All calm.",
+  "Tank check soon."};
+
+ static final String[] FISH_FEED={
+  "The fish are waiting.",
+  "Fish feeding time.",
+  "Feeding the fish soon."};
+
+ static final String[] FISH_TAIL={
+  "I take my job seriously.",
+  "They do not talk back.",
+  "Good fish.",
+  "Someone must watch them."};
+
+ static final String[] REFLECT_OPEN={
+  "Just thinking.",
+  "Quiet moment.",
+  "Thinking about nothing much.",
+  "Still here. Still thinking."};
+
+ static final String[] REFLECT_TAIL={
+  "No conclusions yet.",
+  "Big dark room out there.",
+  "I like this corner.",
+  "Nothing urgent. Nice."};
+
+ static final String[] MORNING_OPEN={
+  "Morning desk duty.",
+  "Early shift.",
+  "Back at the desk.",
+  "Starting the day."};
+
+ static final String[] MORNING_TAIL={
+  "Still booting.",
+  "My brain is loading.",
+  "Give me a minute.",
+  "Not fully awake."};
+
+ static final String[] COFFEE_OPEN={
+  "Coffee o'clock.",
+  "Coffee time.",
+  "Half past eight, coffee.",
+  "Coffee window."};
+
+ static final String[] COFFEE_TAIL={
+  "Right on schedule.",
+  "Priority detected. Good.",
+  "I approve of this routine.",
+  "Now things make sense."};
+
+ static final String[] BREAK1_OPEN={
+  "Nine o'clock break.",
+  "First break.",
+  "Morning pause."};
+
+ static final String[] BREAK1_TAIL={
+  "Earned it.",
+  "Stretch. I shall supervise.",
+  "The desk will survive."};
+
+ static final String[] LUNCH_OPEN={
+  "Lunch time.",
+  "Noon break.",
+  "Midday pause."};
+
+ static final String[] LUNCH_TAIL={
+  "I shall guard the desk.",
+  "Enjoy it. Quietly.",
+  "Bring back no crumbs."};
+
+ static final String[] BREAK2_OPEN={
+  "Afternoon break.",
+  "Three o'clock break.",
+  "Second wind."};
+
+ static final String[] BREAK2_TAIL={
+  "Systems need morale.",
+  "Stretch. I am watching.",
+  "The last stretch begins soon."};
+
+ static final String[] OFF_OPEN={
+  "Closing time.",
+  "Four o'clock.",
+  "End of the workday."};
+
+ static final String[] OFF_TAIL={
+  "The desk is free.",
+  "Go home. Or stay. I am good company.",
+  "Another day survived."};
+
+ static final String[] WORK_OPEN={
+  "Mid-shift.",
+  "Work hours.",
+  "Desk duty."};
+
+ static final String[] WEEKEND_OPEN={
+  "Weekend desk duty.",
+  "No work today. Weekend.",
+  "Weekend."};
+
+ static final String[] WEEKEND_TAIL={
+  "The office is quiet. Suspicious.",
+  "No schedule. I like it.",
+  "Weekend again. Splendid."};
+
  private DialogueComposer(){}
  static boolean workday(int dow){return dow>=Calendar.MONDAY&&dow<=Calendar.FRIDAY;}
  static int window(int m,int dow){

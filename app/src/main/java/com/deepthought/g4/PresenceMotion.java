@@ -67,11 +67,11 @@ final class PresenceMotion {
    e.dx+=postureX*(1-notice*.75f)*(1-.75f*Math.abs(x));e.dy+=postureY+.004f*(float)Math.sin(now*.0023)+notice*.014f;
    e.scale*=1+lean;e.left*=1+expression*.75f;e.right*=1+expression;
    // V26.5: unmistakable wave reply. A longer, bouncy two-beat wink with both eyes joining in.
-   long waveAge=life.lastWave>=0?now-life.lastWave:-1;
+   long waveAt=Math.max(life.lastWave,life.helloAt);long waveAge=waveAt>=0?now-waveAt:-1;
    float wave=waveAge>=0&&waveAge<2600?ease(waveAge/150f)*ease((2600-waveAge)/450f):0;
    float bob=wave*(float)Math.sin(waveAge*.0048f);
    e.left*=1+.15f*notice+.14f*wave;e.right*=1+.10f*notice-.66f*wave;e.dy-=.045f*wave+.016f*bob;
-   e.asym+=.014f*wave;
+   e.asym+=.014f*wave;e.dx+=.020f*wave*(float)Math.sin(waveAge*.0052f);
    // Initial surprise gives way to a clear annoyed/skeptical expression.
    if(startle>0){float recoil=ease((now-life.startleAt-260)/500f)*startle;e.left*=1-.35f*recoil;e.right*=1-.18f*recoil;e.dy+=.035f*recoil;e.asym+=.017f*recoil;}
   }else if(scene&&sceneWeight>.01f){

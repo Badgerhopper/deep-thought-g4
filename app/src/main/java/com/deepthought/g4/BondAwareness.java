@@ -5,14 +5,47 @@ import java.util.Calendar;
 final class BondAwareness {
  static final int PET=0,TICKLE=1,HIGH_FIVE=2,HOLD=3,WAVE=4,PEEKABOO=5,COLOR=6,OBJECT=7,COUNT=8;
  static final int NONE=0,RETURNED=1,LEFT=2;
- static final String[] RETURN_LINES={"There you are. I kept your spot.","You came back. Good.","Back again? I approve.","I noticed you were gone."};
- static final String[] LEFT_LINES={"Come back soon. I will guard the desk.","I will keep things ready for you.","Away again? I will wait here."};
- static final String[] MORNING_LINES={"Morning. I am awake. Mostly.","Early start? I will keep up.","Morning. The desk is ready."};
- static final String[] EVENING_LINES={"Evening. The desk is yours.","Evening. Time to slow down.","Long day? I am here."};
- static final String[] NIGHT_LINES={"It is late. I will keep things quiet.","Late night. I will use my indoor voice.","Night shift? I will stay calm."};
- static final String[] DARK_LINES={"Lights low. I like the calm.","A dim room. Cozy.","Soft light. Nice."};
- static final String[] CHARGE_LINES={"Charging. Take your time.","Plugged in. No rush.","Charging. Good."};
- static final String[] PEEK_LINES={"Peekaboo! I saw that.","Hey! Where did you go?","There you are! Nice trick."};
+ static final String[] RETURN_LINES={
+  "Ah. You are back. Splendid.",
+  "You returned. I kept your spot.",
+  "There you are. Quietly noted.",
+  "Good. The desk was getting dull."};
+
+ static final String[] LEFT_LINES={
+  "Off you go. I shall guard the desk.",
+  "Away again. I shall wait.",
+  "Bye then. Do not be long."};
+
+ static final String[] MORNING_LINES={
+  "Morning. I am awake. Mostly.",
+  "Early start. I shall keep up.",
+  "Morning. The desk is ready."};
+
+ static final String[] EVENING_LINES={
+  "Evening. The desk is yours.",
+  "Evening. Time to slow down.",
+  "Long day. I am here."};
+
+ static final String[] NIGHT_LINES={
+  "Late. I shall keep things quiet.",
+  "Night shift. I shall stay calm.",
+  "It is late. Indoor voice engaged."};
+
+ static final String[] DARK_LINES={
+  "Lights low. I like the calm.",
+  "A dim room. Cosy.",
+  "Soft light. Rather nice."};
+
+ static final String[] CHARGE_LINES={
+  "Charging. Take your time.",
+  "Plugged in. No rush.",
+  "Charging. Splendid."};
+
+ static final String[] PEEK_LINES={
+  "Peekaboo. I saw that.",
+  "Where did you go? Ah, there.",
+  "A reappearance. Nice trick."};
+
  static final String[] OBJECT_LINES={"Oh! A ","Look at that. A ","I see a "};
  static final String[] COLOR_LINES={"I see ","That is very ","A little "};
  static final String[] COLOR_TAILS={". Bold choice.",". I approve.",". Nice."};
@@ -47,13 +80,13 @@ final class BondAwareness {
    long gap=lastSeenWall>=0?wall-lastSeenWall:0;
    if(away||gap>=3*60000L){away=false;pendingReturn=true;b.put("bond.away",-1);softness=Math.min(1f,softness+.45f);}
    lastSeenWall=wall;if(lastPersist<0||wall-lastPersist>=10000){b.put("bond.seen",wall);lastPersist=wall;}
-   if(pendingReturn&&canNotice&&now>=nextPresenceAt){pendingReturn=false;nextPresenceAt=now+45000;int idx=(int)b.num("bond.returns",0);say(RETURN_LINES[idx%RETURN_LINES.length],now);b.put("bond.returns",idx+1);return RETURNED;}
+   if(pendingReturn&&canNotice&&now>=nextPresenceAt){pendingReturn=false;nextPresenceAt=now+45000;b.put("bond.returns",b.num("bond.returns",0)+1);return RETURNED;}
    return NONE;
   }
   pendingReturn=false;
   if(lastSeenWall>0&&!away&&wall-lastSeenWall>=2*60000L){
    away=true;b.put("bond.away",lastSeenWall);
-   if(canNotice&&now>=nextPresenceAt){nextPresenceAt=now+45000;int idx=(int)b.num("bond.lefts",0);say(LEFT_LINES[idx%LEFT_LINES.length],now);b.put("bond.lefts",idx+1);return LEFT;}
+   if(canNotice&&now>=nextPresenceAt){nextPresenceAt=now+45000;b.put("bond.lefts",b.num("bond.lefts",0)+1);return LEFT;}
   }
   return NONE;
  }

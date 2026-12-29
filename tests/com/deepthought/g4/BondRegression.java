@@ -27,7 +27,7 @@ public final class BondRegression {
   check(bond.presence(life,3000,wall+60000L,false,true)==BondAwareness.NONE,"brief gap is not leaving");
   check(bond.presence(life,6000,wall+180000L,false,true)==BondAwareness.LEFT,"away after two minutes");
   check(bond.presence(life,70000,wall+240000L,true,true)==BondAwareness.RETURNED,"return noticed");
-  check(bond.caption(70000).contains("back")||bond.caption(70000).contains("spot")||bond.caption(70000).contains("gone")||bond.caption(70000).contains("approve"),"return caption");
+  check(bond.caption(70000).isEmpty(),"return caption is quiet");
   BondAwareness morning=new BondAwareness();long morningWall=wall-3*3600000L;check(morning.environment(life,1000,morningWall,true,true,100,false)==1,"morning rhythm remark");
   check(morning.environment(life,2000,morningWall+10000,true,true,100,false)==0,"same window does not repeat");
   System.out.println("PASS bond touch memory, hold gesture, show-and-tell peekaboo/color, presence return, day rhythm");

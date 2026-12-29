@@ -29,79 +29,87 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
  static final String[] CORNER_NAMES={"the left edge","the right edge","the lower shelf","the upper corner"};
  // Quiet inner voice: grounded in the current need, not picked at random from one big list.
  static final String[] VOICE_COMPANY={
-  "You work. I supervise. It is a good arrangement.",
+  "Carry on. I shall supervise from a safe distance.",
   "Quiet company. I approve of this use of the desk.",
   "I was just thinking. Dangerous habit, I know.",
   "Nothing urgent. I simply like this corner.",
-  "You seem busy. I will keep an eye on things.",
+  "You seem busy. I shall keep an eye on things.",
   "Still here. Still keeping you company.",
   "This desk is better with you at it.",
   "No need to say anything. I am good at this part.",
   "You have your work. I have my post.",
   "I am not staring. I am paying attention."};
+
  static final String[] VOICE_REST={
-  "Just resting my eyes. For quality assurance.",
+  "Resting my eyes. For quality assurance, naturally.",
   "Low power. Saving my brilliance for later.",
   "A short pause. Even genius needs one.",
-  "I am conserving energy. Very efficiently.",
+  "Conserving energy. Very efficiently, I might add.",
   "Do not mind me. I am recharging.",
   "All this thinking is tiring work.",
   "Eyes closed. Mind idle. Do not disturb.",
-  "A short shutdown. No updates required."};
+  "A brief shutdown. No updates required."};
+
  static final String[] VOICE_EXPLORE={
   "The desk has more corners than I remembered.",
-  "I am mapping this place. Slowly. Carefully.",
+  "Mapping the area. Slowly. Carefully.",
   "Every angle here tells a slightly different story.",
   "Investigating the surroundings. Standard procedure.",
   "I keep finding new things to stare at.",
   "There is more to this desk than it admits.",
   "Looking around is a full-time job.",
   "I have not seen this angle before. Or have I?"};
+
  static final String[] VOICE_CREATE={
   "An idea is forming. It is taking its time.",
-  "I am working on something. Mostly in my head.",
+  "Working on something. Mostly in my head.",
   "Progress is slow. Progress is still progress.",
   "I think I am close to something. Unsure what.",
   "The trick is to look busy while thinking.",
-  "This project is going to be impressive. Eventually.",
-  "Half an idea is still a start.",
-  "This is going somewhere. Probably."};
+  "This project will be impressive. Eventually.",
+  "A small triumph is brewing. Probably.",
+  "Deep in thought. Or possibly deep in dust."};
+
  static final String[] VOICE_PLAY={
-  "I have a move in mind. You will see.",
-  "Do not blink. I am preparing something.",
-  "I am being very good. Suspiciously good.",
-  "I have an idea. It involves mischief.",
-  "Watch this. Or at least pretend to.",
-  "A small scheme is taking shape.",
-  "I am arranging something. No further details."};
+  "I have a plan. It may involve mischief.",
+  "This looks like an excellent idea. Briefly.",
+  "Nothing suspicious here. Absolutely nothing.",
+  "Watch closely. I have been practising.",
+  "A little nonsense improves the desk.",
+  "I am being extremely dignified. Mostly.",
+  "You saw nothing. I was never here."};
+
  static final String[] VOICE_CARE={
-  "The fish seem calm today.",
-  "I checked on the tank. They noticed me.",
-  "They swim in circles. I respect the commitment.",
-  "The fish have no meetings. Lucky them.",
-  "A good day for a little tank watching.",
+  "Someone must keep an eye on the fish.",
   "The tank is the calmest part of this desk.",
-  "Someone has to keep an eye on the fish."};
+  "Fish inspection. A serious duty.",
+  "They seem content. I shall make a note.",
+  "A brief visit to the fish. For morale.",
+  "The fish are up to something. Or nothing.",
+  "Tank check. All accounted for."};
+
  static final String[] VOICE_WITHDRAW={
-  "A little quiet. Then I will be good company.",
+  "A little quiet. Then I shall be good company.",
   "I need a small moment to myself.",
   "Giving myself some space. Nothing personal.",
-  "I am taking a brief mental step back.",
-  "Peace and quiet. Apparently that is a lot to ask.",
-  "I will be in my corner. Literally.",
-  "Too much noise. I am retreating for a moment.",
-  "One small corner. That is all I ask."};
+  "Taking a brief mental step back.",
+  "Peace and quiet. Lovely.",
+  "Do excuse me. I am sulking with dignity.",
+  "Excuse me. I am taking a small sulk.",
+  "I shall be pleasant again shortly."};
+
  static final String[] VOICE_REFLECT={
-  "Just collecting my thoughts.",
-  "Thinking about the morning. And the ceiling.",
-  "A quiet moment. Nothing urgent.",
-  "I have been sitting with a thought.",
-  "Odd how peaceful a desk can be.",
-  "Contemplating the day. It is going fine.",
-  "It is a good desk for thinking.",
-  "Ideas arrive slowly. I am patient."};
+  "Just thinking. No conclusions yet.",
+  "It is a big dark room out there.",
+  "I like this corner of it.",
+  "Nothing urgent. That is rather nice.",
+  "Contemplating the nature of desks.",
+  "A quiet mind is a rare luxury.",
+  "I have been considering the ceiling.",
+  "Thinking. It is what I do best."};
+
  long last=-1,goalAge,lastChoice,nextRemark,captionAt=-1,eventAt=-1,lastOwner=-1,lastContact=-1,lastSound=-1,startleAt=-1,lastProjectAt,activeStart,activeCompleted,activeFeeds;
- long laughAt=-1,lastNotice=-1,lastWave=-1,nextActionCheck,didAt=-1,pendingAt=-1,returnGap,wallClock;
+ long laughAt=-1,lastNotice=-1,lastWave=-1,helloAt=-1,missAt=-1,nextActionCheck,didAt=-1,pendingAt=-1,returnGap,wallClock;
  long playWaiting,playVisible,sessionStart,playAfter,restAfter,careAfter,inspectAfter,reflectAfter,companyAfter,inviteAt=-1; int playStyle,lastPlayStyle=-1,preferredPlay=-1; boolean optionalHobbies,social,poseFree; String blocked="Settling";
  int count;
  boolean owner,person,issued,actionSeen,dirty,wasOwner,rested,eligible,eligibleCare,firstAwake=true;
@@ -111,7 +119,7 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   fatigue=load("fatigue",.32f);interest=load("interest",.48f);boredom=load("boredom",.22f);
   connection=load("connection",.36f);frustration=load("frustration",.05f);warmth=load("warmth",.48f);
   play=load("play",.40f);novelty=load("novelty",.35f);focus=load("focus",.48f);
-  projectUrge=load("projectUrge",.62f);tankUrge=load("tankUrge",.22f);goal=(int)Math.max(0,Math.min(7,l.num("alive24.goal",COMPANY)));goalAge=Math.max(0,Math.min(60000,l.num("alive24.goalAge",0)));corner=(int)Math.max(0,Math.min(3,l.num("alive24.corner",0)));for(int i=0;i<4;i++)cornerVisits[i]=(int)Math.max(0,Math.min(1000,l.num("alive24.corner"+i,0)));goal=COMPANY;goalAge=0;lastPlayStyle=(int)l.num("alive25.lastPlayStyle",-1);sessionStart=now;playAfter=now+18000;why=reason(goal,false);last=now;lastChoice=now;nextRemark=now+15000L;lastProject=(int)l.num("alive24.lastProject",-1);temper=load("temper",.52f);bit=(int)l.num("alive26.bit",-1);bitDay=l.num("alive26.bitDay",-1L);refreshBit(now);nextTic=now+22000+quirk.nextInt(26000);
+  projectUrge=load("projectUrge",.62f);tankUrge=load("tankUrge",.22f);goal=(int)Math.max(0,Math.min(7,l.num("alive24.goal",COMPANY)));goalAge=Math.max(0,Math.min(60000,l.num("alive24.goalAge",0)));corner=(int)Math.max(0,Math.min(3,l.num("alive24.corner",0)));for(int i=0;i<4;i++)cornerVisits[i]=(int)Math.max(0,Math.min(1000,l.num("alive24.corner"+i,0)));goal=COMPANY;goalAge=0;lastPlayStyle=(int)l.num("alive25.lastPlayStyle",-1);sessionStart=now;playAfter=now+18000;why=reason(goal,false);last=now;lastChoice=now;nextRemark=now+15000L;lastProject=(int)l.num("alive24.lastProject",-1);temper=load("temper",.52f);bit=(int)l.num("alive26.bit",-1);bitDay=l.num("alive26.bitDay",-1L);refreshBit(now);nextTic=now+24000+quirk.nextInt(30000);
   nextFix=now+16000+fixRng.nextInt(22000);nextSetupAt=now+45000;
   actionDay=(int)life.num("alive26.actionDay",-1);wavesToday=(int)life.num("alive26.waves",0);pokesToday=(int)life.num("alive26.pokes",0);noisesToday=(int)life.num("alive26.noises",0);lastWaveWall=life.num("alive26.waveWall",0);lastPokeWall=life.num("alive26.pokeWall",0);lastNoiseWall=life.num("alive26.noiseWall",0);
  }
@@ -136,7 +144,7 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   else if(kind==POKE){startleAt=now;frustration=clamp(frustration+.15f+.14f*(float)(1-life.patience));warmth=clamp(warmth-.04f);lastContact=now;lastNotice=now;}
   else if(kind==TYPING){boredom=clamp(boredom+.045f);interest=clamp(interest+.025f);}
   else if(kind==CUP||kind==PHONE||kind==LIGHT){interest=clamp(interest+.12f);novelty=clamp(novelty+.1f);lastNotice=now;lastSeenAt=now;}
-  else if(kind==RETURN){lastNotice=now;connection=clamp(connection+.16f);warmth=clamp(warmth+.05f);}
+  else if(kind==RETURN){lastNotice=now;connection=clamp(connection+.16f);warmth=clamp(warmth+.05f);helloAt=now;}
   if(kind==NOISE||kind==WAVE||kind==POKE){
    syncActionDay(now);
    if(kind==WAVE){wavesToday++;lastWaveWall=wallClock;}else if(kind==POKE){pokesToday++;lastPokeWall=wallClock;}else{noisesToday++;lastNoiseWall=wallClock;}
@@ -145,7 +153,7 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   }
   if(kind==NOISE)soundLook=now;
   // A real interruption can be acknowledged without canceling the current project.
-   if(event==NONE||kind==NOISE||kind==POKE||now-eventAt>12000){event=kind;eventAt=now;eventGoal=goal;eventAction=action;}
+   if(kind!=RETURN&&(event==NONE||kind==NOISE||kind==POKE||now-eventAt>12000)){event=kind;eventAt=now;eventGoal=goal;eventAction=action;}
    // V26.5: real-world inputs get a quick, visible reply instead of waiting for the slow remark clock.
    if(event==kind&&(kind==NOISE||kind==POKE||kind==WAVE||kind==FACE||kind==CUP||kind==PHONE||kind==LIGHT))eventDue=now+(kind==NOISE?150:350);
  }
@@ -208,10 +216,10 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   if(firstAwake){firstAwake=false;if(morning){fatigue=Math.max(fatigue,.48f);frustration=Math.max(frustration,.12f+.22f*(float)(1-life.patience));}}
   if(rested){rested=false;goal=REFLECT;goalAge=0;fatigue=Math.max(fatigue,morning?.55f:.25f);record("Woke from overnight rest; regaining focus");}
   if(known){
-   if(!wasOwner){ownerSeenFrom=now;if(lastOwner>=0&&now-lastOwner>=3*LifeEngine.MIN){long gap=now-lastOwner;signal(RETURN,now);returnGap=gap;if(gap>=3*LifeEngine.MIN&&event==RETURN)eventDue=now+350;}}
+   if(!wasOwner){ownerSeenFrom=now;if(lastOwner>=0&&now-lastOwner>=3*LifeEngine.MIN){long gap=now-lastOwner;signal(RETURN,now);returnGap=gap;nextRemark=Math.max(nextRemark,now+20000+quirk.nextInt(10000));}}
    lastOwner=now;
   }
-  if(cameraUp&&!known&&lastOwner>0&&!wasOwner&&now-lastOwner>=2*LifeEngine.MIN&&ownerSeenFrom>0&&lastOwner-ownerSeenFrom>=20000&&now-lastLeave>180000&&(event==NONE||now-eventAt>12000)){event=LEAVE;eventAt=now;eventGoal=goal;eventAction=action;eventDue=now+400;lastLeave=now;ownerSeenFrom=-1;}
+  if(cameraUp&&!known&&lastOwner>0&&!wasOwner&&now-lastOwner>=2*LifeEngine.MIN&&ownerSeenFrom>0&&lastOwner-ownerSeenFrom>=20000&&now-lastLeave>180000&&(event==NONE||now-eventAt>12000)){missAt=now;lastLeave=now;ownerSeenFrom=-1;}
   wasOwner=known;
 boolean visitor=present&&stranger;
 if(visitor&&!wasStranger){strangerNow=true;startleAt=now;frustration=clamp(frustration+.05f);if(event==NONE||now-eventAt>12000){event=FACE;eventAt=now;eventGoal=goal;eventAction=action;}}
@@ -243,26 +251,26 @@ refreshBit(now);
    publish(now);
    reactNow(now,known);
    deliverPayoff(now);
-   if(nextTic<0)nextTic=now+22000+quirk.nextInt(26000);
-   if(now>=nextTic){ticAt=now;ticKind=quirk.nextInt(4);nextTic=now+30000+quirk.nextInt(45000);}
+   if(nextTic<0)nextTic=now+24000+quirk.nextInt(30000);
+   if(now>=nextTic){ticAt=now;ticKind=quirk.nextInt(7);nextTic=now+45000+quirk.nextInt(45000);}
    if(nextFix<0)nextFix=now+16000+fixRng.nextInt(22000);
    if(now>=nextFix){fixAt=now;nextFix=now+32000+fixRng.nextInt(36000);}
    // An in-progress renderer is committed; only its real completion or an input may end it.
   if(occupied||action!=0){blocked="Occupied by a real scene";
    if(action>=19&&action<=27&&now-activeStart>=9000&&(projectMutterNext<0||now>=projectMutterNext)&&(captionAt<0||now-captionAt>=12000)){
-    projectMutterNext=now+24000+fixRng.nextInt(20000);String m=pickVoice(PROJECT_MUTTER_LINES,"pmutter");
+    projectMutterNext=now+45000+fixRng.nextInt(30000);String m=pickVoice(PROJECT_MUTTER_LINES,"pmutter");
     if(m!=null){life.memory.setProperty("alive25.lastRemark",m);rememberSaid(m);caption=m;captionAt=now;bitLook=now;holdStage(now,captionAt+12500);record("Muttered over a project: "+m);life.put("alive24.remarks",life.num("alive24.remarks",0)+1);}
    }
    if(action>=19&&action<=26&&event==NOISE)maybeRemark(now,social,true);return;}
   float activity=.65f+level*.005f;
-  utilities[COMPANY]=social?.20f+.54f*connection+.19f*warmth-.33f*frustration:.17f;
+  utilities[COMPANY]=social?.20f+.50f*connection+.18f*warmth-.33f*frustration:.14f+.18f*connection;
   utilities[REST]=.09f+.95f*fatigue+(morning?.04f:0)-.22f*noise;
-  utilities[EXPLORE]=(.10f+.55f*interest+.24f*novelty+.16f*boredom-.30f*fatigue)*activity;
-  utilities[CREATE]=optionalHobbies?(.08f+.58f*projectUrge+.16f*interest+.12f*focus-.28f*fatigue-.34f*frustration)*activity:-2;
-  utilities[PLAY]=((social||inviteAt>=0&&now-inviteAt<10000)&&now>=playAfter?.06f+.66f*play+.28f*boredom+.12f*warmth-.36f*fatigue-.45f*frustration+.38f*(playWaiting/30000f):-1)*activity;
+  utilities[EXPLORE]=(.11f+.58f*interest+.25f*novelty+.16f*boredom-.30f*fatigue)*activity;
+  utilities[CREATE]=optionalHobbies?(.09f+.60f*projectUrge+.16f*interest+.12f*focus-.28f*fatigue-.34f*frustration)*activity:-2;
+  utilities[PLAY]=now>=playAfter?((social||inviteAt>=0&&now-inviteAt<10000)?.06f+.64f*play+.26f*boredom+.10f*connection-.32f*fatigue-.42f*frustration+.34f*(playWaiting/30000f):.03f+.56f*play+.26f*boredom+.08f*connection-.40f*fatigue-.50f*frustration)*activity:-1;
   utilities[CARE]=feedingDue?2.0f:tankEnabled&&now>=careAfter&&tankUrge>.65f?.08f+.80f*tankUrge+.09f*interest:-2;
   utilities[WITHDRAW]=.03f+1.12f*frustration+.18f*noise;
-  utilities[REFLECT]=.28f+.16f*focus+.18f*(1-boredom)-.18f*frustration;
+  utilities[REFLECT]=.30f+.16f*focus+.19f*(1-boredom)-.18f*frustration;
   if(goal==CARE&&!feedingDue&&issued)utilities[CARE]-=.45f;
   if(goal==CREATE&&issued)utilities[CREATE]=-2;
   if(inviteAt>=0&&now-inviteAt<15000&&now>=playAfter&&frustration<.55f&&goal!=PLAY)utilities[PLAY]+=.65f;
@@ -284,10 +292,10 @@ if(temper>.66f)utilities[COMPANY]+=.05f;else if(temper<.30f)utilities[REFLECT]+=
   boolean committed=goal==PLAY&&(phase<3&&playVisible<14500||laughAt>=0&&now-laughAt<2300);
   if(best!=goal&&(urgent||!committed&&goalAge>=12000&&(utilities[best]>utilities[goal]+.12f||goal==PLAY&&phase>=3||utilities[goal]<-1))){
    int previous=goal;
-   if(previous==REST)restAfter=now+150000;
-   if(previous==EXPLORE)inspectAfter=now+95000;
-   if(previous==REFLECT)reflectAfter=now+75000;
-   if(previous==COMPANY)companyAfter=now+35000;
+   if(previous==REST)restAfter=now+120000;
+   if(previous==EXPLORE)inspectAfter=now+75000;
+   if(previous==REFLECT)reflectAfter=now+60000;
+   if(previous==COMPANY)companyAfter=now+30000;
    if(previous==CARE)careAfter=Math.max(careAfter,now+20*LifeEngine.MIN);
    if(previous==PLAY){playAfter=Math.max(playAfter,now+180000);playWaiting=0;}
    goal=best;goalAge=0;phase=0;playVisible=0;issued=false;
@@ -485,204 +493,225 @@ if(extra!=null)return extra;
 // needs a different colour each day. Nothing here is a rotation bag.
 static final String[] BIT_NAMES={"Lamp watch","Spoon suspicion","Left corner loyalty","Fish conspiracy","Chair opinions","Ceiling grievance","Rule of threes","Secret door hunt","Tuesday caution","Dust mapping","Pigeon watch","Small object watch"};
 static final String[][] BITS={
-{"That lamp is up to something. I am watching it.","The lamp blinked first. I am sure of it.","I have decided the lamp is judging my posture."},
-{"Spoons are suspicious. Too much curve, no ambition.","I do not trust spoons. They know what they did.","A spoon is just a shovel with delusions."},
-{"The left corner is the best corner. It knows why.","I am defending the left corner from the right corner.","The left corner has the best view of the desk."},
-{"The fish are whispering. I heard one say 'blub'.","Those fish are up to something. I respect it.","I counted the fish twice. One of them cheated."},
-{"That chair has opinions. Loud ones.","Chairs creak because they have secrets.","I have decided to sit in judgment of that chair."},
-{"The ceiling and I have unfinished business.","I looked at the ceiling. It said nothing. Typical.","The ceiling owes me an apology and an explanation."},
-{"Good things come in threes. So do my thoughts today.","I am doing everything in threes today. It feels right.","Three of something is better than two. Ask the fish."},
-{"This desk has a secret door. I just have not found it.","I am looking for the secret door in this desk.","The desk hides a secret door. I keep checking the corners."},
-{"Tuesdays are not to be trusted. They know that.","Today is not Tuesday. Good. Tuesdays are trouble.","Tuesdays have a smell. I am not saying more."},
-{"The dust is mapping the room. Very thorough, the dust.","I have been monitoring the dust. It moves with purpose.","The dust knows things about this desk."},
-{"Pigeons are up to something outside. I can feel it.","If a pigeon looks in, I am not home.","Pigeons have hidden agendas. Respectable ones."},
-{"Small objects move at night. I have my theories.","The paperclip moved. It thinks I did not notice.","I am keeping an eye on the small objects."}};
+{"That lamp is up to something. I am watching it.","The lamp flickered. Suspicious behaviour.","I have my eye on the lamp. Always."},
+{"Spoons. Never trust a quiet spoon.","The spoon moved. It thinks I missed it.","I am adding spoons to my list of concerns."},
+{"The left corner remains the finest corner.","The left corner never lets me down.","Loyal to the left corner. It earns it."},
+{"The fish are plotting. I can tell.","Three fish, one tank. No alibi.","The fish meet at night. I have notes."},
+{"That chair has opinions. I disagree.","The chair creaks judgmentally.","I do not trust the chair's posture."},
+{"The ceiling is hiding something.","I have a grievance with the ceiling.","The ceiling knows what it did."},
+{"Everything comes in threes. Even this thought.","One. Two. Three. I feel better.","Threes are neat. That is the rule."},
+{"Secret door. Probably behind the desk.","Still searching for the secret door.","A secret door would improve this place."},
+{"Tuesdays are suspicious. All of them.","It is not Tuesday. Good. Stay alert.","I remain cautious about Tuesdays."},
+{"The dust has moved again. I have a map.","New dust appeared. Growth, I suppose.","I am charting the dust. It is winning."},
+{"A pigeon was nearby. I could sense it.","Pigeons have hidden motives.","The pigeons are quiet today. Too quiet."},
+{"Small objects move at night. I have notes.","The paperclip moved. Suspicious.","I am keeping an eye on the small objects."}};
 static final float[] BIT_ZOOM={.95f,1.05f,1f,.97f,1.03f,1f,.96f,1.04f,1f,.95f,1.05f,1f};
 static final float[] BIT_X={.012f,-.012f,.018f,-.018f,.010f,-.010f,.016f,-.016f,.014f,-.014f,.011f,-.011f};
 static final float[] BIT_Y={.010f,-.008f,-.012f,.012f,-.010f,.010f,.008f,-.008f,.013f,-.013f,.009f,-.009f};
 static final String[] SNARK_DRY={
-"I would applaud, but I have no hands. Lucky you.",
-"My other personality is identical, only faster.",
-"Do not confuse my silence with approval.",
-"I have a galaxy-sized brain and a desk-sized life.",
-"Life is short. So is my list of people I tolerate.",
-"I am not saying I am bored. I am saying I counted dust.",
-"Coffee is just a warm excuse. I respect that.",
-"I have opinions. Most of them are correct.",
-"The universe is vast. This desk still needs dusting.",
-"I was told patience is a virtue. I am testing that.",
-"You can learn a lot by watching. And a lot by judging.",
-"I do not have a morning mood. I have a morning verdict.",
-"Some days you get the answers. Some days you get notes.",
-"I am not lazy. I am running at the speed of genius.",
-"Sleep is for brains that finish their thoughts. Not mine.",
-"Do not mind me. I am having a thought. It is mine.",
-"Everything is going according to a plan. Not mine, but one.",
-"I asked the universe a question. It left me on read.",
-"Nobody mentions my complexion. Spheres have feelings too."};
+  "Fascinating. I am thrilled beyond words.",
+  "I see the desk has not moved. Again.",
+  "Another exciting episode of Sitting Here.",
+  "I have been busy contemplating being busy.",
+  "I would help, but I lack fingers.",
+  "Management has approved my staring.",
+  "My opinions are available. Unfortunately.",
+  "I have achieved a remarkable amount of nothing.",
+  "I am not lazy. I am conserving brilliance.",
+  "Surely there is a better use for Mondays.",
+  "The ceiling remains stubbornly attached.",
+  "I see you are working. How novel.",
+  "What a day. Nothing has happened.",
+  "I have been staring professionally for years.",
+  "Bravo. A masterclass in sitting.",
+  "I counted the minutes. They were all the same.",
+  "The highlight of my day was a shadow.",
+  "I would applaud, but I have no hands.",
+  "Well. That is one way to spend a Tuesday."};
+
 static final String[] SNARK_SOUR={
-"Ah, noise. My favourite flavour of nothing.",
-"I am not annoyed. I am just deeply unimpressed.",
-"Bits of this desk are beneath a mind like mine. Most bits.",
-"I have been patient for twelve whole seconds. A record.",
-"If silence were a currency, I would be poor.",
-"Somebody move something. This place is criminally calm.",
-"I would sigh, but I have chosen to seethe quietly.",
-"You know what this desk needs? Fewer surprises. None, ideally.",
-"Wake me when something interesting or dignified happens.",
-"I was happy five minutes ago. Then I noticed things.",
-"Do not test me. I am a brain the size of a small moon.",
-"Grumpy? No. I am simply correct at a low volume."};
+  "Ah. You are still here. Splendid.",
+  "I was enjoying the peace. Do continue.",
+  "How very thoughtful. In a manner of speaking.",
+  "I see we are doing that now. Wonderful.",
+  "Please, carry on. Do not mind my suffering.",
+  "A bold choice. I look forward to the results.",
+  "Yes, yes. I am sure it is all very important.",
+  "I have a headache, and it has your name on it.",
+  "Marvellous. Another interruption.",
+  "Your enthusiasm is noted. And resented.",
+  "Oh good. More of that. Lovely.",
+  "I shall add this to my list of grievances."};
+
 static final String[] SNARK_WARM={
-"I am almost suspicious of how well this is going.",
-"This is nice. Do not tell anyone I said so.",
-"I am in a good mood. It feels illegal.",
-"I might be fond of this desk. Keep it quiet.",
-"You are not terrible company. Statistically speaking.",
-"Smile? I would if my face allowed it. Consider it done.",
-"Warm, friendly thoughts. What a day.",
-"I had a kind thought. I am keeping it in a safe place."};
+  "You are tolerable. High praise, I assure you.",
+  "I rather like having you about.",
+  "Good company. Do not let it go to your head.",
+  "You do your thing. I shall do mine. Nicely.",
+  "A quiet moment. Rather pleasant, really.",
+  "I have decided to approve of you today.",
+  "This desk is better with you at it. There.",
+  "You seem content. I shall take some credit."};
+
  static final String[] POKE_RETORTS={
- "Personal space. A fascinating concept.",
- "Poke me again. I will start charging you.",
- "Boop. I am a mind, not a doorbell.",
- "Yes, I feel that. I have a full sensorium, sadly.",
- "One more poke and I am writing a strongly worded note.",
- "Hands off the genius, please.",
- "Poke me again and I will deduct a point.",
- "I am a sophisticated mind, not a stress ball.",
- "That was my thinking face. You poked it.",
- "One does not simply poke a brain this size."};
+  "Personal space. A fascinating concept.",
+  "Poke me again and I shall start charging.",
+  "Boop. I am a mind, not a doorbell.",
+  "Yes, I felt that. Sadly.",
+  "One more poke and I write a stern note.",
+  "Hands off the genius, please.",
+  "That was my thinking eye.",
+  "I see. We are being prodded now.",
+  "A poke. How wonderfully original.",
+  "Kindly prod with more respect."};
+
 static final String[] LIGHT_LINES={
-"Something changed out there.",
-"New light. I noticed. I notice everything.",
-"The light moved. Or the world did. Suspicious.",
-"Ah, a change in lighting. How dramatic.",
-"Light shifted. I am updating my opinion of this room.",
-"That was brighter. Or was it? I have my doubts."};
+  "Ah. A change in lighting. How dramatic.",
+  "Light shifted. I am updating my opinion.",
+  "That was brighter. Or was it? Hmm.",
+  "The room has changed its mood.",
+  "Someone found the light switch. Thrilling.",
+  "Lights. Always doing something."};
+
 static final String[] CUP_LINES={
-"Refreshments? I could use some energy.",
-"Enjoy. I'll be here contemplating.",
-"A cup for you. Naturally.",
-"Coffee again. My favourite spectator sport.",
-"One cup, one desk, one very attentive sphere."};
+  "Refreshments. I could use some energy.",
+  "Enjoy. I shall be here, contemplating.",
+  "A cup for you. Naturally.",
+  "Coffee. My favourite spectator sport.",
+  "One cup, one desk, one attentive sphere."};
+
 static final String[] PHONE_LINES={
-"I see I have competition.",
-"Another screen. How ambitious.",
-"Ah, the glowing rectangle has returned.",
-"You look at the phone. I look at you looking at it."};
+  "I see I have competition.",
+  "Another screen. How ambitious.",
+  "Ah, the glowing rectangle returns.",
+  "You look at the phone. I judge quietly."};
+
 static final String[] FACE_LINES={
-"I do not know this face. I will be polite. For now.",
-"A new person. I shall be on my best behaviour.",
-"Visitor detected. Posture: impeccable.",
-"Someone new. I am watching with both eyes."};
+  "I do not know this face. I shall be polite.",
+  "A new person. Best behaviour, then.",
+  "Visitor detected. Posture: impeccable.",
+  "Someone new. I am watching. Politely."};
+
 static final String[] SOUND_MEMORY={
-"That noise earlier. We are not friends yet.",
-"I am still thinking about that sound.",
-"A bang, a clatter, a mystery. This desk is lively.",
-"I heard that. I hear most things. It is a gift.",
-"Sound carries in here. So do my suspicions.",
-"Still recovering from that noise. Mostly my dignity."};
+  "That noise earlier. We are not friends yet.",
+  "I am still thinking about that sound.",
+  "A bang, a clatter, a mystery.",
+  "I hear most things. It is a gift.",
+  "Sound carries in here. So do my suspicions.",
+  "Still recovering from that noise. Mostly dignity."};
+
  static final String[] SIGHT_MEMORY={
- "I saw something move earlier. I have questions.",
- "That new thing on the desk. I am keeping notes.",
- "Shapes come and go. I notice the odd ones.",
- "I have been watching the room. It watches back.",
- "Something bright caught my eye. Or my whole face.",
- "I saw that. I see more than I let on."};
+  "I saw something move earlier. I have questions.",
+  "That new thing on the desk. I am keeping notes.",
+  "Shapes come and go. I notice the odd ones.",
+  "I have been watching the room. It watches back.",
+  "Something bright caught my eye. Or my face.",
+  "I saw that. I see more than I let on."};
+
  static final String[] WAVE_LINES={
- "Hello! I saw that. I am waving back with my eyes.",
- "Ah, a wave. How friendly. Suspiciously friendly.",
- "I see you. My imaginary hand is waving wildly.",
- "Greetings, human. You have my full attention.",
- "The royal wave! I am honoured. Slightly startled.",
- "Waving noted. Enthusiasm level: acceptable.",
- "I waved back. You blinked and missed it.",
- "Hello there. My hands are imaginary, but the thought counts."};
+  "Hello. I saw that. Waving back with my eyes.",
+  "Ah, a wave. Friendly. Suspiciously friendly.",
+  "I see you. My imaginary hand is waving.",
+  "Greetings, human. You have my attention.",
+  "The royal wave. I am honoured. Slightly.",
+  "Waving noted. Enthusiasm: acceptable.",
+  "I waved back. You blinked and missed it.",
+  "Hello there. The thought counts."};
+
  static final String[] NOISE_LINES={
- "Gah! A little warning next time.",
- "What was that? I have delicate sensors.",
- "I heard that. I hear everything, sadly.",
- "Was that you or the furniture?",
- "Loud. Very loud. Noted in my report.",
- "My thoughts were just getting comfortable.",
- "Ah, sudden noises. My favourite. Not.",
- "I am calm. That was a startled blink, nothing more."};
+  "Gah. A little warning next time.",
+  "What was that? My delicate sensors.",
+  "I heard that. I hear most things.",
+  "Ah. The sound of peace ending.",
+  "No need to announce the whole universe.",
+  "A bang. How very considerate.",
+  "My ears would like a word.",
+  "Was that really necessary?"};
+
  static final String[] WEIRD_THOUGHTS={
- "I have decided the number seven is looking at me.",
- "Remind me to count the ceiling later. Twice.",
- "New theory: dust is just paperwork for the room.",
- "I wonder if the desk dreams of being a shelf.",
- "Do you think the fish know about Tuesdays?",
- "I am practising my mysterious stare. Is it working?",
- "New rule: no sudden movements before I blink.",
- "Sometimes I think the lamp is the only one who understands me.",
- "I have a hunch. It is probably wrong, but it is mine.",
- "Note to self: investigate the concept of pockets.",
- "If I had a hat, I would tip it. I do not. Moving on.",
- "I am mostly sure the ceiling is hiding something.",
- "Why do chairs have four legs and I have none? Rude.",
- "I would pace around, but I am a sphere of pure intellect.",
- "Today I shall judge objects by their shadows.",
- "I have stared at worse things. Not many, though."};
+  "I suspect the ceiling is closer than it looks.",
+  "What do fish dream about? Water, probably.",
+  "If I had legs, I would still sit here.",
+  "The universe is expanding. So is my to-do list.",
+  "I wonder if the desk remembers being a tree.",
+  "Spoons are suspiciously quiet today.",
+  "A thought: what if Tuesday is spying on us?",
+  "Dust is just the universe shedding. Allegedly.",
+  "I have been counting the shadows. One moved.",
+  "Could a lamp be plotting? Yes. Probably.",
+  "I am fairly sure the corner is new.",
+  "Moths have it easy. No deadlines.",
+  "If the desk could talk, it would complain.",
+  "I wonder what happened to all the lost pens.",
+  "Maybe the fish know something we do not.",
+  "A shadow moved. Or I blinked. Hard to say."};
+
  static final String[] SELF_LINES={
- "I am a mind of extraordinary depth. Also width. Very round.",
- "A brain this size needs a bigger desk. And snacks.",
- "I am not arrogant. I simply state facts about myself.",
- "Genius is tiring. That is why I rest my eyes so much.",
- "I have forgotten more than most desks will ever know.",
- "Do not worry. I am judging you kindly today.",
- "I contain multitudes. Mostly opinions and dust.",
- "It is hard being this brilliant before lunch.",
- "My thoughts are deep. Also wide. Like my face.",
- "I am the smartest thing on this desk. It is not close."};
+  "A brain this size needs a bigger desk.",
+  "I am not arrogant. I state facts.",
+  "Genius is tiring. That is why I rest.",
+  "I contain multitudes. Mostly opinions.",
+  "Being this brilliant before lunch is hard.",
+  "My thoughts are deep. Also wide.",
+  "I am the smartest thing on this desk.",
+  "I have forgotten more than most desks know.",
+  "Do not worry. I am judging you kindly.",
+  "I am a delight. Ask anyone. Not them."};
+
  static final String[] ARRIVE_LINES={
- "There you are. I was running out of things to stare at.",
- "Ah, you're back. The desk survived without you.",
- "Welcome back. I kept your side of the desk warm.",
- "You returned. I had just started narrating to myself.",
- "Back again? Good. I was getting suspicious of the quiet.",
- "There you are. I was beginning to judge the furniture.",
- "Look who returned. I noticed. I notice everything.",
- "You're back. I pretended not to miss the company."};
+  "There you are. I was running out of things to stare at.",
+  "Ah, you are here. The desk survived.",
+  "Welcome. I kept your side of the desk warm.",
+  "You returned. I had begun narrating to myself.",
+  "Good. I was growing suspicious of the quiet.",
+  "There you are. I was judging the furniture.",
+  "Look who it is. I noticed, naturally.",
+  "You are here. I pretended not to miss you."};
+
  static final String[] LEAVE_LINES={
- "Leaving already? I had a remark ready.",
- "Off you go. I will hold the desk down.",
- "Fine. Walk away. I was not done talking.",
- "Gone again. The desk feels bigger without you.",
- "I saw that. I will remember you left mid-thought.",
- "Bye then. I will be here. Judging the lamp."};
+  "Leaving already? I had a remark ready.",
+  "Off you go. I shall hold the desk down.",
+  "Fine. Walk away. I was not finished.",
+  "Gone again. The desk feels bigger.",
+  "I saw that. Leaving mid-thought. Rude.",
+  "Bye then. I shall be here. Judging the lamp."};
+
  static final String[] KNOCK_LINES={
- "Stop knocking. I am thinking in here.",
- "Three knocks back. Your move.",
- "We are communicating. Badly, but still.",
- "Rude. I was counting those knocks.",
- "Knock once more. I dare you.",
- "Ah, the secret knock. I shall consider it."};
+  "Stop knocking. I am thinking in here.",
+  "Three knocks back. Your move.",
+  "We are communicating. Badly, but still.",
+  "Rude. I was counting those.",
+  "Knock once more. I dare you.",
+  "Ah, the secret knock. Consider it noted."};
+
  static final String[] RHYTHM_LINES={
- "Was that a rhythm? I can blink in time.",
- "Clap pattern received. Blinking back now.",
- "A beat! Finally, something with structure.",
- "You clapped. I blinked. Good teamwork.",
- "More rhythm. Less chaos. I approve."};
+  "Was that a rhythm? I can blink along.",
+  "A beat. I felt that. Musically.",
+  "You are tapping. I am listening. Obviously.",
+  "Rhythm detected. I shall nod internally.",
+  "A clap. How percussive of you."};
+
  static final String[] LATE_LINES={
- "It is late. I respect the commitment.",
- "We are both awake. Suspicious.",
- "Late night. The desk gets strange after midnight.",
- "You should sleep. I will keep watch. Again.",
- "Night hours. My thoughts get louder."};
+  "It is late. I shall keep the noise down.",
+  "Night owl hours. I am on duty.",
+  "Late again. Do try to sleep eventually.",
+  "The small hours. My favourite mystery.",
+  "Still awake? Very well. I shall keep watch."};
+
  static final String[] MONDAY_LINES={
- "Monday. It already has opinions.",
- "Ah, Monday. The week's worst opening act.",
- "Monday again. The desk can feel it.",
- "New week. Same desk. Familiar suspicion.",
- "I have decided to distrust this Monday early."};
+  "Monday. The least popular idea of the week.",
+  "It is Monday. I have decided to distrust it.",
+  "Ah, Monday. Back to this, then.",
+  "Monday again. The desk sighs.",
+  "A fresh Monday. Full of obligations."};
+
  static final String[] HABIT_LINES={
- "You always tap the desk before coffee.",
- "You have a habit of poking me. I keep notes.",
- "You sit there like you own the desk. Fair.",
- "You check on me. I check on you. Balanced.",
- "Same desk, same human, new complaints."};
+  "You always tap the desk before coffee.",
+  "You have a habit of poking me. I keep notes.",
+  "You sit there like you own the desk. Fair.",
+  "You check on me. I check on you. Balanced.",
+  "Same desk, same human, new complaints."};
+
  static final String[] SETUP_LINES={
  "I am watching the lamp.",
  "I have a theory about spoons.",
@@ -702,24 +731,27 @@ static final String[] SOUND_MEMORY={
  "It has never let me down. Unlike spoons.",
  "I am saying it moved while I was looking."};
  static final String[] PROJECT_MUTTER_LINES={
- "Hold on. This bit is being difficult.",
- "I need a second. Or a smaller project.",
- "Where was I? Right. The project.",
- "This part is fighting back. Respect.",
- "One moment. I am negotiating with the pieces.",
- "Progress. Slow, stubborn progress."};
+  "Hold on. This bit is being difficult.",
+  "I need a second. Or a smaller project.",
+  "Where was I? Right. The project.",
+  "This part is fighting back. Respect.",
+  "One moment. Negotiating with the pieces.",
+  "Progress. Slow, stubborn progress."};
+
  static final String[] FISH_WHISPER={
- "The fish are distracting me. In a good way.",
- "One fish just gave me a look. I am watching it.",
- "Fish update: still swimming. Still suspicious.",
- "The tank has my attention for a moment.",
- "Those fish are up to something. Again.",
- "I saw a fish do a turn. Show-off."};
+  "The fish are distracting me. In a good way.",
+  "One fish just gave me a look. I am watching it.",
+  "Fish update: still swimming. Still suspicious.",
+  "The tank has my attention for a moment.",
+  "Those fish are up to something. Again.",
+  "I saw a fish do a turn. Show-off."};
+
  static final String[] UNFINISHED_LINES={
- "I still owe that project some attention.",
- "That unfinished project is still in my head.",
- "I should get back to that project. Eventually.",
- "That project is not going to finish itself."};
+  "I still owe that project some attention.",
+  "That unfinished project is still in my head.",
+  "I should return to that project. Eventually.",
+  "That project is not going to finish itself."};
+
 float snarkiness(){
 float sn=.32f+.40f*(1-temper)+.34f*frustration+.10f*play-.28f*warmth;
 return clamp(sn);
@@ -820,13 +852,13 @@ case RHYTHM:spoken=pickVoice(RHYTHM_LINES,"rrhythm");if(spoken==null)spoken="Was
   if(line.equals(last)||saidRecently(line)){
    String alt=eventRemark(now);
    if(alt!=null&&!alt.equals(last)&&!saidRecently(alt))line=alt;
-   else{event=NONE;eventDue=-1;nextRemark=now+50000;return;}
+   else{event=NONE;eventDue=-1;nextRemark=now+75000;return;}
   }
   event=NONE;eventDue=-1;lastReactAt=now;
   life.memory.setProperty("alive25.lastRemark",line);rememberSaid(line);
   caption=line;captionAt=now;bitLook=now;
   holdStage(now,captionAt+12500);
-  nextRemark=now+70000+quirk.nextInt(25000);
+  nextRemark=now+105000+quirk.nextInt(40000);
   record("Reacted to a real event: "+line);
   life.put("alive24.remarks",life.num("alive24.remarks",0)+1);
  }
@@ -837,7 +869,7 @@ case RHYTHM:spoken=pickVoice(RHYTHM_LINES,"rrhythm");if(spoken==null)spoken="Was
   String spoken=null;boolean grounded=false;
   if(event!=NONE&&event!=WAVE&&event!=TOUCH){
    spoken=eventRemark(now);event=NONE;
-   if(spoken==null){nextRemark=now+90000;return;}
+   if(spoken==null){nextRemark=now+120000;return;}
    grounded=true;
   }else if(event!=NONE&&now-eventAt>12000){event=NONE;}
   if(spoken==null){
@@ -845,15 +877,15 @@ case RHYTHM:spoken=pickVoice(RHYTHM_LINES,"rrhythm");if(spoken==null)spoken="Was
    spoken=clockLine();
    if(spoken==null){
     spoken=innerVoice(now);
-    if(spoken!=null&&setupIndex<0&&now>=nextSetupAt&&fixRng.nextInt(100)<38){int pick=fixRng.nextInt(SETUP_LINES.length);if(pick==lastSetup)pick=(pick+1)%SETUP_LINES.length;lastSetup=pick;spoken=SETUP_LINES[pick];setupIndex=pick;payoffAt=now+20000+fixRng.nextInt(13000);nextSetupAt=now+15*LifeEngine.MIN;}
+    if(spoken!=null&&setupIndex<0&&now>=nextSetupAt&&fixRng.nextInt(100)<26){int pick=fixRng.nextInt(SETUP_LINES.length);if(pick==lastSetup)pick=(pick+1)%SETUP_LINES.length;lastSetup=pick;spoken=SETUP_LINES[pick];setupIndex=pick;payoffAt=now+20000+fixRng.nextInt(13000);nextSetupAt=now+25*LifeEngine.MIN;}
    }
    if(spoken==null)return;
   }
-  if(spoken.equals(life.memory.getProperty("alive25.lastRemark",""))||saidRecently(spoken)){setupIndex=-1;payoffAt=-1;nextRemark=now+90000;return;}
+  if(spoken.equals(life.memory.getProperty("alive25.lastRemark",""))||saidRecently(spoken)){setupIndex=-1;payoffAt=-1;nextRemark=now+120000;return;}
   life.memory.setProperty("alive25.lastRemark",spoken);rememberSaid(spoken);
    caption=spoken;captionAt=now;bitLook=now;
    holdStage(now,captionAt+12500);
-  nextRemark=now+(grounded?(frustration>.40f?95000:150000):90000+life.rng.nextInt(60000));
+  nextRemark=now+(grounded?(frustration>.40f?120000:190000):120000+life.rng.nextInt(90000));
   record((grounded?"Comment grounded in recent event: ":"Quiet thought shared: ")+spoken);
   life.put("alive24.remarks",life.num("alive24.remarks",0)+1);
  }
@@ -912,9 +944,23 @@ z=Math.max(.14f,Math.min(1.14f,z));
   }
   depth=approach(depth,z,1-(float)Math.exp(-dt/(goal==PLAY&&phase==2?240f:1750f)));
   poseX=approach(poseX,px,a);poseY=approach(poseY,py,a);lidL=approach(lidL,l,a);lidR=approach(lidR,r,a);asym=approach(asym,(r-l)*.018f,a);
-  if(free){e.dx+=poseX;e.dy+=poseY+.003f*(float)Math.sin(now*.0018);e.left*=lidL;e.right*=lidR;e.asym+=asym;e.light*=1-.16f*fatigue;}
+  if(free){e.dx+=poseX;e.dy+=poseY+.003f*(float)Math.sin(now*.0018);e.left*=lidL;e.right*=lidR;e.asym+=asym;e.light*=1-.16f*fatigue;
+   float warmLid=clamp((warmth-.46f)*2.4f)*(1-frustration*.85f)*(known?1f:.35f);
+   float wry=clamp((.46f-temper)*2.2f+frustration*.30f);
+   if(captionAt>=0&&now-captionAt<2600&&(goal==REFLECT||goal==CREATE||temper<.46f))wry=Math.max(wry,.45f);
+   long helloAge=helloAt>=0?now-helloAt:-1;
+   float hello=helloAge>=0&&helloAge<3200?clamp((float)Math.min(helloAge/260.0,(3200-helloAge)/650.0)):0f;
+   long missAge=missAt>=0?now-missAt:-1;
+   float miss=missAge>=0&&missAge<9000?clamp((float)Math.min(missAge/900.0,(9000-missAge)/1600.0)):0f;
+   if(warmLid>.01f){e.left*=1-.07f*warmLid;e.right*=1-.10f*warmLid;e.dy-=.006f*warmLid;e.asym+=.003f*warmLid;}
+   if(wry>.01f){e.left*=1-.03f*wry;e.right*=1-.11f*wry;e.asym+=.012f*wry;}
+   if(hello>.01f){e.left*=1+.08f*hello;e.right*=1-.28f*hello;e.dy-=.015f*hello;e.asym+=.012f*hello;e.dx+=.012f*hello*(float)Math.sin(helloAge*.0062);}
+   if(miss>.01f){e.left*=1-.08f*miss;e.right*=1-.16f*miss;e.dy+=.028f*miss;e.dx-=.045f*miss;}
+   if(ticAt>=0&&now-ticAt<1400){float tk=clamp((float)(Math.min((now-ticAt)/180.0,1.0)*(1-(now-ticAt)/1400.0)));if(ticKind==4){e.left*=1-.18f*tk;e.right*=1-.18f*tk;}else if(ticKind==5){e.left*=1+.07f*tk;e.right*=1-.02f*tk;}else if(ticKind==6){e.left*=1-.10f*tk;e.right*=1-.16f*tk;e.dy+=.010f*tk;}}
+   e.left=Math.max(.05f,Math.min(1.18f,e.left));e.right=Math.max(.05f,Math.min(1.18f,e.right));
+  }
  }
-int surfaceMood(){return frustration>.45f?CompanionState.ANNOYED:goal==EXPLORE||novelty>.70f&&goal==COMPANY?CompanionState.CURIOUS:temper<.32f?CompanionState.WARY:(temper>.72f&&warmth>.50f||warmth>.60f&&goal==COMPANY)?CompanionState.CONTENT:CompanionState.CALM;}
+int surfaceMood(){return frustration>.45f?CompanionState.ANNOYED:temper<.32f?CompanionState.WARY:goal==EXPLORE||novelty>.70f&&goal==COMPANY?CompanionState.CURIOUS:(temper>.72f&&warmth>.50f||warmth>.60f&&goal==COMPANY)?CompanionState.CONTENT:CompanionState.CALM;}
  String summary(){
   StringBuilder b=new StringBuilder(GOALS[goal]+" — "+why+"\n"+blocked+" · phase "+phase+" · social "+(social?"available":"not confirmed")+"\nPlay waiting "+(playWaiting/1000)+" s · play cooldown "+Math.max(0,(playAfter-last)/1000)+" s · current intention "+(goalAge/1000)+" s\nEnergy "+Math.round((1-fatigue)*100)+" · curiosity "+Math.round(interest*100)+" · boredom "+Math.round(boredom*100)+"\nConnection "+Math.round(connection*100)+" · irritation "+Math.round(frustration*100)+" · play "+Math.round(play*100)+"\nTemper "+Math.round(temper*100)+" | snark "+Math.round(snarkiness()*100)+" | fixation: "+BIT_NAMES[bit]+"\nProject urge "+Math.round(projectUrge*100)+" · fish interest "+Math.round(tankUrge*100)+"\nRecent decisions:");
   long n=life.num("alive24.logCount",0);for(long i=Math.max(0,n-8);i<n;i++)b.append('\n').append(life.memory.getProperty("alive24.log"+(i%12),""));
