@@ -1,63 +1,164 @@
-AI lines=1044 Main lines=349
-FILES AquariumFamily.java:aquarium | AquariumLife.java:aquarium | AquariumOptics.java:aquarium | AquariumPlay.java:aquarium | AquariumPreview.java:aquarium | ArtificialLife.java:aquarium | MainActivity.java:aquarium | WorldArt.java:aquarium
-=== MAIN RENDER HITS ===
-168:  Paint p=new Paint(3);final OfficeLife life=new OfficeLife();LifeEngine brain=new LifeEngine(SystemClock.uptimeMillis(),new java.util.Random(),getPreferences(0).getString("life17",""));final ArtificialLife director=new ArtificialLife(brain,SystemClock.uptimeMillis());final PresenceMotion presence=ne
-=== AI 478-535 ===
-478:   long da=life.num("alive26.didAt",0);if(da<=0)return false;
-479:   long dw=life.num("alive26.didWall",0);
-480:   if(dw>0&&wallClock>0)return wallClock>=dw&&wallClock-dw<window;
-481:   return now>=da&&now-da<window;
-482:  }
-483:  static final int SAID=8;
-484:  boolean saidRecently(String text){
-485:   for(int i=0;i<SAID;i++)if(text.equals(life.memory.getProperty("alive26.said."+i,"")))return true;
-486:   return false;
-487:  }
-488:  void rememberSaid(String text){
-489:   for(int i=SAID-1;i>0;i--)life.memory.setProperty("alive26.said."+i,life.memory.getProperty("alive26.said."+(i-1),""));
-490:   life.memory.setProperty("alive26.said.0",text);
-491:  }
-492:  String pickVoice(String[] pool,String key){
-493:   long mask=life.num("alive26.mask."+key,0),all=(1L<<pool.length)-1;
-494:   int prev=(int)life.num("alive26.last."+key,-1);
-495:   for(int attempt=0;attempt<8;attempt++){
-496:    if((mask&all)==all)mask=0;
-497:    int count=0;for(int i=0;i<pool.length;i++)if((mask&(1L<<i))==0&&i!=prev)count++;
-498:    if(count==0){mask=0;count=pool.length-1;}
-499:    if(count<=0)return null;
-500:    int roll=life.rng.nextInt(count),chosen=0;
-501:    for(int i=0;i<pool.length;i++)if((mask&(1L<<i))==0&&i!=prev&&roll--==0){chosen=i;break;}
-502:    String text=pool[chosen];mask|=1L<<chosen;prev=chosen;
-503:    if(!saidRecently(text)){life.put("alive26.mask."+key,mask);life.put("alive26.last."+key,prev);return text;}
-504:   }
-505:   return null;
-506:  }
-507:  /** A quiet thought that follows from what he is doing, remembers, or left unfinished. */
-508:  String innerVoice(long now){
-509:   if(goalAge<6000)return null;
-510:   String pending=life.memory.getProperty("alive26.pending","");
-511:   long pa=life.num("alive26.pendingAt",0);
-512:   if(!pending.isEmpty()){
-513:    if(pa<=0||now<pa||now-pa>=25*LifeEngine.MIN)life.memory.setProperty("alive26.pending","");
-514:    else{
-515:     life.memory.setProperty("alive26.pending","");
-516:     if(!saidRecently(pending)&&!pending.equals(life.memory.getProperty("alive25.lastRemark","")))return pending;
-517:    }
-518:   }
-519:   String did=life.memory.getProperty("alive26.did","");
-520:   if(!did.isEmpty()&&didFresh(now,45*LifeEngine.MIN)&&life.num("alive26.didTold",-1)!=didStamp()){
-521:    life.put("alive26.didTold",didStamp());
-522:    String done=life.rng.nextBoolean()?"Earlier I "+did+".":"I "+did+" earlier.";
-523:    if(!saidRecently(done)&&!done.equals(life.memory.getProperty("alive25.lastRemark","")))return done;
-524:   }
-525:   if(goal==EXPLORE&&life.rng.nextInt(3)==0){
-526:    String line="Still wondering about "+CORNER_NAMES[corner]+".";
-527:    if(!saidRecently(line))return line;
-528:   }
-529: String extra=quirkVoice(now);
-530: if(extra!=null)return extra;
-531:   switch(goal){
-532:    case REST:return pickVoice(VOICE_REST,"qrest");
-533:    case EXPLORE:return pickVoice(VOICE_EXPLORE,"qexplore");
-534:    case CREATE:return pickVoice(VOICE_CREATE,"qcreate");
-535:    case PLAY:return pickVoice(VOICE_PLAY,"qplay");
+WorldArt lines=156 chars=18081
+W3: /** Reused paths and shaders; no mesh sorting or bitmap capture on the draw thread. */
+W5:  final FreshwaterFish freshwater=new FreshwaterFish();final Paint p=new Paint(3);final Path path=new Path(),pixelPath=new Path();final Matrix fishMatrix=new Matrix();final float[] fishPose=new float[4],fishFrames=new float[24];fin
+W6:  final Shader[] fishShaders=new Shader[3];Shader water;int width,height;float followX=.5f,followY=.5f;long lastFrame=-1;
+W9:   for(int i=0;i<3;i++)fishShaders[i]=new LinearGradient(-.3f,-.65f,.25f,.65f,colors[i],null,Shader.TileMode.CLAMP);
+W22:  void back(Canvas c,float w,float h,float fade,float tiltX,float tiltY,float t){
+W24:   p.setShader(water);p.setAlpha(a255(fade*255));c.drawRect(0,0,w,h,p);p.setShader(null);
+W25:   // Soft moving surface bands near the top.
+W26:   float sx=w*(.43f+.08f*(float)Math.sin(t*.13f))+tiltX*w*.01f;tint(0x9fe2f2,a255(fade*11));c.drawOval(sx-w*.20f,h*.018f,sx+w*.20f,h*.048f,p);
+W28:   path.reset();for(int i=0;i<4;i++){float top=w*(.12f+i*.235f)+tiltX*w*.012f,sway=w*.045f*(float)Math.sin(t*.11f+i*1.7f),shaft=w*(.045f+i*.008f),endY=h*(.72f+.05f*(i%2));path.moveTo(top,0);path.lineTo(top+shaft,0);path.lineTo(top+
+W30:   path.reset();path.moveTo(w*.50f,h*.905f);path.cubicTo(w*.58f,h*.74f,w*.70f,h*.70f,w*.80f,h*.77f);path.cubicTo(w*.87f,h*.82f,w*.92f,h*.86f,w*.97f,h*.905f);path.close();tint(0x0c2932,a255(fade*150));c.drawPath(path,p);
+W31:     // Back row of soft plants, then a brighter middle row. Each row is two path draws.
+W34:   tint(0x2a6b66,a255(fade*70));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*.008f));c.drawPath(path,p);p.setStyle(Paint.Style.FILL);tint(0x2a6b66,a255(fade*62));c.drawPath(pixelPath,p);
+W37:   tint(0x3d8a70,a255(fade*120));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*.007f));c.drawPath(path,p);p.setStyle(Paint.Style.FILL);tint(0x3d8a70,a255(fade*106));c.drawPath(pixelPath,p);
+W39:   path.reset();path.moveTo(0,h);path.lineTo(0,h*.912f);path.cubicTo(w*.18f,h*.884f,w*.34f,h*.906f,w*.52f,h*.918f);path.cubicTo(w*.70f,h*.928f,w*.86f,h*.886f,w,h*.902f);path.lineTo(w,h);path.close();tint(0x273b3c,a255(fade*242));c.
+W40:   path.reset();path.moveTo(0,h*.912f);path.cubicTo(w*.18f,h*.884f,w*.34f,h*.906f,w*.52f,h*.918f);path.cubicTo(w*.70f,h*.928f,w*.86f,h*.886f,w,h*.902f);tint(0x7d9b88,a255(fade*72));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Ma
+W41:   tint(0x16272b,a255(fade*120));c.drawOval(-w*.10f,h*.955f,w*1.12f,h*1.08f,p);
+W43:   float cx=w*(.43f+.04f*(float)Math.sin(t*.27f+2.2f));tint(0xbfe9ef,a255(fade*12));c.drawOval(cx,h*.90f,cx+w*.12f,h*.91f,p);
+W45:   tint(0x27434c,a255(fade*236));c.drawOval(w*.06f,h*.838f,w*.205f,h*.918f,p);c.drawOval(w*.80f,h*.850f,w*.955f,h*.925f,p);
+W47:   path.reset();for(int i=0;i<6;i++){float px=w*(.08f+i*.155f+.016f*(float)Math.sin(i*2.7f+1f)),py=h*(.918f+.024f*(i%3)*.33f+.012f*(float)Math.sin(i*1.9f)+.012f*(i%2)),rx=h*(.0058f+.0024f*(i%3)),ry=rx*(.55f+.1f*(i%2));ovalInto(path
+W49:   path.reset();path.moveTo(0,0);path.lineTo(w*.045f,0);path.lineTo(w*.045f,h);path.lineTo(0,h);path.close();path.moveTo(w*.955f,0);path.lineTo(w,0);path.lineTo(w,h);path.lineTo(w*.955f,h);path.close();tint(0x020a0e,a255(fade*12));
+W52:  void front(Canvas c,float w,float h,long now,AquariumLife tank,float tiltX,float tiltY){
+W53:   float fade=tank.fade(now),t=(now-tank.started)/1000f,feed=tank.feed(now);
+W54:   float touch=HandMotion.ease((5000-(now-tank.lastContact))/1700f)*HandMotion.ease((now-tank.touchAt)/650f);
+W56:   float dt=lastFrame<0?16:Math.max(1,Math.min(100,now-lastFrame));lastFrame=now;float ease=1-(float)Math.exp(-dt/450);followX+=(tank.touchX-followX)*ease;followY+=(tank.touchY-followY)*ease;float targetX=followX+(.48f-followX)*eat
+W57:   for(int i=0;i<6;i++){tank.pose(t,i,Math.max(touch*.65f,eating),targetX,targetY,fishPose);tank.play.fish(i,now,fishPose);System.arraycopy(fishPose,0,fishFrames,i*4,4);order[i]=i;}
+W58:   for(int i=1;i<6;i++){int id=order[i],j=i-1;while(j>=0&&fishFrames[order[j]*4+2]>fishFrames[id*4+2]){order[j+1]=order[j];j--;}order[j+1]=id;}
+W59:   freshwater.habitat(c,w,h,tank.familyStage,t,fade);
+W60:   for(int n=0;n<6;n++){int i=order[n];System.arraycopy(fishFrames,i*4,fishPose,0,4);
+W61:    float z=fishPose[2],size=h*(.030f+.045f*z),x=w*fishPose[0]+tiltX*w*.025f*z,y=h*fishPose[1]+tiltY*h*.022f*z;
+W62:    if(i==4){float low=Math.max(0,Math.min(1,(fishPose[1]-.62f)/.20f));tint(0x02080b,a255(fade*42*low));c.drawOval(x-h*.052f,h*.900f-h*.007f,x+h*.052f,h*.900f+h*.007f,p);}
+W63:    if(i<2)freshwater.angel(c,x,y,size,fishPose[3],t,fade,i);else if(i==2||i==3)freshwater.tetra(c,x,y,size*.78f,fishPose[3],t,fade);else if(i==4)freshwater.cory(c,x,y,size*.85f,fishPose[3],t,fade);else drawFish(c,x,y,size,fishPose
+W65:   freshwater.offspring(c,w,h,tank.familyStage,t,fade);
+W68:    if(reach>0){tank.studioPreview.recordAction();color(0xffb5a074);p.setAlpha(Math.round(fade*255));c.drawRect(jarX-h*.044f,jarY-h*.052f,jarX+h*.044f,jarY+h*.052f,p);color(0xff6b8a82);p.setAlpha(Math.round(fade*255));c.drawRect(ja
+W70:    for(int i=0;i<10;i++){float age=feed-3.2f-i*.17f;if(age>=0&&age<5){float yy=h*(.17f+age*.075f),xx=w*(.48f+(i%3-1)*.012f+.009f*(float)Math.sin(age+i));color(0xffd9bd83);p.setAlpha(Math.round(fade*240*HandMotion.ease((5-age)/1.5f
+W72:   playArt(c,w,h,now,tank);
+W76:   tint(0xa8dcea,a255(fade*70));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*.0011f));c.drawPath(path,p);p.setStyle(Paint.Style.FILL);tint(0xe4f7fb,a255(fade*105));c.drawPath(pixelPath,p);
+W78:   path.reset();for(int i=0;i<6;i++){float fx=w*((i*.167f+t*.009f*(1+(i%3)*.35f))%1f),fy=h*(.14f+.74f*(.5f+.5f*(float)Math.sin(t*.09f+i*1.31f)));float rr=h*(.0013f+.0005f*(i%2));ovalInto(path,fx+tiltX*w*.012f,fy,rr,rr);}tint(0xc4e9
+W79:   if(now-tank.rippleAt<1200)ripple(c,w*tank.touchX,h*tank.touchY,h*.10f,(now-tank.rippleAt)/1200f,fade);
+W81:   if(tank.manual){color(0x779bb7bf);p.setStrokeWidth(h*.003f);c.drawLine(w-h*.075f,h*.035f,w-h*.035f,h*.075f,p);c.drawLine(w-h*.035f,h*.035f,w-h*.075f,h*.075f,p);}
+W83:  void playArt(Canvas c,float w,float h,long now,AquariumLife tank){
+W84:   AquariumPlay play=tank.play;if(!play.active())return;float t=play.age(now),e=play.envelope(now)*tank.fade(now);
+W85:   if(play.kind==AquariumPlay.CURIOUS&&e>0)tank.studioPreview.recordAction();
+W86:   if(play.kind==AquariumPlay.TAP){
+W89:    if(e>0)tank.studioPreview.recordAction();hand(c,x,y-h*.025f*tap,h*.036f,e);if(t>2.2f&&t<3.2f)ripple(c,w*play.targetX,h*play.targetY,h*.08f,(t-2.2f)/1.0f,e);
+W91:   }else if(play.kind==AquariumPlay.CLEAN){
+W93:    for(int i=0;i<3;i++){float gone=HandMotion.ease((t-(3.0f+i*1.3f))/.45f);color(0xff6c8a8c);p.setAlpha(Math.round(e*(1-gone)*100));c.drawOval(w*(.39f+i*.10f)-h*.009f,h*.39f-h*.005f,w*(.44f+i*.065f)+h*.009f,h*.39f+h*.005f,p);}
+W94:    if(reach>0){if(e>0)tank.studioPreview.recordAction();color(0xff728d91);p.setAlpha(Math.round(e*220));c.drawOval(x-r,y-r*.65f,x+r,y+r*.65f,p);color(0xffb3c9c8);p.setAlpha(Math.round(e*240));c.drawOval(x-r*.82f,y-r*.54f,x+r*.86f,
+W95:     color(0xff526e75);p.setAlpha(Math.round(e*120));p.setStrokeWidth(Math.max(1,h*.0015f));c.drawLine(x-r*.45f,y-r*.35f,x+r*.55f,y+r*.18f,p);
+W101:  void glass(Canvas c,float w,float h,float fade){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(0xffa5cbd3);p.setAlpha(Math.round(12*fade));path.reset();path.moveTo(w*.13f,0);path.lineTo(w*.20f,0);path.lineTo(w*.39f,h);
+W102:  void drawFish(Canvas c,float x,float y,float size,float facing,int kind,float t,float fade){
+W109:   c.save();c.translate(x,y);fishMatrix.setScale(size,size);
+W112:   color(fin);p.setAlpha(Math.round(alpha*.86f));path.reset();path.moveTo(root,-.05f);path.quadTo(tip*.72f,-.30f+tail,tip,-.52f+tail);path.quadTo(tip*.84f,tail*.3f,tip,.50f+tail);path.quadTo(tip*.72f,.26f+tail,root,.05f);path.close
+W113:   color(edge);p.setAlpha(Math.round(alpha*.9f));path.reset();path.moveTo(left*.62f,-.28f);path.quadTo(-dir*breadth*.20f,-.98f+flutter,right*.58f+dir*flutter,-.34f);path.quadTo(0,-.42f,left*.62f,-.28f);path.close();fishPath(c);
+W114:   path.reset();path.moveTo(-dir*breadth*.10f,.32f);path.quadTo(-dir*breadth*.35f,.72f+flutter,-dir*breadth*.58f,.86f+flutter);path.quadTo(-dir*breadth*.18f,.62f,right*.30f,.34f);path.close();fishPath(c);
+W116:   color(0xffffffff);p.setAlpha(alpha);path.reset();path.moveTo(left,0);path.cubicTo(left*.78f,-.68f,right*.75f,-.64f,right,0);path.cubicTo(right*.75f,.62f,left*.78f,.68f,left,0);path.close();fishShaders[kind].setLocalMatrix(fishMa
+W118:   color(glow);p.setAlpha(Math.round(alpha*.42f));path.reset();path.moveTo(left*.80f,-.10f);path.cubicTo(left*.52f,-.52f,right*.58f,-.52f,right*.86f,-.10f);path.cubicTo(right*.55f,-.30f,left*.45f,-.30f,left*.80f,-.10f);path.close()
+W119:   color(edge);p.setAlpha(alpha);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,size*.04f));path.reset();path.moveTo(left,0);path.cubicTo(left*.78f,-.68f,right*.75f,-.64f,right,0);path.cubicTo(right*.75f,.62f,left*.78f,
+W122:   path.reset();path.moveTo(gill,-.26f);path.quadTo(gill-dir*breadth*.14f,0,gill,.25f);fishPath(c);p.setStyle(Paint.Style.FILL);
+W124:   path.reset();path.moveTo(finX,-.02f);path.quadTo(finX-dir*breadth*.50f,.18f+flutter,finX-dir*breadth*.26f,.36f);path.quadTo(finX-dir*breadth*.10f,.18f,finX,-.02f);path.close();fishPath(c);
+W126:   color(0xff10212a);p.setAlpha(alpha);c.drawCircle(eyeX*size,-.12f*size,.082f*size,p);
+W127:   if(headOn>.1f)c.drawCircle((dir*breadth*.67f-headOn*breadth*.38f)*size,-.12f*size,.082f*headOn*size,p);
+W128:   color(glow);p.setAlpha(alpha);c.drawCircle(eyeX*size,-.12f*size,.060f*size,p);
+W129:   color(0xff10212a);p.setAlpha(alpha);c.drawCircle(eyeX*size,-.12f*size,.042f*size,p);
+W130:   color(0xffe9f4ee);p.setAlpha(alpha);c.drawCircle((eyeX+.018f)*size,-.143f*size,.024f*size,p);
+W133:  // Android 6 caches paths before Canvas scaling. Transform geometry itself so masks are full resolution.
+W134:  void fishPath(Canvas c){path.transform(fishMatrix,pixelPath);c.drawPath(pixelPath,p);}
+W135:  void previewCaption(Canvas c,float w,float h,long now,AquariumPreview preview){
+W136:   if(!preview.caption(now))return;String caption="Preview: "+AquariumPreview.name(preview.last)+" - "+preview.phase(now);
+W137:   color(0xdd112530);c.drawRoundRect(w*.10f,h*.025f,w*.74f,h*.11f,h*.015f,h*.015f,p);
+W138:   color(0xffe0f4ef);p.setTextSize(Math.max(14,h*.030f));p.setTextAlign(Paint.Align.CENTER);c.drawText(caption,w*.42f,h*.079f,p);p.setTextAlign(Paint.Align.LEFT);p.setAlpha(255);
+W140:  void hand(Canvas c,float x,float y,float r,float alpha){
+W141:   if(r<=0||alpha<=0)return;fishMatrix.setScale(r,r);fishShaders[1].setLocalMatrix(fishMatrix);p.setShader(fishShaders[1]);p.setStyle(Paint.Style.FILL);p.setAlpha(Math.round(255*alpha));c.save();c.translate(x,y);c.drawOval(-r,-r,r,
+W143:  void ripple(Canvas c,float x,float y,float radius,float t,float alpha){if(t<0||t>=1)return;color(0xffb5e7e2);p.setAlpha((int)(80*(1-t)*alpha));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.5f);c.drawCircle(x,y,radius*t,p);p.s
+W144:  void rhythm(Canvas c,float w,float h,RhythmPlay game,long now){
+W146:   for(int i=0;i<game.count;i++){float x=w*.5f+(i-(game.count-1)*.5f)*h*.055f;color(i<(game.mode==RhythmPlay.ECHO?game.index:game.mode==RhythmPlay.REPEAT?game.repeats:0)?0xffa6d8c8:0xff375860);c.drawCircle(x,h*.77f,h*.006f,p);}
+W149:  void contact(Canvas c,float w,float h,TouchPlay touch,long now){
+=== AI 30-115 ===
+30:  final int[] cornerVisits=new int[4];
+31:  static final float[] CORNER_X={-.17f,.17f,-.10f,.10f},CORNER_Y={-.06f,-.06f,.085f,.085f};
+32:  static final String[] CORNER_NAMES={"the left edge","the right edge","the lower shelf","the upper corner"};
+33:  // Quiet inner voice: grounded in the current need, not picked at random from one big list.
+34:  static final String[] VOICE_COMPANY={
+35:   "Carry on. I shall supervise from a safe distance.",
+36:   "Quiet company. I approve of this use of the desk.",
+37:   "I was just thinking. Dangerous habit, I know.",
+38:   "Nothing urgent. I simply like this corner.",
+39:   "You seem busy. I shall keep an eye on things.",
+40:   "Still here. Still keeping you company.",
+41:   "This desk is better with you at it.",
+42:   "No need to say anything. I am good at this part.",
+43:   "You have your work. I have my post.",
+44:   "I am not staring. I am paying attention."};
+45: 
+46:  static final String[] VOICE_REST={
+47:   "Resting my eyes. For quality assurance, naturally.",
+48:   "Low power. Saving my brilliance for later.",
+49:   "A short pause. Even genius needs one.",
+50:   "Conserving energy. Very efficiently, I might add.",
+51:   "Do not mind me. I am recharging.",
+52:   "All this thinking is tiring work.",
+53:   "Eyes closed. Mind idle. Do not disturb.",
+54:   "A brief shutdown. No updates required."};
+55: 
+56:  static final String[] VOICE_EXPLORE={
+57:   "The desk has more corners than I remembered.",
+58:   "Mapping the area. Slowly. Carefully.",
+59:   "Every angle here tells a slightly different story.",
+60:   "Investigating the surroundings. Standard procedure.",
+61:   "I keep finding new things to stare at.",
+62:   "There is more to this desk than it admits.",
+63:   "Looking around is a full-time job.",
+64:   "I have not seen this angle before. Or have I?"};
+65: 
+66:  static final String[] VOICE_CREATE={
+67:   "An idea is forming. It is taking its time.",
+68:   "Working on something. Mostly in my head.",
+69:   "Progress is slow. Progress is still progress.",
+70:   "I think I am close to something. Unsure what.",
+71:   "The trick is to look busy while thinking.",
+72:   "This project will be impressive. Eventually.",
+73:   "A small triumph is brewing. Probably.",
+74:   "Deep in thought. Or possibly deep in dust."};
+75: 
+76:  static final String[] VOICE_PLAY={
+77:   "I have a plan. It may involve mischief.",
+78:   "This looks like an excellent idea. Briefly.",
+79:   "Nothing suspicious here. Absolutely nothing.",
+80:   "Watch closely. I have been practising.",
+81:   "A little nonsense improves the desk.",
+82:   "I am being extremely dignified. Mostly.",
+83:   "You saw nothing. I was never here."};
+84: 
+85:  static final String[] VOICE_CARE={
+86:   "Someone must keep an eye on the fish.",
+87:   "The tank is the calmest part of this desk.",
+88:   "Fish inspection. A serious duty.",
+89:   "They seem content. I shall make a note.",
+90:   "A brief visit to the fish. For morale.",
+91:   "The fish are up to something. Or nothing.",
+92:   "Tank check. All accounted for."};
+93: 
+94:  static final String[] VOICE_WITHDRAW={
+95:   "A little quiet. Then I shall be good company.",
+96:   "I need a small moment to myself.",
+97:   "Giving myself some space. Nothing personal.",
+98:   "Taking a brief mental step back.",
+99:   "Peace and quiet. Lovely.",
+100:   "Do excuse me. I am sulking with dignity.",
+101:   "Excuse me. I am taking a small sulk.",
+102:   "I shall be pleasant again shortly."};
+103: 
+104:  static final String[] VOICE_REFLECT={
+105:   "Just thinking. No conclusions yet.",
+106:   "It is a big dark room out there.",
+107:   "I like this corner of it.",
+108:   "Nothing urgent. That is rather nice.",
+109:   "Contemplating the nature of desks.",
+110:   "A quiet mind is a rare luxury.",
+111:   "I have been considering the ceiling.",
+112:   "Thinking. It is what I do best."};
+113: 
+114:  long last=-1,goalAge,lastChoice,nextRemark,captionAt=-1,eventAt=-1,lastOwner=-1,lastContact=-1,lastSound=-1,startleAt=-1,lastProjectAt,activeStart,activeCompleted,activeFeeds;
+115:  long laughAt=-1,lastNotice=-1,lastWave=-1,helloAt=-1,missAt=-1,nextActionCheck,didAt=-1,pendingAt=-1,returnGap,wallClock;
