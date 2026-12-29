@@ -346,12 +346,12 @@ if(laughing&&!lastLaughing&&now-lastComedyCue>20000&&!quiet){lastComedyCue=now;f
  fingerX=e.getX();fingerY=e.getY();return true;
  }
 
- }
  void tankFrame(Canvas c,float w,float h,long now){
-  float fade=aquarium.fade(now);boolean motion=getPreferences(0).getBoolean("motionPlay",true);float tx=motion?motion.tiltX:0,ty=motion?motion.tiltY:0;
+  float fade=aquarium.fade(now);boolean motionOn=getPreferences(0).getBoolean("motionPlay",true);float tx=motionOn?motion.tiltX:0,ty=motionOn?motion.tiltY:0;
   if(fade<.999f){worldArt.glass(c,w,h,fade);worldArt.front(c,w,h,now,aquarium,tx,ty);return;}
   int cw=Math.max(1,(int)(w*.5f)),ch=Math.max(1,(int)(h*.5f));
   if(tankBack==null||tankW!=cw||tankH!=ch||tankStage!=aquarium.familyStage){tankW=cw;tankH=ch;tankStage=aquarium.familyStage;tankBack=Bitmap.createBitmap(cw,ch,Bitmap.Config.ARGB_8888);tankBackCanvas=new Canvas(tankBack);tankBackCanvas.scale(cw/w,ch/h);worldArt.back(tankBackCanvas,w,h,1f,0f,0f,0f);}
   tankDst.set(0,0,Math.round(w),Math.round(h));c.drawBitmap(tankBack,null,tankDst,tankPaint);worldArt.glass(c,w,h,1f);worldArt.front(c,w,h,now,aquarium,tx,ty);
+ }
  }
 }
