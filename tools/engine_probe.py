@@ -1,15 +1,15 @@
 from pathlib import Path
-import shutil
-out=Path('tools/probe')
-shutil.rmtree(out, ignore_errors=True)
-out.mkdir(parents=True)
-def chunks(prefix, text, n=3000):
-    for i in range(0, len(text), n):
-        (out/f'{prefix}_{i//n:02d}.txt').write_text(text[i:i+n])
+import re
+out=Path('tools/engine_report.txt')
 base=Path('app/src/main/java/com/deepthought/g4')
-for name in ['AquariumFamily','AquariumLife','AquariumOptics','AquariumPlay','AquariumPreview','FreshwaterFish','FramePacer']:
-    chunks(name, (base/(name+'.java')).read_text())
-for name in ['ArtificialLife','MainActivity']:
-    lines=(base/(name+'.java')).read_text().splitlines()
-    idx='\n'.join(f'{i+1}: [{len(l)}] {l[:140]}' for i,l in enumerate(lines))
-    chunks(name+'_index', idx)
+def hits(name, pat, w, cap):
+    lines=(base/name).read_text().splitlines()
+    res=[]
+    for i,l in enumerate(lines):
+        if re.search(pat,l):
+            res.append(f'{i+1}: {l[:w]}')
+    s='\n'.join(res)
+    return s[:cap]+('\n...[cut]' if len(s)>cap else '')
+report='=== AI ===\n'+hits('ArtificialLife.java', r'VOICE|LINES|pickVoice|saidRecently|quirkVoice|contextVoice|callbackVoice|unfinishedVoice|fishVoice|speak|caption', 170, 3800)
+report+='\n\n=== MAIN ===\n'+hits('MainActivity.java', r'Aquarium|aquarium|fish|Fish|tank|Tank|onDrawFrame|onSurfaceCreated|onSurfaceChanged', 190, 4200)
+out.write_text(report)
