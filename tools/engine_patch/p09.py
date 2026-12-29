@@ -1,0 +1,6 @@
+rep('''   if(id==lastProject)value-=1.3;
+   if(value>high){high=value;best=id;}''','''   if(id==lastProject)value-=1.3;if(id==unfinishedId)value+=.9;
+   if(value>high){high=value;best=id;}''')
+rep('''if(success){if(action==FEED||action==VISIT)tankUrge=clamp(tankUrge-.65f);else if(action>=101&&action<=105){play=clamp(play-.48f);phase=3;playWaiting=0;playAfter=now+180000;}else projectUrge=clamp(projectUrge-.55f);''','''if(success){if(action==FEED||action==VISIT){tankUrge=clamp(tankUrge-.65f);bond=clamp(bond+(action==FEED?.012f:.004f));tCare++;}else if(action>=101&&action<=105){play=clamp(play-.48f);phase=3;playWaiting=0;playAfter=now+180000;tPlay++;}else{projectUrge=clamp(projectUrge-.55f);tWork++;createDoneAt=now;if(unfinishedId==action||life.num("alive26.unfinishedId",-1)==action){unfinishedId=-1;life.memory.setProperty("alive26.unfinished","");life.put("alive26.unfinishedAt",0);life.put("alive26.unfinishedId",-1);}}''')
+rep('''}else projectUrge=clamp(projectUrge-.16f);focus=clamp(focus-.07f);''','''}else{projectUrge=clamp(projectUrge-.16f);unfinishedId=action;life.put("alive26.unfinishedId",action);}focus=clamp(focus-.07f);''')
+rep('''play=Math.min(.22f,clamp(play-.55f));boredom=clamp(boredom-.20f);record(''','''play=Math.min(.22f,clamp(play-.55f));boredom=clamp(boredom-.20f);tPlay++;bond=clamp(bond+.006f);record(''')
