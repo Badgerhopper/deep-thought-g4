@@ -4,7 +4,7 @@ permissions:
   contents: write
 jobs:
   finalize:
-    if: "!contains(github.event.head_commit.message, 'V28 finalize')"
+    if: "contains(github.event.head_commit.message, 'V28 cleanup now')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
