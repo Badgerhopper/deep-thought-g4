@@ -1,0 +1,26 @@
+name: Engine probe
+on:
+  push:
+    paths:
+      - tools/engine_probe.py
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v29-engine
+          fetch-depth: 0
+      - name: Probe
+        run: python3 tools/engine_probe.py
+      - name: Commit report
+        run: |
+          git config user.name "engine-bot"
+          git config user.email "engine-bot@users.noreply.github.com"
+          git add tools/probe
+          git commit -m "V29: probe report" || true
+          git pull --rebase origin v29-engine
+          git push origin HEAD:v29-engine
