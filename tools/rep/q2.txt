@@ -1,0 +1,40 @@
+846:  if(pickIntent<wNotice)intent=0;
+847:  else if((pickIntent-=wNotice)<wRemember)intent=1;
+848:  else if((pickIntent-=wRemember)<wInvite)intent=4;
+849:  else if((pickIntent-=wInvite)>=wJoke)intent=2;
+850:  if(intent==0){
+851:   if(soundFresh&&(!sightFresh||quirk.nextBoolean())){String ns=pickVoice(SOUND_MEMORY,"rsound");if(ns!=null)return ns;}
+852:   if(sightFresh){String ns=pickVoice(SIGHT_MEMORY,"rsight");if(ns!=null)return ns;}
+853:   live=fishVoice(now);if(live!=null)return live;
+854:   return null;
+855:  }
+856:  if(intent==1){live=unfinishedVoice(now);if(live!=null)return live;live=callbackVoice(now);return live;}
+857:  if(intent==4){live=pickVoice(INVITE_LINES,"invite");return live;}
+858:  if(intent==2)return null;
+859:  boolean sour=frustration>.28f||temper<.32f;
+860:  boolean warm=temper>.70f&&frustration<.15f&&warmth>.50f;
+861:  int roll=quirk.nextInt(100);
+862:  if(roll<Math.round(38+48*sn)){
+863:  String s=pickVoice(sour?SNARK_SOUR:warm?SNARK_WARM:SNARK_DRY,sour?"snarksour":warm?"snarkwarm":"snarkdry");
+864:  if(s!=null)return s;
+865:  }
+866:  int bitChance=goal==REFLECT||goal==COMPANY?30:22;
+867:  if(goal!=WITHDRAW&&quirk.nextInt(100)<bitChance){
+868:  String s=pickVoice(BITS[bit],"bit"+bit);
+869:  if(s!=null)return s;
+870:  }
+871:  int odd=quirk.nextInt(100),weirdChance=goal==WITHDRAW?12:34;
+872:  if(odd<weirdChance){
+873:  String s=pickVoice(WEIRD_THOUGHTS,"weird");
+874:  if(s!=null)return s;
+875:  }
+876:  if(odd<weirdChance+28){
+877:  String s=pickVoice(SELF_LINES,"self");
+878:  if(s!=null)return s;
+879:  }
+880:  return null;
+881:  }
+882:  String eventRemark(long now){
+883:   String spoken=null;
+884:   switch(event){
+885:     case WAVE:spoken=pickVoice(WAVE_LINES,"rwave");if(spoken==null)spoken="Hello! I saw that.";break;
