@@ -1,0 +1,12 @@
+yeX*size,-.12f*size,.086f*size,p);color(0xffd8c591);c.drawCircle(eyeX*size,-.12f*size,.062f*size,p);color(0xff0f181e);c.drawCircle(eyeX*size,-.12f*size,.042f*size,p);}
+void coryFins(Canvas c,float dir,float w,float tail,float bend){
+ shade(0xff8c7f66,.85f);path.reset();path.moveTo(-dir*w*.62f,0);path.lineTo(-dir*w*1.30f,-.38f+tail);path.quadTo(-dir*w*1.10f,tail*.3f,-dir*w*1.30f,.32f+tail);path.close();path.moveTo(-dir*w*.10f,-.55f);path.quadTo(dir*w*.10f,-.86f,dir*w*.34f,-.60f);path.quadTo(dir*w*.10f,-.55f,dir*w*.26f,-.40f);path.close();path.moveTo(dir*w*.26f,.12f);path.quadTo(dir*w*.10f+bend*w,.32f+tail*.4f,dir*w*.22f+bend*w,.50f);path.quadTo(dir*w*.40f,.30f,dir*w*.36f,.12f);path.close();emit(c);
+}
+void coryBody(Canvas c,float dir,float w,float bend){
+ shade(0xff96886c,1);path.reset();path.moveTo(-w*.78f,0);path.cubicTo(-w*.45f,-.65f,w*.65f,-.62f,w*.9f,.02f);path.lineTo(w*.55f,.25f);path.lineTo(-w*.6f,.23f);path.close();emit(c);
+ shade(0xffd8c8a4,.95f);path.reset();path.moveTo(-w*.6f,.10f);path.lineTo(w*.7f,.10f);path.lineTo(w*.5f,.25f);path.lineTo(-w*.55f,.23f);path.close();emit(c);
+ shade(0xff3d4240,.95f);path.reset();oval(path,-w*.40f,-.15f,.075f,.075f);oval(path,-w*.08f,-.15f,.075f,.075f);oval(path,w*.24f,-.15f,.075f,.075f);emit(c);
+ shade(0xff5a5548,.9f);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,size*.022f));path.reset();for(int i=0;i<3;i++){path.moveTo(dir*w*.82f,.09f);path.quadTo(dir*w*(1.1f+i*.04f),.16f+bend*(i+1)*.4f,dir*w*(1.18f+i*.07f),.30f+i*.13f+bend);}emit(c);p.setStyle(Paint.Style.FILL);
+}
+void coryEye(Canvas c,float dir,float w){float eyeX=dir*w*.65f;color(0xffc9bf9e);c.drawCircle(eyeX*size,-.17f*size,.095f*size,p);color(0xff131b1e);c.drawCircle(eyeX*size,-.17f*size,.064f*size,p);}
+}
