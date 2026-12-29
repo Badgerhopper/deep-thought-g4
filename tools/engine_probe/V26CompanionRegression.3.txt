@@ -1,0 +1,9 @@
+)fw=fsh.fishVoice(1000);check(fw!=null&&inPool(ArtificialLife.FISH_WHISPER,fw)&&fsh.fishViewAt>0,"fish distract him: "+fw);
+  ArtificialLife unf=new ArtificialLife(life(),0);unf.beginAction(23,0,wall);unf.observeAction(2000,false);String uw=null;for(int i=0;i<200&&uw==null;i++)uw=unf.unfinishedVoice(2000+5*60000L);check(uw!=null&&inPool(ArtificialLife.UNFINISHED_LINES,uw),"unfinished project returns to mind: "+uw);
+  ArtificialLife md=new ArtificialLife(life(),0);md.temper=.08f;md.frustration=.75f;EyeAct e1=new EyeAct();md.pose(e1,1000,500,true,true);check(Float.isFinite(e1.dx)&&Float.isFinite(e1.dy)&&e1.left>0&&e1.right>0&&md.depth>=.10f&&md.depth<=1.25f,"annoyed body language is bounded");md.temper=.90f;md.frustration=0f;md.warmth=.8f;EyeAct e2=new EyeAct();md.pose(e2,2000,500,true,true);check(Float.isFinite(e2.dx)&&Float.isFinite(e2.dy)&&e2.left>0&&e2.right>0,"warm body language is bounded");
+ }
+ public static void main(String[] args){
+  dialogue();workdayRhythm();repetition();migration();cameraAndEyes();innerVoice();clockContext();rebootAndStage();recall();longDays();quirkAndTemper();realWorld();aliveMore();
+  System.out.println("PASS "+checks+" V26 companion checks");
+ }
+}

@@ -1,0 +1,162 @@
+now){
+  if(setupIndex<0)return;
+  if(now<payoffAt)return;if(now-payoffAt>5*LifeEngine.MIN){setupIndex=-1;payoffAt=-1;return;}
+  if(captionAt>=0&&now-captionAt<11500)return;if(beatActive(now))return;
+  if(event!=NONE&&event!=RETURN&&event!=TOUCH)return;
+  int idx=setupIndex;setupIndex=-1;payoffAt=-1;String line=PAYOFF_LINES[idx%PAYOFF_LINES.length];
+  if(line.equals(life.memory.getProperty("alive25.lastRemark",""))||saidRecently(line))return;
+  life.memory.setProperty("alive25.lastRemark",line);rememberSaid(line);caption=line;captionAt=now;bitLook=now;holdStage(now,captionAt+12500);record("Paid off a two-part thought: "+line);
+ }
+ void testReply(long now){
+  String line=pickVoice(NOISE_LINES,"rnoise");if(line==null)line="What was that? I have delicate sensors.";
+  event=NONE;eventDue=-1;lastReactAt=now;life.memory.setProperty("alive25.lastRemark",line);rememberSaid(line);caption=line;captionAt=now;bitLook=now;startleAt=now;holdStage(now,captionAt+12500);record("Reacted to a real event: "+line);life.put("alive24.remarks",life.num("alive24.remarks",0)+1);
+ }
+ boolean soundPattern(int kind,long now){
+  if(kind!=2&&kind!=3)return false;
+  if(patternLastAt>0&&now-patternLastAt>12000)patternCount=0;patternLastAt=now;patternCount++;
+  if(kind==3){if(event==NONE||event==TYPING||event==KNOCKS||now-eventAt>12000){event=KNOCKS;eventAt=now;eventGoal=goal;eventAction=action;eventDue=now+700;}knockAt=now;life.put("alive26.knocks",life.num("alive26.knocks",0)+1);return true;}
+  if(frustration<.38f&&temper>.30f&&(event==NONE||event==NOISE||event==RHYTHM||now-eventAt>12000)){event=RHYTHM;eventAt=now;eventGoal=goal;eventAction=action;eventDue=now+450;rhythmAt=now;}
+  life.put("alive26.rhythms",life.num("alive26.rhythms",0)+1);return true;
+ }
+ void update(long now,boolean visible,boolean known,boolean present,boolean stranger,boolean occupied,
+             boolean feedingDue,boolean tankEnabled,float pressure,boolean morning,boolean quiet,int level){
+  owner=known;person=present;social=present&&!stranger&&(known||lastOwner>=0&&now-lastOwner<25000);eligibleCare=visible&&!quiet;eligible=eligibleCare&&!stranger;
+  if(last>=0&&now-last<250&&eligible)return;
+  float dt=last<0?0:Math.max(0,Math.min(1000,now-last))/1000f;last=now;tankOn=tankEnabled;
+  if(!eligible){captionAt=-1;blocked="Quiet, hidden, or unfamiliar";poseFree=false;if((!visible||quiet)&&goal==PLAY&&phase<3&&action==0){goal=COMPANY;goalAge=0;phase=0;playVisible=playWaiting=0;playAfter=Math.max(playAfter,now+120000);why=reason(COMPANY,false);}return;}
+  if(firstAwake){firstAwake=false;if(morning){fatigue=Math.max(fatigue,.48f);frustration=Math.max(frustration,.12f+.22f*(float)(1-life.patience));}}
+  if(rested){rested=false;goal=REFLECT;goalAge=0;fatigue=Math.max(fatigue,morning?.55f:.25f);record("Woke from overnight rest; regaining focus");}
+  if(known){
+   if(!wasOwner){ownerSeenFrom=now;if(lastOwner>=0&&now-lastOwner>=3*LifeEngine.MIN){long gap=now-lastOwner;signal(RETURN,now);returnGap=gap;nextRemark=Math.max(nextRemark,now+20000+quirk.nextInt(10000));}}
+   lastOwner=now;
+  }
+  if(cameraUp&&!known&&lastOwner>0&&!wasOwner&&now-lastOwner>=2*LifeEngine.MIN&&ownerSeenFrom>0&&lastOwner-ownerSeenFrom>=20000&&now-lastLeave>180000&&(event==NONE||now-eventAt>12000)){missAt=now;lastLeave=now;ownerSeenFrom=-1;}
+  wasOwner=known;
+boolean visitor=present&&stranger;
+if(visitor&&!wasStranger){strangerNow=true;startleAt=now;frustration=clamp(frustration+.05f);if(event==NONE||now-eventAt>12000){event=FACE;eventAt=now;eventGoal=goal;eventAction=action;}}
+strangerNow=visitor;wasStranger=visitor;
+  if(eventAt>=0&&now-eventAt>40000)event=NONE;
+  if(!occupied&&action==0)goalAge+=(long)(dt*1000);
+  if(goal==PLAY&&poseFree&&!occupied)playVisible+=(long)(dt*1000);
+  if((social||inviteAt>=0&&now-inviteAt<10000)&&now>=playAfter&&play>.68f&&goal!=PLAY&&!occupied&&fatigue<.76f&&frustration<.40f)playWaiting=Math.min(30000,playWaiting+(long)(dt*1000));else if(play<.55f||frustration>.55f||now<playAfter)playWaiting=0;
+  noise=approach(noise,pressure,dt/4);
+if(pressure-prevPressure>.28f&&pressure>.42f&&now-lastLoudAt>4000){lastLoudAt=now;startleAt=now;frustration=clamp(frustration+.05f);if(event==NONE){event=NOISE;eventAt=now;eventGoal=goal;eventAction=action;}}
+prevPressure=pressure;
+  // A persistent sound is stressful, not a fresh excuse to play another clip.
+  frustration=clamp(frustration+dt*(noise>.35f?.014f*noise*(float)(1.15-.3*life.patience):-.0035f*(float)(.8+.4*life.patience)));
+  fatigue=clamp(fatigue+dt*(goal==REST&&!occupied?-.009f:goal==WITHDRAW?-.002f:occupied?.00085f:.00030f));
+  interest=clamp(interest+dt*(goal==EXPLORE&&!occupied?-.006f:goal==CREATE&&occupied?-.0025f:.0011f*(float)(.7+life.curiosity*.6)));
+  boredom=clamp(boredom+dt*(occupied?-.002f:goal==PLAY||goal==EXPLORE?-.004f:goal==REFLECT?-.0006f:.0013f));
+  connection=clamp(connection+dt*(social?(goal==COMPANY?-.0016f:.001f):.0007f));
+  warmth=approach(warmth,known?.52f+.20f*(float)life.familiarity+.10f*(float)life.play:.45f,dt/240);
+  play=clamp(play+dt*(goal==PLAY?0:fatigue>.7f||frustration>.5f?-.0007f:.00085f*(float)(.7+.6*life.play)));
+  novelty=clamp(novelty+dt*(goal==EXPLORE?-.006f:.0014f));
+  focus=approach(focus,goal==CREATE||goal==EXPLORE?.85f:noise>.35f?.24f:.58f,dt/25);
+float weather=dailyBias();
+temper=approach(temper,clamp(.50f+weather+.30f*(warmth-.5f)+.24f*play-.62f*frustration+.10f*connection-.16f*fatigue),dt/150f);
+refreshBit(now);
+  projectUrge=clamp(projectUrge+dt*(action!=0&&action!=FEED&&action!=VISIT&&!(action>=101&&action<=105)?-.006f:.00078f*(float)(.7+life.curiosity*.6)));
+  tankUrge=clamp(tankUrge+dt*(action==FEED||action==VISIT?-.012f:.00017f));
+  if(event==NONE&&noise>.52f&&frustration>.33f&&now>=nextRemark){event=NOISE;eventAt=now;eventGoal=goal;eventAction=action;}
+  if(level<=0&&!feedingDue){goal=COMPANY;issued=true;captionAt=-1;return;}
+   publish(now);
+   reactNow(now,known);
+   deliverPayoff(now);
+   if(nextTic<0)nextTic=now+24000+quirk.nextInt(30000);
+   if(now>=nextTic){ticAt=now;ticKind=quirk.nextInt(7);nextTic=now+45000+quirk.nextInt(45000);}
+   if(nextFix<0)nextFix=now+16000+fixRng.nextInt(22000);
+   if(now>=nextFix){fixAt=now;nextFix=now+32000+fixRng.nextInt(36000);}
+   // An in-progress renderer is committed; only its real completion or an input may end it.
+  if(occupied||action!=0){blocked="Occupied by a real scene";
+   if(action>=19&&action<=27&&now-activeStart>=9000&&(projectMutterNext<0||now>=projectMutterNext)&&(captionAt<0||now-captionAt>=12000)){
+    projectMutterNext=now+45000+fixRng.nextInt(30000);String m=pickVoice(PROJECT_MUTTER_LINES,"pmutter");
+    if(m!=null){life.memory.setProperty("alive25.lastRemark",m);rememberSaid(m);caption=m;captionAt=now;bitLook=now;holdStage(now,captionAt+12500);record("Muttered over a project: "+m);life.put("alive24.remarks",life.num("alive24.remarks",0)+1);}
+   }
+   if(action>=19&&action<=26&&event==NOISE)maybeRemark(now,social,true);return;}
+  float activity=.65f+level*.005f;
+  utilities[COMPANY]=social?.20f+.50f*connection+.18f*warmth-.33f*frustration:.14f+.18f*connection;
+  utilities[REST]=.09f+.95f*fatigue+(morning?.04f:0)-.22f*noise;
+  utilities[EXPLORE]=(.11f+.58f*interest+.25f*novelty+.16f*boredom-.30f*fatigue)*activity;
+  utilities[CREATE]=optionalHobbies?(.09f+.60f*projectUrge+.16f*interest+.12f*focus-.28f*fatigue-.34f*frustration)*activity:-2;
+  utilities[PLAY]=now>=playAfter?((social||inviteAt>=0&&now-inviteAt<10000)?.06f+.64f*play+.26f*boredom+.10f*connection-.32f*fatigue-.42f*frustration+.34f*(playWaiting/30000f):.03f+.56f*play+.26f*boredom+.08f*connection-.40f*fatigue-.50f*frustration)*activity:-1;
+  utilities[CARE]=feedingDue?2.0f:tankEnabled&&now>=careAfter&&tankUrge>.65f?.08f+.80f*tankUrge+.09f*interest:-2;
+  utilities[WITHDRAW]=.03f+1.12f*frustration+.18f*noise;
+  utilities[REFLECT]=.30f+.16f*focus+.19f*(1-boredom)-.18f*frustration;
+  if(goal==CARE&&!feedingDue&&issued)utilities[CARE]-=.45f;
+  if(goal==CREATE&&issued)utilities[CREATE]=-2;
+  if(inviteAt>=0&&now-inviteAt<15000&&now>=playAfter&&frustration<.55f&&goal!=PLAY)utilities[PLAY]+=.65f;
+  if(goal==PLAY&&phase>=3)utilities[PLAY]=-2;
+if(temper>.66f)utilities[COMPANY]+=.05f;else if(temper<.30f)utilities[REFLECT]+=.06f;
+  if(goal!=REST&&now<restAfter&&fatigue<.85f)utilities[REST]=-2;
+  if(goal!=EXPLORE&&now<inspectAfter)utilities[EXPLORE]=-2;
+  if(goal!=REFLECT&&now<reflectAfter)utilities[REFLECT]-=.22f;
+  if(goal!=COMPANY&&now<companyAfter)utilities[COMPANY]-=.12f;
+  if(goal==REST&&(goalAge>52000||fatigue<.24f&&goalAge>12000))utilities[REST]=-2;
+  if(goal==CARE&&!feedingDue&&issued)utilities[CARE]=-2;
+  if(goal==EXPLORE&&goalAge>26000)utilities[EXPLORE]=-2;
+  if(goal==REFLECT&&goalAge>60000)utilities[REFLECT]-=.36f;
+  if(goal==CREATE&&!optionalHobbies)utilities[CREATE]=-2;
+  // No rotation bag, random mood, or independent per-animation timer. Persistence
+  // follows motivation, and an inertia margin avoids rapid goal oscillation.
+  int best=goal;for(int k=0;k<utilities.length;k++)if(utilities[k]>utilities[best])best=k;
+  boolean urgent=feedingDue&&best==CARE||frustration>.72f&&best==WITHDRAW||best==PLAY&&inviteAt>=0&&now-inviteAt<15000&&frustration<.55f;
+  boolean committed=goal==PLAY&&(phase<3&&playVisible<14500||laughAt>=0&&now-laughAt<2300);
+  if(best!=goal&&(urgent||!committed&&goalAge>=12000&&(utilities[best]>utilities[goal]+.12f||goal==PLAY&&phase>=3||utilities[goal]<-1))){
+   int previous=goal;
+   if(previous==REST)restAfter=now+120000;
+   if(previous==EXPLORE)inspectAfter=now+75000;
+   if(previous==REFLECT)reflectAfter=now+60000;
+   if(previous==COMPANY)companyAfter=now+30000;
+   if(previous==CARE)careAfter=Math.max(careAfter,now+20*LifeEngine.MIN);
+   if(previous==PLAY){playAfter=Math.max(playAfter,now+180000);playWaiting=0;}
+   goal=best;goalAge=0;phase=0;playVisible=0;issued=false;
+   if(best==PLAY){playStyle=preferredPlay>=0&&preferredPlay<=2?preferredPlay:(fatigue>.60f?1:interest>.84f?2:0);if(playStyle==lastPlayStyle)playStyle=playStyle==0?(fatigue>.42f?1:2):0;lastPlayStyle=playStyle;life.put("alive25.lastPlayStyle",playStyle);inviteAt=-1;}
+lastChoice=now;score=utilities[best];
+   if(best==EXPLORE){int least=(corner+1)%4;for(int k=0;k<4;k++)if(cornerVisits[k]<cornerVisits[least])least=k;corner=least;cornerVisits[corner]=Math.min(1000,cornerVisits[corner]+1);if(cornerVisits[corner]>=1000)for(int k=0;k<4;k++)cornerVisits[k]/=2;}
+   why=reason(best,feedingDue);record(GOALS[best]+" — "+why+" ("+Math.round(score*100)+")");count++;
+   life.put("alive24.decisions",life.num("alive24.decisions",0)+1);
+  }
+  // An early look toward the user is acknowledgement, not an obligation to abandon a task.
+  if(goal==PLAY&&phase==0&&(playStyle==0?depth<.23f:playVisible>=3300))phase=1;
+  if(goal==PLAY&&phase==1&&playVisible>(playStyle==1?7000:5200))phase=2;
+  if(goal==PLAY&&phase==2&&(playStyle==0?depth>1.04f:playVisible>9000)){phase=3;laughAt=now;playWaiting=0;playAfter=now+180000;play=Math.min(.22f,clamp(play-.55f));boredom=clamp(boredom-.20f);record("Play fulfilled by a visible playful moment");}
+  if(goal==PLAY&&phase<3&&playVisible>=14500){phase=3;playWaiting=0;playAfter=now+180000;record("Play opportunity ended without completing");}
+  blocked=committed?"Finishing a physical play impulse":best==goal?"Current need has priority":"Considering "+GOALS[best]+"; waiting for a stronger need";
+  if(goal==REST&&lastContact>=0&&now-lastContact<1600){fatigue=clamp(fatigue-dt*.02f);}
+  maybeRemark(now,social,occupied);
+ }
+ String reason(int k,boolean feed){
+  switch(k){case COMPANY:return "familiar presence and wish for company";case REST:return "energy running low";
+   case EXPLORE:return "unresolved curiosity, need to look farther";case CREATE:return "focus and unfinished interests outweigh boredom";
+   case PLAY:return "energy, playful urge and familiar audience";case CARE:return feed?"fish meal is due":"interest in the fish";
+   case WITHDRAW:return "noise or unwanted contact increased irritation";default:return "content to think without performing";}
+ }
+ int request(long now,long wall,boolean occupied,boolean feedingDue,boolean tankEnabled){
+  if(!eligibleCare||occupied||action!=0)return 0;
+  if(feedingDue){if(goal!=CARE){goal=CARE;goalAge=0;phase=0;issued=false;why=reason(CARE,true);record("Care for fish — "+why);}return FEED;}
+  if(!eligible||life.level<=0||issued||now<nextActionCheck)return 0;nextActionCheck=now+1000;
+  if(goal==PLAY&&owner&&play>.90f&&warmth>.60f&&frustration<.15f&&phase==0&&goalAge>=1000&&playWaiting>=24000&&now-sessionStart>15*LifeEngine.MIN){int id=secret(wall);if(id!=0)return id;}
+  if(goalAge<4500)return 0;
+  if(goal==CARE&&tankEnabled&&now>=careAfter&&tankUrge>.65f&&wall-life.num("alive24.tankAt",0)>20*LifeEngine.MIN)return VISIT;
+  if(goal!=CREATE||!optionalHobbies)return 0;
+  if(fatigue>.72f||frustration>.55f||now-lastProjectAt<45000&&lastProjectAt>0)return 0;
+  // Select a way to satisfy the work intention: learned preference, unfinished work,
+  // time since use, visible progress, and explicit feedback; never a shuffle bag.
+  int best=0;double high=-1;
+  for(int id=23;id<=27;id+=4){
+   long old=life.num("alive24.used."+id,0);if(old>0&&wall-old<12*LifeEngine.MIN)continue;
+   double value=life.hobbyWeight(id)+(id==23&&life.books%12>0?.45:0)+(id==24&&life.builds%6>0?.55:0)+(id==22?interest*.85:0)+(id==19?1-fatigue:0);
+   if(old>0)value-=2.1*Math.max(0,1-(wall-old)/(90.0*LifeEngine.MIN));
+   if(id==lastProject)value-=1.3;
+   if(value>high){high=value;best=id;}
+  }
+  return best;
+ }
+ int secret(long wall){
+  long day=SurpriseEngine.day(wall);
+  long count=life.num("surprise.day",-1)==day?life.num("surprise.today",0):0;
+  if(count>=2||wall-life.num("surprise.last",0)<45*LifeEngine.MIN)return 0;
+  long minutes=life.num("ownerMinutes",0),days=life.num("sharedDays",0),done=life.num("completed",0);
+  int best=0;double score=-1;
+  for(int id=101;id<=103;id+=2){
+   boolean unlocked=id==101?done>=2:id==102?done>=8&&life.play>.40:id==103?days>=2||minutes>=90:id==104?(days>=3||minutes>=2

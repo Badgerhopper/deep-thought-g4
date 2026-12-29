@@ -1,0 +1,202 @@
+e fishLine=DialogueComposer.timed(l,new Random(7),coffee+17*60000,8*60+49,dow,Personality.CALM);
+  check(fishLine!=null&&fishLine.category==DialogueComposer.FISH,"fish window reaches the living mind");
+  String fl=fishLine.text.toLowerCase();
+  check(fl.contains("fish")||fl.contains("tank"),"fish remark names the tank: "+fishLine.text);
+  check(fishLine.text.length()<=72&&fishLine.text.indexOf('\n')<0,"fish remark is short and single line");
+  check(DialogueComposer.timed(l,new Random(8),coffee+5*60000,8*60+37,dow,Personality.CALM)==null,"fish remark also respects its cooldown");
+  LifeEngine fresh=life();boolean quietDay=false,weekend=false;
+  for(int d=1;d<=31&&!(quietDay&&weekend);d++){
+   long w=wall(2026,Calendar.DECEMBER,d,8,32);int k=dayOfWeek(w);
+   if(!quietDay&&DialogueComposer.workday(k)&&!DialogueComposer.ritualDay(w,DialogueComposer.COFFEE)){
+    check(DialogueComposer.timed(fresh,new Random(9),w,8*60+32,k,Personality.CALM)==null,"ordinary workday does not force a ritual remark");quietDay=true;
+   }
+   if(!weekend&&k==Calendar.SATURDAY){check(DialogueComposer.timed(fresh,new Random(10),w,8*60+32,k,Personality.CALM)==null,"weekend has no workday ritual remark");weekend=true;}
+  }
+  check(quietDay&&weekend,"quiet workday and weekend sampled");
+  boolean weekendNote=false,plainSaturday=false;
+  for(int d=1;d<=31&&!(weekendNote&&plainSaturday);d++){
+   long w=wall(2026,Calendar.DECEMBER,d,11,0);if(dayOfWeek(w)!=Calendar.SATURDAY)continue;
+   boolean special=((w/86400000L)%4)==0;
+   if(special&&!weekendNote){
+    DialogueComposer.Line we=DialogueComposer.timed(life(),new Random(12),w,11*60,Calendar.SATURDAY,Personality.CALM);
+    check(we!=null&&we.category==DialogueComposer.ROUTINE,"some weekends earn a quiet weekend remark");
+    String wl=we.text.toLowerCase();
+    check(wl.contains("weekend")||wl.contains("office")||wl.contains("schedule"),"weekend remark fits the day: "+we.text);
+    check(DialogueComposer.timed(life(),new Random(13),w,9*60,Calendar.SATURDAY,Personality.CALM)==null,"weekend remark waits for daytime");
+    weekendNote=true;
+   }else if(!special&&!plainSaturday){
+    check(DialogueComposer.timed(life(),new Random(14),w,11*60,Calendar.SATURDAY,Personality.CALM)==null,"ordinary weekend has no forced remark");
+    plainSaturday=true;
+   }
+  }
+  check(weekendNote&&plainSaturday,"special and ordinary weekends sampled");
+  check(DialogueComposer.timed(fresh,new Random(11),coffee+(10*60-8*60-32)*60000L,10*60,dow,Personality.CALM)==null,"mid-morning work window has no forced remark");
+  // The default living controller now uses the contextual clock in its own quiet voice.
+  LifeEngine live=life();ArtificialLife director=new ArtificialLife(live,0);
+  long t=0,start=coffee-60000;int lines=0;String heard="";
+  for(int i=0;i<700;i++){
+   t+=500;director.clock(start+t);
+   director.update(t,true,true,true,false,false,false,true,0f,false,false,70);
+   if(director.captionAt==t&&!director.caption(t).isEmpty()){String c=director.caption(t);lines++;if(heard.isEmpty())heard=c;}
+  }
+  String hl=heard.toLowerCase();
+  check(hl.contains("coffee")||hl.contains("eight"),"living mind notices the coffee window: "+heard);
+  check(heard.length()<=72,"living ritual remark stays short");
+  long at=live.num("v26.at.routine",0);
+  check(at>=start&&at<=start+150000,"ritual remark is tied to the real clock");
+  check(live.num("v26.lines",0)==1,"composer cooldown limits the ritual to one remark in the window");
+  check(lines>=2,"living mind keeps thinking after the ritual remark ("+lines+" in 350 s)");
+ }
+
+ static void rebootAndStage(){
+  LifeEngine saved=life();
+  saved.put("alive26.holdUntil",900000000L);saved.put("alive26.beatUntil",900000000L);
+  saved.memory.setProperty("alive26.pending","I will get back to nonsense when things settle.");saved.put("alive26.pendingAt",900000000L);
+  ArtificialLife rebooted=new ArtificialLife(saved,1000);
+  check(saved.num("alive26.holdUntil",0)==0&&saved.num("alive26.beatUntil",0)==0,"stage holds from an earlier boot are cleared");
+  check(rebooted.goal==ArtificialLife.COMPANY,"a reboot starts calm");
+  rebooted.goalAge=10000;rebooted.innerVoice(1000);
+  check(saved.memory.getProperty("alive26.pending","").isEmpty(),"an unfinished thought from an earlier boot is dropped");
+  long w=wall(2026,Calendar.DECEMBER,21,10,0);
+  LifeEngine stale=life();stale.put("alive26.holdUntil",900000000L);
+  CharacterBeat cb=new CharacterBeat(0,new Random(4));cb.next=0;cb.observe(true,false,1000,true);
+  check(cb.choose(stale,1000,w,true,Personality.CALM,true),"a stale hold does not block a character moment");
+  check(stale.num("alive26.beatUntil",0)>1000,"a character moment claims its stage");
+  ArtificialLife d=new ArtificialLife(stale,1000);d.nextRemark=0;d.goalAge=20000;
+  d.update(1500,true,true,true,false,false,false,true,0f,false,false,70);
+  check(d.captionAt<0&&d.beatActive(1500),"director keeps quiet while a character moment owns the stage");
+  d.update(26000,true,true,true,false,false,false,true,0f,false,false,120);
+  check(d.captionAt==26000&&d.caption(26000).length()<=72,"director returns once the character moment ends");
+  LifeEngine spoken=life();spoken.put("alive26.holdUntil",38500);
+  CharacterBeat late=new CharacterBeat(0,new Random(6));late.next=0;late.observe(true,false,26001,true);
+  check(!late.choose(spoken,26001,wall(2026,Calendar.DECEMBER,21,10,1),true,Personality.CALM,true),"director speech still blocks a character moment");
+  stale.put("alive26.beatUntil",900000000L);
+  check(!d.beatActive(26001),"a stale character stage is ignored");
+  LifeEngine held=life();held.put("alive26.holdUntil",9000);
+  CharacterBeat blocked=new CharacterBeat(0,new Random(5));blocked.next=0;blocked.observe(true,false,1000,true);
+  check(!blocked.choose(held,1000,w,true,Personality.CALM,true),"a live director hold still blocks a character moment");
+  LifeEngine fl=life();CharacterBeat fb=new CharacterBeat(0,new Random(7));fb.next=0;fb.observe(true,false,1000,true);
+  check(fb.choose(fl,1000,w,true,Personality.CALM,true)&&fl.num("alive26.beatUntil",0)>1000,"character moment claims its stage");
+  fb.finish(fl,2000,true);
+  check(fl.num("alive26.beatUntil",0)==0,"finishing a character moment releases its stage");
+  LifeEngine nl=life();ArtificialLife n=new ArtificialLife(nl,0);
+  n.update(1000,true,true,true,false,false,false,true,0f,false,false,70);
+  n.nightRest();n.nextRemark=0;long wake=10*3600000L;
+  n.update(wake,true,true,true,false,false,false,true,0f,false,false,70);
+  check(n.returnGap==0&&!n.caption(wake).startsWith("You were away."),"overnight wake does not reuse yesterday as a short absence");
+ }
+
+ static void recall(){
+  LifeEngine l=life();ArtificialLife a=new ArtificialLife(l,0);
+  long t=0;for(int i=0;i<10;i++){t+=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);}
+  a.beginAction(23,1000,wall(2026,Calendar.DECEMBER,21,11,0));
+  a.observeAction(1500,true);l.put("completed",1);a.observeAction(4000,false);
+  check("read a few more pages".equals(l.memory.getProperty("alive26.did","")),"completed activity saved for recall");
+  a.nextRemark=0;a.goalAge=10000;boolean heard=false;String line="";
+  for(int i=0;i<20&&!heard;i++){
+   t+=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);
+   if(a.captionAt==t){String c=a.caption(t);if(c.contains("read a few more pages")){heard=true;line=c;}}
+  }
+  check(heard,"the living mind recalls its own finished activity: "+line);
+  check(line.equals("Earlier I read a few more pages.")||line.equals("I read a few more pages earlier."),"recalled activity sounds natural: "+line);
+  check(l.num("alive26.didTold",-1)==l.num("alive26.didAt",0),"recalled activity is marked as told");
+  int again=0;
+  for(int i=0;i<1200;i++){
+   t+=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);
+   if(a.captionAt==t&&a.caption(t).contains("read a few more pages"))again++;
+  }
+  check(again==0,"the same finished activity is not recalled twice");
+  LifeEngine saved=new LifeEngine(0,new Random(5),l.save());
+  ArtificialLife after=new ArtificialLife(saved,0);after.goalAge=10000;after.nextRemark=0;
+  boolean repeated=false;int resumed=0;long u=0;
+  for(int i=0;i<600;i++){
+   u+=500;after.update(u,true,true,true,false,false,false,true,0f,false,false,70);
+   if(after.captionAt==u){String c=after.caption(u);if(c.contains("read a few more pages"))repeated=true;if(!c.isEmpty())resumed++;}
+  }
+  check(!repeated,"a told activity is not recalled again after restart");
+  check(resumed>=1,"inner voice resumes after restart with remembered history");
+  LifeEngine back=life();ArtificialLife b=new ArtificialLife(back,0);
+  long bt=0;for(int i=0;i<10;i++){bt+=500;b.update(bt,true,true,true,false,false,false,true,0f,false,false,70);}
+  b.beginAction(23,1000,wall(2026,Calendar.DECEMBER,21,11,0));
+  b.observeAction(1500,true);back.put("completed",1);b.observeAction(4000,false);
+  b.pause();bt=240000;
+  b.update(bt,true,true,true,false,false,false,true,0f,false,false,70);
+  check(b.caption(bt).isEmpty(),"returning after a break is quiet: "+b.caption(bt));
+  check(b.helloAt==bt,"returning after a break starts the silent eye wave");
+  check(back.num("alive26.didTold",-1)!=back.num("alive26.didAt",0),"return does not mark the activity as told");
+  check(back.num("alive26.didTold",-1)!=back.num("alive26.didAt",0),"return memory does not mark the activity as told");
+  b.pause();bt=540000;
+  b.update(bt,true,true,true,false,false,false,true,0f,false,false,70);
+  check(b.caption(bt).isEmpty(),"the next return is quiet too: "+b.caption(bt));
+  long wallNow=wall(2026,Calendar.DECEMBER,21,15,0);
+  LifeEngine wx=life();wx.memory.setProperty("alive26.did","fed the fish");wx.put("alive26.didAt",100000);wx.put("alive26.didWall",wallNow-5*3600000L);
+  ArtificialLife x=new ArtificialLife(wx,200000);x.goalAge=10000;x.clock(wallNow);
+  String old=x.innerVoice(200000);
+  check(old==null||!old.contains("fed the fish"),"work from hours ago is not recalled as recent after a restart");
+  wx.memory.setProperty("alive26.did","fed the fish");wx.put("alive26.didAt",100000);wx.put("alive26.didWall",wallNow-10*60000L);wx.put("alive26.didTold",-1);
+  ArtificialLife y=new ArtificialLife(wx,200000);y.goalAge=10000;y.clock(wallNow);
+  String recent=y.innerVoice(200000);
+  check(recent!=null&&recent.contains("fed the fish"),"work from ten minutes ago is still recalled after a restart");
+  LifeEngine lp=life();ArtificialLife p=new ArtificialLife(lp,0);p.goalAge=10000;
+  lp.memory.setProperty("alive26.pending","I will get back to nonsense when things settle.");lp.put("alive26.pendingAt",1000);
+  String expired=p.innerVoice(1000+25*LifeEngine.MIN);
+  check(lp.memory.getProperty("alive26.pending","").isEmpty(),"an expired unfinished thought is dropped");
+  check(expired==null||!expired.contains("nonsense"),"an expired unfinished thought is not spoken");
+  lp.memory.setProperty("alive26.pending","I will get back to nonsense when things settle.");lp.put("alive26.pendingAt",1000);
+  String shown=p.innerVoice(900000);
+  check(lp.memory.getProperty("alive26.pending","").isEmpty(),"a fresh unfinished thought is shared once");
+  check("I will get back to nonsense when things settle.".equals(shown),"fresh unfinished thought returns in its saved wording");
+ }
+
+ static void longDays(){
+  LifeEngine life=life();ArtificialLife mind=new ArtificialLife(life,0);
+  Personality mood=new Personality(0,new Random(13));
+  long base=wall(2026,Calendar.DECEMBER,21,8,0),now=0;String lastDir="";
+  int fedRecall=0;long maxGap=0,lastRemarkAt=0;Set<Integer> moods=new HashSet<Integer>();
+  for(int day=0;day<2;day++){
+   if(day>0){mind.nightRest();life.put("completed",life.num("completed",0));}
+   boolean fedAm=false,fedPm=false;int remarks=0,feeds=0,scenes=0,action=0;long actionEnds=0;Set<String> texts=new HashSet<String>();
+   for(int sec=0;sec<8*3600;sec++){
+    now+=1000;long w=base+day*86400000L+sec*1000L;
+    boolean away=(sec>=5400&&sec<5700)||(sec>=9000&&sec<9300);
+    boolean known=!away&&sec%300!=298&&sec%300!=299;
+    mind.clock(w);mood.refresh(life,now,w,known,false);
+    if(now>5000)moods.add(mood.mood);
+
+
+    boolean feedDue=(sec>=3600&&!fedAm)||(sec>=5*3600&&!fedPm);
+    boolean occupied=action!=0;
+    mind.update(now,!away,known,!away,false,occupied,feedDue,true,day==1&&sec%1800>1740?.6f:0f,false,false,70);
+    mind.pose(new EyeAct(),now,1000,!occupied,known);
+    if(mind.captionAt==now){
+     String c=mind.caption(now);
+     if(!c.isEmpty()){
+      check(c.length()<=72&&c.indexOf('\n')<0,"long-day remark stays readable");
+      check(!c.equals(lastDir),"long-day remark does not repeat back to back");
+      remarks++;texts.add(c);lastDir=c;if(c.contains("fed the fish"))fedRecall++;
+      if(lastRemarkAt>0)maxGap=Math.max(maxGap,now-lastRemarkAt);lastRemarkAt=now;
+     }
+    }
+    if(action!=0&&now>=actionEnds){
+     if(action!=ArtificialLife.FEED&&action!=ArtificialLife.VISIT)life.put("completed",life.num("completed",0)+1);
+     mind.observeAction(now,false);action=0;
+    }
+    if(action==0){
+     int req=mind.request(now,w,false,feedDue,true);
+     if(req!=0){
+      if(req==ArtificialLife.FEED){feeds++;if(sec<10000)fedAm=true;else fedPm=true;}
+      mind.beginAction(req,now,w);mind.observeAction(now,true);action=req;actionEnds=now+24000;scenes++;
+      if(req==ArtificialLife.FEED){life.put("aquarium.feedCount",life.num("aquarium.feedCount",0)+1);life.put("aquarium.lastFeed",w);}
+     }
+    }
+
+
+   }
+   check(remarks>=100&&remarks<=300,"day "+day+" keeps a calm, living cadence ("+remarks+" remarks)");
+   check(texts.size()>=30,"day "+day+" uses varied wording ("+texts.size()+")");
+   check(scenes>=3,"day "+day+" balances company with real scenes ("+scenes+" scenes)");
+   check(feeds==2,"day "+day+" completes both fish meals ("+feeds+")");
+  }
+  check(life.num("aquarium.feedCount",0)>=4,"feeding repeats across the two days");
+  check(fedRecall>=2,"finished feeding is recalled later");
+  check(maxGap<15*LifeEn
