@@ -1,0 +1,39 @@
+(!eligibleCare||occupied||action!=0)return 0;
+374: [140]   if(feedingDue){if(goal!=CARE){goal=CARE;goalAge=0;phase=0;issued=false;why=reason(CARE,true);record("Care for fish — "+why);}return FEED;}
+375: [93]   if(!eligible||life.level<=0||issued||now<nextActionCheck)return 0;nextActionCheck=now+1000;
+376: [187]   if(goal==PLAY&&owner&&play>.90f&&warmth>.60f&&frustration<.15f&&phase==0&&goalAge>=1000&&playWaiting>=24000&&now-sessionStart>15*LifeEngin
+377: [27]   if(goalAge<4500)return 0;
+378: [126]   if(goal==CARE&&tankEnabled&&now>=careAfter&&tankUrge>.65f&&wall-life.num("alive24.tankAt",0)>20*LifeEngine.MIN)return VISIT;
+379: [45]   if(goal!=CREATE||!optionalHobbies)return 0;
+380: [87]   if(fatigue>.72f||frustration>.55f||now-lastProjectAt<45000&&lastProjectAt>0)return 0;
+381: [85]   // Select a way to satisfy the work intention: learned preference, unfinished work,
+382: [82]   // time since use, visible progress, and explicit feedback; never a shuffle bag.
+383: [174]   if(unfinishedId>=23&&unfinishedId<=27&&unfinishedId%4==3){long uold=life.num("alive24.used."+unfinishedId,0);if(!(uold>0&&wall-uold<12*Lif
+384: [28]   int best=0;double high=-1;
+385: [30]   for(int id=23;id<=27;id+=4){
+386: [89]    long old=life.num("alive24.used."+id,0);if(old>0&&wall-old<12*LifeEngine.MIN)continue;
+387: [146]    double value=life.hobbyWeight(id)+(id==23&&life.books%12>0?.45:0)+(id==24&&life.builds%6>0?.55:0)+(id==22?interest*.85:0)+(id==19?1-fatig
+388: [70]    if(old>0)value-=2.1*Math.max(0,1-(wall-old)/(90.0*LifeEngine.MIN));
+389: [63]    if(id==lastProject)value-=1.3;if(id==unfinishedId)value+=.9;
+390: [38]    if(value>high){high=value;best=id;}
+391: [3]   }
+392: [14]   return best;
+393: [2]  }
+394: [23]  int secret(long wall){
+395: [36]   long day=SurpriseEngine.day(wall);
+396: [77]   long count=life.num("surprise.day",-1)==day?life.num("surprise.today",0):0;
+397: [75]   if(count>=2||wall-life.num("surprise.last",0)<45*LifeEngine.MIN)return 0;
+398: [101]   long minutes=life.num("ownerMinutes",0),days=life.num("sharedDays",0),done=life.num("completed",0);
+399: [29]   int best=0;double score=-1;
+400: [32]   for(int id=101;id<=103;id+=2){
+401: [165]    boolean unlocked=id==101?done>=2:id==102?done>=8&&life.play>.40:id==103?days>=2||minutes>=90:id==104?(days>=3||minutes>=240)&&life.play>.
+402: [106]    long used=life.num("surprise.used."+id,0);if(!unlocked||used>0&&wall-used<6*60*LifeEngine.MIN)continue;
+403: [91]    double v=life.behaviorWeight(id)+(id==101&&fatigue>.40f?.5:0)+(id==104&&play>.80f?.3:0);
+404: [32]    if(v>score){score=v;best=id;}
+405: [3]   }
+406: [14]   return best;
+407: [2]  }
+408: [45]  void beginAction(int id,long now,long wall){
+409: [158]   if(id==0)return;action=id;issued=true;actionSeen=false;activeStart=now;activeCompleted=life.num("completed",0);activeFeeds=life.num("aquar
+410: [162]   if(id==FEED||id==VISIT){careAfter=now+20*LifeEngine.MIN;life.put("alive24.tankAt",wall);record("Aquarium — "+(id==FEED?"meal obligation":"
+411: [335]   

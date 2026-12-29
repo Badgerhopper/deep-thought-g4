@@ -1,0 +1,32 @@
+ation:.14f+.18f*connection*tf(sociability);
+310: [64]   utilities[REST]=.09f+.95f*fatigue+(morning?.04f:0)-.22f*noise;
+311: [106]   utilities[EXPLORE]=(.11f+tf(curiosity)*(.58f*interest+.25f*novelty+.16f*boredom)-.30f*fatigue)*activity;
+312: [152]   utilities[CREATE]=optionalHobbies?(tf(curiosity)*(.09f+.60f*projectUrge+.16f*interest)+.12f*focus*tf(calm)-.28f*fatigue-.34f*frustration)*
+313: [309]   utilities[PLAY]=now>=playAfter?((social||inviteAt>=0&&now-inviteAt<10000)?tf(playfulness)*(.06f+.64f*play+.26f*boredom+.10f*connection)+.0
+314: [123]   utilities[CARE]=feedingDue?2.0f:tankEnabled&&now>=careAfter&&tankUrge>.65f?.08f+.80f*tankUrge+.09f*interest+.06f*bond:-2;
+315: [68]   utilities[WITHDRAW]=(.03f+1.12f*frustration+.18f*noise)*res(calm);
+316: [82]   utilities[REFLECT]=(.30f+.16f*focus+.19f*(1-boredom))*tf(calm)-.18f*frustration;
+317: [59]   if(goal==CARE&&!feedingDue&&issued)utilities[CARE]-=.45f;
+318: [47]   if(goal==CREATE&&issued)utilities[CREATE]=-2;
+319: [105]   if(inviteAt>=0&&now-inviteAt<15000&&now>=playAfter&&frustration<.55f&&goal!=PLAY)utilities[PLAY]+=.65f;
+320: [45]   if(goal==PLAY&&phase>=3)utilities[PLAY]=-2;
+321: [85] if(temper>.66f)utilities[COMPANY]+=.05f;else if(temper<.30f)utilities[REFLECT]+=.06f;
+322: [64]   if(goal!=REST&&now<restAfter&&fatigue<.85f)utilities[REST]=-2;
+323: [59]   if(goal!=EXPLORE&&now<inspectAfter)utilities[EXPLORE]=-2;
+324: [62]   if(goal!=REFLECT&&now<reflectAfter)utilities[REFLECT]-=.22f;
+325: [62]   if(goal!=COMPANY&&now<companyAfter)utilities[COMPANY]-=.12f;
+326: [81]   if(goal==REST&&(goalAge>52000||fatigue<.24f&&goalAge>12000))utilities[REST]=-2;
+327: [56]   if(goal==CARE&&!feedingDue&&issued)utilities[CARE]=-2;
+328: [56]   if(goal==EXPLORE&&goalAge>26000)utilities[EXPLORE]=-2;
+329: [59]   if(goal==REFLECT&&goalAge>60000)utilities[REFLECT]-=.36f;
+330: [57]   if(goal==CREATE&&!optionalHobbies)utilities[CREATE]=-2;
+331: [84]   // V28: hold a chosen aim, finish unfinished work, and rest after real completion.
+332: [122]   String unfinished=life.memory.getProperty("alive26.unfinished","");long unfinishedAt=life.num("alive26.unfinishedAt",0);
+333: [119]   boolean unfinishedFresh=!unfinished.isEmpty()&&unfinishedAt>0&&now>=unfinishedAt&&now-unfinishedAt<45*LifeEngine.MIN;
+334: [76]   if(unfinishedFresh&&optionalHobbies)utilities[CREATE]+=.10f*tf(curiosity);
+335: [162]   if(goalAge>=12000&&utilities[goal]>-.5f&&!(goal==PLAY&&phase>=3)&&!(goal==REST&&goalAge>52000)&&!(goal==EXPLORE&&goalAge>26000))utilities[
+336: [142]   if(createDoneAt>=0&&now>=createDoneAt&&now-createDoneAt<8*LifeEngine.MIN)utilities[CREATE]-=.45f*(1-(now-createDoneAt)/(8f*LifeEngine.MIN)
+337: [82]   // No rotation bag, random mood, or independent per-animation timer. Persistence
+338: [77]   // follows motivation, and an inertia margin avoids rapid goal oscillation.
+339: [90]   int best=goal;for(int k=0;k<utilities.length;k++)if(utilities[k]>utilities[best])best=k;
+340: [137]   boolean urgent=feedingDue&&best==CARE||frustration>.72

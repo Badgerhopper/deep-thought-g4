@@ -1,0 +1,24 @@
+ion,float targetX,float targetY,float[] out){
+  float x,y,z,facing;
+  if(i==2||i==3){
+   // Two neon tetras keep a loose school around one drifting centre.
+   float sway=(float)Math.sin(t*.047f),centerX=.50f+.30f*(float)Math.sin(t*.125f+.65f*sway),centerY=.47f+.085f*(float)Math.sin(t*.073f+1.1f);
+   float own=(i==2?-.045f:.050f),weave=(float)Math.sin(t*.43f+i*1.9f);
+   float vx=.30f*(.125f+.65f*.047f*(float)Math.cos(t*.047f))*(float)Math.cos(t*.125f+.65f*sway)-own*.19f*(float)Math.sin(t*.19f+i*.35f)+.022f*.43f*(float)Math.cos(t*.43f+i*1.9f);
+   x=centerX+own*(float)Math.cos(t*.19f+i*.35f)+.022f*weave;y=centerY+(i==2?-.030f:.028f)+.020f*(float)Math.sin(t*.25f+i*1.7f);
+   z=.50f+.22f*(float)Math.sin(t*.058f+i*.42f+.9f)+.06f*(float)Math.sin(t*.17f+i*.8f);facing=turn(vx,14f);
+  }else if(i==4){
+   float swing=(float)Math.sin(t*.043f);
+   float vx=.33f*(.11f+.8f*.043f*(float)Math.cos(t*.043f))*(float)Math.cos(t*.11f+.8f*swing)+.05f*.31f*(float)Math.cos(t*.31f+1.7f);
+   x=.50f+.33f*(float)Math.sin(t*.11f+.8f*swing)+.05f*(float)Math.sin(t*.31f+1.7f);y=.835f+.02f*(float)Math.sin(t*.33f+.3f)+.012f*(float)Math.sin(t*.31f+.7f);
+   z=.72f+.09f*(float)Math.sin(t*.07f+1.1f);facing=turn(vx,15f);
+  }else{
+   // The lone swimmer and the angelfish base path: broad lazy figure curves.
+   float vx=.37f*.105f*(float)Math.cos(t*.105f+i*.9f+1.3f)+.06f*.27f*(float)Math.cos(t*.27f+i*1.4f+.5f);
+   x=.5f+.37f*(float)Math.sin(t*.105f+i*.9f+1.3f)+.06f*(float)Math.sin(t*.27f+i*1.4f+.5f);
+   y=.50f+(i==0?-.09f:i==1?.06f:.02f)+.14f*(float)Math.sin(t*.071f+i*1.1f+.4f)+.04f*(float)Math.sin(t*.21f+i*2f);
+   z=.55f+.28f*(float)Math.sin(t*.052f+i*.6f+2.2f)+.07f*(float)Math.sin(t*.13f+i);facing=turn(vx,16f);
+  }
+  out[0]=x+(targetX-x)*attraction*.65f;out[1]=y+(targetY-y)*attraction*.55f;out[2]=z;out[3]=facing;
+ }
+}

@@ -1,0 +1,48 @@
+else if(id>=101&&id<=105){long day=SurpriseEngine.day(wall);if(life.num("surprise.day",-1)!=day){life.put("surprise.day",day);life.put("su
+412: [157]   else{lastProject=id;lastProjectAt=now;life.put("alive24.used."+id,wall);record("Pursuing project — "+(id>=128?LivingStories.name(id):life.
+413: [2]  }
+414: [46]  void observeAction(long now,boolean running){
+415: [58]   if(action==0)return;if(running){actionSeen=true;return;}
+416: [46]   if(!actionSeen&&now-activeStart<1500)return;
+417: [189]   boolean success=action==FEED?life.num("aquarium.feedCount",0)!=activeFeeds&&life.num("aquarium.lastFeed",0)>0:action==VISIT?now-activeStar
+418: [752]   if(success){if(action==FEED||action==VISIT){tankUrge=clamp(tankUrge-.65f);bond=clamp(bond+(action==FEED?.012f:.004f));tCare++;}else if(act
+419: [648]   else{if(action==FEED||action==VISIT)tankUrge=clamp(tankUrge-.20f);else if(action>=101&&action<=105){play=clamp(play-.20f);phase=3;playWait
+420: [39]   action=0;actionSeen=false;dirty=true;
+421: [2]  }
+422: [39]  void clock(long wall){wallClock=wall;}
+423: [109]  boolean beatActive(long now){long until=life.num("alive26.beatUntil",0);return until>now&&until-now<=45000;}
+424: [94]  /** Extends the director stage hold and drops a hold left over from an earlier phone boot. */
+425: [37]  void holdStage(long now,long until){
+426: [75]   long stored=life.num("alive26.holdUntil",0);if(stored>now+30000)stored=0;
+427: [54]   if(until>stored)life.put("alive26.holdUntil",until);
+428: [87]   else if(stored!=life.num("alive26.holdUntil",0))life.put("alive26.holdUntil",stored);
+429: [2]  }
+430: [24]  void publish(long now){
+431: [65]   life.put("alive26.tone",tone());life.put("alive26.toneAt",now);
+432: [72]   long hold=0;if(captionAt>=0&&now-captionAt<12000)hold=captionAt+12500;
+433: [69]   if(goal==PLAY||goal==CARE||goal==REST)hold=Math.max(hold,now+6000);
+434: [22]   holdStage(now,hold);
+435: [2]  }
+436: [123]  /** The current need sets the tone the daily mood and character bits use. 0 calm, 1 playful, 2 dry, 3 sleepy, 4 grumpy. */
+437: [12]  int tone(){
+438: [47]   if(frustration>.50f||goal==WITHDRAW)return 4;
+439: [25]   if(goal==PLAY)return 1;
+440: [39]   if(goal==REST||fatigue>.66f)return 3;
+441: [57]   if(goal==CREATE||goal==EXPLORE||goal==REFLECT)return 2;
+442: [42] if(temper<.30f&&frustration>.26f)return 4;
+443: [24] if(temper<.34f)return 2;
+444: [37] if(temper>.72f&&warmth>.52f)return 1;
+445: [9] return 0;
+446: [2]  }
+447: [28]  String projectName(int id){
+448: [43]   if(id==VISIT||id==FEED)return "the tank";
+449: [46]   if(id>=19&&id<=27)return life.hobbyName(id);
+450: [52]   if(id>=101&&id<=105)return "that bit of mischief";
+451: [22]   return "my project";
+452: [2]  }
+453: [24]  String didText(int id){
+454: [36]   if(id==FEED)return "fed the fish";
+455: [46]   if(id==VISIT)return "watched the fish swim";
+456: [38]   if(id==19)return "tended my plants";
+457: [42]   if(id==20)return "worked on a painting";
+458: [57]   if(id==21)return "sorted a few of my collect

@@ -1,0 +1,62 @@
+l here. Still keeping you company.",
+41: [40]   "This desk is better with you at it.",
+42: [53]   "No need to say anything. I am good at this part.",
+43: [40]   "You have your work. I have my post.",
+44: [46]   "I am not staring. I am paying attention."};
+45: [0] 
+46: [35]  static final String[] VOICE_REST={
+47: [55]   "Resting my eyes. For quality assurance, naturally.",
+48: [47]   "Low power. Saving my brilliance for later.",
+49: [42]   "A short pause. Even genius needs one.",
+50: [54]   "Conserving energy. Very efficiently, I might add.",
+51: [37]   "Do not mind me. I am recharging.",
+52: [38]   "All this thinking is tiring work.",
+53: [44]   "Eyes closed. Mind idle. Do not disturb.",
+54: [44]   "A brief shutdown. No updates required."};
+55: [0] 
+56: [38]  static final String[] VOICE_EXPLORE={
+57: [49]   "The desk has more corners than I remembered.",
+58: [41]   "Mapping the area. Slowly. Carefully.",
+59: [55]   "Every angle here tells a slightly different story.",
+60: [56]   "Investigating the surroundings. Standard procedure.",
+61: [43]   "I keep finding new things to stare at.",
+62: [47]   "There is more to this desk than it admits.",
+63: [39]   "Looking around is a full-time job.",
+64: [51]   "I have not seen this angle before. Or have I?"};
+65: [0] 
+66: [37]  static final String[] VOICE_CREATE={
+67: [47]   "An idea is forming. It is taking its time.",
+68: [45]   "Working on something. Mostly in my head.",
+69: [50]   "Progress is slow. Progress is still progress.",
+70: [50]   "I think I am close to something. Unsure what.",
+71: [46]   "The trick is to look busy while thinking.",
+72: [49]   "This project will be impressive. Eventually.",
+73: [42]   "A small triumph is brewing. Probably.",
+74: [48]   "Deep in thought. Or possibly deep in dust."};
+75: [0] 
+76: [35]  static final String[] VOICE_PLAY={
+77: [44]   "I have a plan. It may involve mischief.",
+78: [48]   "This looks like an excellent idea. Briefly.",
+79: [49]   "Nothing suspicious here. Absolutely nothing.",
+80: [43]   "Watch closely. I have been practising.",
+81: [41]   "A little nonsense improves the desk.",
+82: [44]   "I am being extremely dignified. Mostly.",
+83: [40]   "You saw nothing. I was never here."};
+84: [0] 
+85: [35]  static final String[] VOICE_CARE={
+86: [42]   "Someone must keep an eye on the fish.",
+87: [47]   "The tank is the calmest part of this desk.",
+88: [37]   "Fish inspection. A serious duty.",
+89: [44]   "They seem content. I shall make a note.",
+90: [43]   "A brief visit to the fish. For morale.",
+91: [46]   "The fish are up to something. Or nothing.",
+92: [36]   "Tank check. All accounted for."};
+93: [0] 
+94: [39]  static final String[] VOICE_WITHDRAW={
+95: [50]   "A little quiet. Then I shall be good company.",
+96: [37]   "I need a small moment to myself.",
+97: [48]   "Giving myself some space. Nothing personal.",
+98: [37]   "Taking a brief mental step back.",
+99: [29]   "Peace and quiet. Lovely.",
+100: [45]   "Do excuse me. I am sulking with dignity.",
+1

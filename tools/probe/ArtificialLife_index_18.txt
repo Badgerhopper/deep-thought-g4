@@ -1,0 +1,55 @@
+r a smaller project.",
+786: [37]   "Where was I? Right. The project.",
+787: [41]   "This part is fighting back. Respect.",
+788: [45]   "One moment. Negotiating with the pieces.",
+789: [40]   "Progress. Slow, stubborn progress."};
+790: [0] 
+791: [37]  static final String[] FISH_WHISPER={
+792: [48]   "The fish are distracting me. In a good way.",
+793: [52]   "One fish just gave me a look. I am watching it.",
+794: [51]   "Fish update: still swimming. Still suspicious.",
+795: [44]   "The tank has my attention for a moment.",
+796: [43]   "Those fish are up to something. Again.",
+797: [39]   "I saw a fish do a turn. Show-off."};
+798: [0] 
+799: [41]  static final String[] UNFINISHED_LINES={
+800: [45]   "I still owe that project some attention.",
+801: [49]   "That unfinished project is still in my head.",
+802: [49]   "I should return to that project. Eventually.",
+803: [49]   "That project is not going to finish itself."};
+804: [37]  static final String[] INVITE_LINES={
+805: [46]   "Come look at this. It is worth your time.",
+806: [40]   "Take a small break. I have an idea.",
+807: [34]   "Watch this. It will be brief.",
+808: [37]   "Stay a moment. I have a thought.",
+809: [36]   "Care to join me? Bring no work.",
+810: [42]   "Do you have a minute? I have a plan."};
+811: [0] 
+812: [19] float snarkiness(){
+813: [69] float sn=.32f+.40f*(1-temper)+.34f*frustration+.10f*play-.28f*warmth;
+814: [17] return clamp(sn);
+815: [1] }
+816: [69] float dailyBias(){return ((int)((bitDay*31+(bit+1)*17)%21)-10)/100f;}
+817: [100] long bitDayFor(long now){return wallClock>0?SurpriseEngine.day(wallClock):(now>0?now/86400000L:0L);}
+818: [26] void refreshBit(long now){
+819: [22] long d=bitDayFor(now);
+820: [45] if(bit>=0&&bit<BITS.length&&bitDay==d)return;
+821: [90] int prev=bit;long h=(d+11)*0x9E3779B97F4A7C15L;h^=h>>>29;h*=0xBF58476D1CE4E5B9L;h^=h>>>32;
+822: [76] int pick=(int)((h>>>1)%BITS.length);if(pick==prev)pick=(pick+1)%BITS.length;
+823: [18] bit=pick;bitDay=d;
+824: [62] life.put("alive26.bit",bit);life.put("alive26.bitDay",bitDay);
+825: [71] life.put("alive26.mask.bit"+bit,0);life.put("alive26.last.bit"+bit,-1);
+826: [66] quirk=new java.util.Random(0x5EEDBEEFL+bit*7919L+(bitDay%97)*31L);
+827: [1] }
+828: [29]  String quirkVoice(long now){
+829: [27]  if(goal==REST)return null;
+830: [57]  String live=contextVoice(now);if(live!=null)return live;
+831: [88]  boolean soundFresh=lastLoudAt>0&&now-lastLoudAt<15*LifeEngine.MIN&&now-lastLoudAt>8000;
+832: [88]  boolean sightFresh=lastSeenAt>0&&now-lastSeenAt<12*LifeEngine.MIN&&now-lastSeenAt>8000;
+833: [20]  syncActionDay(now);
+834: [104]  String unf=life.memory.getProperty("alive26.unfinished","");long ua=life.num("alive26.unfinishedAt",0);
+835: [74]  boolean unfFresh=!unf.isEmpty()&&ua>0&&now>=ua&&now-ua<45*LifeEngine.MIN;
+836: [89]  boolean invite=owner&&social&&play>.60f&&frustration<.22f&&goal!=WITHDRAW&&fatigue<.75f;
+837: [23]  float sn=snarkiness();
+838: [63]  int wNotice=(soundFresh?22:0)+(sightFresh?20:0)+(tankOn?10:0);
+8

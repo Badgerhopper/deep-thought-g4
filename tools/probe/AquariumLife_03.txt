@@ -1,0 +1,31 @@
+=SurpriseEngine.day(wall);life.put("aquarium.slotDay",day);life.put("aquarium.slotMask",mask);if(life.num("aquarium.feedDay",-1)!=day){life.put("aquarium.feedDay",day);life.put("aquarium.feedCount",0);}
+    life.put("aquarium.feedCount",life.num("aquarium.feedCount",0)+1);life.put("aquarium.lastFeed",wall);life.remember("Shared a quiet aquarium visit",wall);}
+   return true;
+  }
+  return false;
+ }
+ void stop(LifeEngine life,long now){studioPreview.cancel(now,"tank closed");if(studioPreview.last!=0)life.memory.setProperty("aquarium.preview.last",studioPreview.summary(now));play.cancel();demoPlay=false;if(started>=0){started=-1;feeding=false;nextVisit=Math.max(nextVisit,now+20*LifeEngine.MIN);}flush(life);touchAt=lastContact=-10000;}
+ void flush(LifeEngine life){life.put("aquarium.activeMs",life.num("aquarium.activeMs",0)+activeMs);activeMs=0;}
+ void tap(float x,float y,long now){touchX=Math.max(.05f,Math.min(.95f,x));touchY=Math.max(.08f,Math.min(.9f,y));if(now-lastContact>700)touchAt=now;lastContact=rippleAt=now;}
+ static float turn(float velocity,float gain){return Math.max(-1f,Math.min(1f,velocity*gain));}
+ void pose(float t,int i,float attraction,float targetX,float targetY,float[] out){
+  fish(t,i,attraction,targetX,targetY,out);
+  if(i<2){
+   // A slow angelfish pair glides in soft arcs and small linked turns.
+   float phase=t*.095f+i*(familyStage>=1?.30f:4.6f),drift=(float)Math.cos(t*.21f+i*1.3f);
+   float vx=.27f*.095f*(float)Math.cos(phase)+.05f*.21f*drift;
+   float x=.50f+.27f*(float)Math.sin(phase)+.05f*(float)Math.sin(t*.21f+i*1.3f);
+   float y=.405f+(i==0?-.07f:.08f)+.04f*(float)Math.sin(t*.165f+i*1.2f)+.015f*(float)Math.sin(t*.43f+i);
+   float facing=turn(vx,26f);
+   if(familyStage>=2&&familyStage<=5){x=.20f+(i==0?-.055f:.075f)+.03f*(float)Math.sin(t*.22f+i);y=.52f+(i==0?-.09f:.08f);facing=familyStage>=2&&familyStage<=4?(i==0?1:-1):(float)Math.cos(t*.095f+i*.30f);if(familyStage==2)x+=(i==0?1:-1)*.025f*(.5f+.5f*(float)Math.sin(t*.45f));}
+   float approach=(familyStage==3||familyStage==4)&&i==0?0:attraction;out[0]=x+(targetX-x)*approach*.58f;out[1]=y+(targetY-y)*approach*.62f;out[2]=.65f+.14f*(float)Math.sin(t*.09f+i*.4f);out[3]=facing;
+  }else if(i==4){
+   // A corydoras makes short darts along the sand, then rests.
+   float swing=(float)Math.sin(t*.043f),x=.50f+.33f*(float)Math.sin(t*.11f+.8f*swing)+.05f*(float)Math.sin(t*.31f+1.7f);
+   float vx=.33f*(.11f+.8f*.043f*(float)Math.cos(t*.043f))*(float)Math.cos(t*.11f+.8f*swing)+.05f*.31f*(float)Math.cos(t*.31f+1.7f);
+   out[0]=x+(targetX-x)*attraction*.45f;out[1]=.835f+.02f*(float)Math.sin(t*.33f+.3f)+.012f*(float)Math.sin(t*.31f+.7f)+(targetY-.835f)*attraction*.5f;out[2]=.72f+.09f*(float)Math.sin(t*.07f+1.1f);out[3]=turn(vx,15f);
+  }
+ }
+ float fade(long now){if(started<0)return 0;return HandMotion.ease((now-started)/1400f)*(manual?1:HandMotion.ease((20000-(now-started))/1800f));}
+ float feed(long now){return feedAt<0?-1:(now-feedAt)/1000f;}
+ static void fish(float t,int i,float attract

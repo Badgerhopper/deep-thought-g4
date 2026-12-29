@@ -1,0 +1,6 @@
+;touchPlay.
+345: [47]  fingerX=e.getX();fingerY=e.getY();return true;
+346: [2]  }
+347: [0] 
+348: [2]  }
+349: [1] }

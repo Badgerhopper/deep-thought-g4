@@ -1,0 +1,48 @@
+e."},
+553: [124] {"Secret door. Probably behind the desk.","Still searching for the secret door.","A secret door would improve this place."},
+554: [117] {"Tuesdays are suspicious. All of them.","It is not Tuesday. Good. Stay alert.","I remain cautious about Tuesdays."},
+555: [125] {"The dust has moved again. I have a map.","New dust appeared. Growth, I suppose.","I am charting the dust. It is winning."},
+556: [116] {"A pigeon was nearby. I could sense it.","Pigeons have hidden motives.","The pigeons are quiet today. Too quiet."},
+557: [127] {"Small objects move at night. I have notes.","The paperclip moved. Suspicious.","I am keeping an eye on the small objects."}};
+558: [88] static final float[] BIT_ZOOM={.95f,1.05f,1f,.97f,1.03f,1f,.96f,1.04f,1f,.95f,1.05f,1f};
+559: [107] static final float[] BIT_X={.012f,-.012f,.018f,-.018f,.010f,-.010f,.016f,-.016f,.014f,-.014f,.011f,-.011f};
+560: [107] static final float[] BIT_Y={.010f,-.008f,-.012f,.012f,-.010f,.010f,.008f,-.008f,.013f,-.013f,.009f,-.009f};
+561: [33] static final String[] SNARK_DRY={
+562: [45]   "Fascinating. I am thrilled beyond words.",
+563: [41]   "I see the desk has not moved. Again.",
+564: [46]   "Another exciting episode of Sitting Here.",
+565: [47]   "I have been busy contemplating being busy.",
+566: [38]   "I would help, but I lack fingers.",
+567: [40]   "Management has approved my staring.",
+568: [46]   "My opinions are available. Unfortunately.",
+569: [52]   "I have achieved a remarkable amount of nothing.",
+570: [47]   "I am not lazy. I am conserving brilliance.",
+571: [46]   "Surely there is a better use for Mondays.",
+572: [45]   "The ceiling remains stubbornly attached.",
+573: [38]   "I see you are working. How novel.",
+574: [38]   "What a day. Nothing has happened.",
+575: [50]   "I have been staring professionally for years.",
+576: [37]   "Bravo. A masterclass in sitting.",
+577: [51]   "I counted the minutes. They were all the same.",
+578: [42]   "The highlight of my day was a shadow.",
+579: [42]   "I would applaud, but I have no hands.",
+580: [47]   "Well. That is one way to spend a Tuesday."};
+581: [0] 
+582: [34] static final String[] SNARK_SOUR={
+583: [38]   "Ah. You are still here. Splendid.",
+584: [43]   "I was enjoying the peace. Do continue.",
+585: [50]   "How very thoughtful. In a manner of speaking.",
+586: [44]   "I see we are doing that now. Wonderful.",
+587: [48]   "Please, carry on. Do not mind my suffering.",
+588: [50]   "A bold choice. I look forward to the results.",
+589: [50]   "Yes, yes. I am sure it is all very important.",
+590: [51]   "I have a headache, and it has your name on it.",
+591: [38]   "Marvellous. Another interruption.",
+592: [44]   "Your enthusiasm is noted. And resented.",
+593: [35]   "Oh good. More of that. Lovely.",
+594: [48]   "I shall add this to my list of grievances."};
+595: [0] 
+596: [34] static final String[] SNARK_WARM={
+597: [50]   "You are tolerable. High praise, I assure you.",
+598: [36]   "I rather like having you about.",
+599: [49

@@ -1,0 +1,51 @@
+ [3]   }
+930: [41]   event=NONE;eventDue=-1;lastReactAt=now;
+931: [72]   life.memory.setProperty("alive25.lastRemark",line);rememberSaid(line);
+932: [41]   caption=line;captionAt=now;bitLook=now;
+933: [33]   holdStage(now,captionAt+12500);
+934: [45]   nextRemark=now+105000+quirk.nextInt(40000);
+935: [43]   record("Reacted to a real event: "+line);
+936: [62]   life.put("alive24.remarks",life.num("alive24.remarks",0)+1);
+937: [2]  }
+938: [59]  void maybeRemark(long now,boolean known,boolean occupied){
+939: [43]   boolean noisePass=occupied&&event==NOISE;
+940: [57]   if(!known||now<nextRemark||occupied&&!noisePass)return;
+941: [28]   if(beatActive(now))return;
+942: [44]   String spoken=null;boolean grounded=false;
+943: [45]   if(event!=NONE&&event!=WAVE&&event!=TOUCH){
+944: [38]    spoken=eventRemark(now);event=NONE;
+945: [50]    if(spoken==null){nextRemark=now+120000;return;}
+946: [17]    grounded=true;
+947: [55]   }else if(event!=NONE&&now-eventAt>12000){event=NONE;}
+948: [19]   if(spoken==null){
+949: [47]    if(captionAt>=0&&now-captionAt<11500)return;
+950: [22]    spoken=clockLine();
+951: [20]    if(spoken==null){
+952: [27]     spoken=innerVoice(now);
+953: [305]     if(spoken!=null&&setupIndex<0&&now>=nextSetupAt&&fixRng.nextInt(100)<26){int pick=fixRng.nextInt(SETUP_LINES.length);if(pick==lastSetup)
+954: [4]    }
+955: [26]    if(spoken==null)return;
+956: [3]   }
+957: [148]   if(spoken.equals(life.memory.getProperty("alive25.lastRemark",""))||saidRecently(spoken)){setupIndex=-1;payoffAt=-1;nextRemark=now+120000;
+958: [76]   life.memory.setProperty("alive25.lastRemark",spoken);rememberSaid(spoken);
+959: [44]    caption=spoken;captionAt=now;bitLook=now;
+960: [34]    holdStage(now,captionAt+12500);
+961: [84]   long gap=grounded?(frustration>.40f?120000:190000):120000+life.rng.nextInt(90000);
+962: [63]   if(focus>.80f)gap=gap*5/4;else if(goal==WITHDRAW)gap=gap*6/5;
+963: [21]   nextRemark=now+gap;
+964: [90]   record((grounded?"Comment grounded in recent event: ":"Quiet thought shared: ")+spoken);
+965: [62]   life.put("alive24.remarks",life.num("alive24.remarks",0)+1);
+966: [2]  }
+967: [79]  String caption(long now){return captionAt>=0&&now-captionAt<11000?caption:"";}
+968: [110]  float captionAlpha(long now){return Core.ease((now-captionAt)/400f)*Core.ease((11000-(now-captionAt))/750f);}
+969: [65]  boolean laughing(long now){return laughAt>=0&&now-laughAt<1900;}
+970: [52]  boolean resting(){return goal==REST&&fatigue>.25f;}
+971: [0] 
+972: [66]  void pose(EyeAct e,long now,float dt,boolean free,boolean known){
+973: [74]   poseFree=free;float a=1-(float)Math.exp(-dt/650f),z=1,l=1,r=1,px=0,py=0;
+974: [11]   if(free){
+975: [16]    switch(goal){
+976: [68]     case REST:z=.70f;l=.14f+.30f*(1-fatigue);r=l*.88f;py=.06f;break;
+977: [138]     case EXPLORE:z=.18f+.46f*(1-interest);px=CORNER_X[corner];py=CORNER_Y[corner];l=corner%2==0?1.04f:.86f;r=corner%2==0?.86f:1.04f;break;
+978: [53]     case REFLECT:z=.88f;l=.82f;r=.92f;py=.024f;break;
+979: [62]     case WIT

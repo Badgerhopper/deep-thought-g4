@@ -1,0 +1,24 @@
+1: [27] package com.deepthought.g4;
+2: [175] import android.app.*;import android.os.*;import android.content.*;import android.graphics.*;import android.hardware.Camera;import android.vi
+3: [1794] public class MainActivity extends Activity implements android.hardware.SensorEventListener { android.hardware.SensorManager sensors; float p
+4: [381]  final WaveMotion waveMotion=new WaveMotion();final BondAwareness bond=new BondAwareness();final ShowAndTell showAndTell=new ShowAndTell();f
+5: [356]  void feedbackSettings(){if(feedback!=null){feedback.settings(getPreferences(0).getBoolean("characterSounds",false),getPreferences(0).getBoo
+6: [1177]  void interactionMenu(){String[] labels={"Character sounds","Tiny vibrations","Occasional offline spoken lines","Tilt depth and handling rea
+7: [24]  void characterVolume(){
+8: [121]   android.widget.LinearLayout box=new android.widget.LinearLayout(this);box.setOrientation(1);box.setPadding(36,20,36,8);
+9: [145]   android.widget.TextView volumeLabel=new android.widget.TextView(this);volumeLabel.setText("Character volume (0–50%)");box.addView(volumeLa
+10: [185]   android.widget.SeekBar volume=new android.widget.SeekBar(this);volume.setMax(50);volume.setProgress((int)(getPreferences(0).getFloat("char
+11: [148]   android.widget.TextView hapticLabel=new android.widget.TextView(this);hapticLabel.setText("Vibration strength (0–100%)");box.addView(hapti
+12: [177]   android.widget.SeekBar haptic=new android.widget.SeekBar(this);haptic.setMax(100);haptic.setProgress(getPreferences(0).getInt("characterHa
+13: [370]   new AlertDialog.Builder(this).setTitle("Sound and haptics").setView(box).setPositiveButton("Save",(d,i)->{getPreferences(0).edit().putFloa
+14: [2]  }
+15: [0] 
+16: [272]  void startSound(){if(active&&!nightSleeping&&getPreferences(0).getBoolean("sound19",false)&&checkSelfPermission("android.permission.RECORD_
+17: [645]  void offerEars(){if(soundPromptOffered||!active||nightSleeping||face==null||face.menuOpen||enrolling||getPreferences(0).getBoolean("sound19
+18: [340]  void enableEars(boolean test){getPreferences(0).edit().putBoolean("sound19",true).putBoolean("soundPrompt26",true).apply();pendingSoundTest
+19: [1132]  void micTest(){if(!active||nightSleeping||face==null)return;if(checkSelfPermission("android.permission.RECORD_AUDIO")!=0){pendingSoundTest=
+20: [242]  void testReplyNow(){if(face==null||!active||nightSleeping)return;long now=SystemClock.uptimeMillis();if(face.living()){if(feedback!=null&&!
+21: [190]  void handleSound(int kind){long now=SystemClock.uptimeMillis();if(!active||nightSleeping||face==null||feedback!=null&&now<feedback.suppress
+22: [59]   if(face.living()&&face.hasWindowFocus()&&!face.menuOpen){
+23: [208]    if(kind==3){if(getPreferences(0).getBoolean("keyboardReplies19",true)){face.director.signal(ArtificialLife.TYPING,now);face.director.soun
+24: [376]     else{face.emotional.impact();if(feedback!=null&&!face.quiet){feedback.cue(kind==2?3:2,false);feedback.haptic(kind==2?2:1);}face.direc

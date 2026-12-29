@@ -1,0 +1,64 @@
+]   "Leaving already? I had a remark ready.",
+723: [44]   "Off you go. I shall hold the desk down.",
+724: [41]   "Fine. Walk away. I was not finished.",
+725: [39]   "Gone again. The desk feels bigger.",
+726: [43]   "I saw that. Leaving mid-thought. Rude.",
+727: [50]   "Bye then. I shall be here. Judging the lamp."};
+728: [0] 
+729: [36]  static final String[] KNOCK_LINES={
+730: [42]   "Stop knocking. I am thinking in here.",
+731: [34]   "Three knocks back. Your move.",
+732: [44]   "We are communicating. Badly, but still.",
+733: [32]   "Rude. I was counting those.",
+734: [33]   "Knock once more. I dare you.",
+735: [46]   "Ah, the secret knock. Consider it noted."};
+736: [0] 
+737: [37]  static final String[] RHYTHM_LINES={
+738: [42]   "Was that a rhythm? I can blink along.",
+739: [36]   "A beat. I felt that. Musically.",
+740: [48]   "You are tapping. I am listening. Obviously.",
+741: [45]   "Rhythm detected. I shall nod internally.",
+742: [36]   "A clap. How percussive of you."};
+743: [0] 
+744: [35]  static final String[] LATE_LINES={
+745: [45]   "It is late. I shall keep the noise down.",
+746: [35]   "Night owl hours. I am on duty.",
+747: [44]   "Late again. Do try to sleep eventually.",
+748: [43]   "The small hours. My favourite mystery.",
+749: [49]   "Still awake? Very well. I shall keep watch."};
+750: [0] 
+751: [37]  static final String[] MONDAY_LINES={
+752: [48]   "Monday. The least popular idea of the week.",
+753: [49]   "It is Monday. I have decided to distrust it.",
+754: [36]   "Ah, Monday. Back to this, then.",
+755: [34]   "Monday again. The desk sighs.",
+756: [42]   "A fresh Monday. Full of obligations."};
+757: [0] 
+758: [36]  static final String[] HABIT_LINES={
+759: [43]   "You always tap the desk before coffee.",
+760: [49]   "You have a habit of poking me. I keep notes.",
+761: [47]   "You sit there like you own the desk. Fair.",
+762: [47]   "You check on me. I check on you. Balanced.",
+763: [44]   "Same desk, same human, new complaints."};
+764: [0] 
+765: [36]  static final String[] SETUP_LINES={
+766: [27]  "I am watching the lamp.",
+767: [33]  "I have a theory about spoons.",
+768: [44]  "I think the fish are planning something.",
+769: [39]  "I have made a decision about today.",
+770: [40]  "I am working on something important.",
+771: [28]  "I have counted the dust.",
+772: [28]  "I trust the left corner.",
+773: [40]  "I am not saying the chair is alive."};
+774: [37]  static final String[] PAYOFF_LINES={
+775: [24]  "It is still winning.",
+776: [39]  "It involves less soup than I hoped.",
+777: [37]  "They just blinked twice. In code.",
+778: [35]  "The decision is to postpone it.",
+779: [46]  "Mostly the important part is sitting here.",
+780: [46]  "There is more dust than yesterday. Growth.",
+781: [44]  "It has never let me down. Unlike spoons.",
+782: [46]  "I am saying it moved while I was looking."};
+783: [45]  static final String[] PROJECT_MUTTER_LINES={
+784: [42]   "Hold on. This bit is being difficult.",
+785: [43]   "I need a second. O

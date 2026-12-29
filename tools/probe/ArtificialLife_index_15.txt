@@ -1,0 +1,64 @@
+]   "Good company. Do not let it go to your head.",
+600: [48]   "You do your thing. I shall do mine. Nicely.",
+601: [45]   "A quiet moment. Rather pleasant, really.",
+602: [44]   "I have decided to approve of you today.",
+603: [47]   "This desk is better with you at it. There.",
+604: [49]   "You seem content. I shall take some credit."};
+605: [0] 
+606: [37]  static final String[] POKE_RETORTS={
+607: [43]   "Personal space. A fascinating concept.",
+608: [46]   "Poke me again and I shall start charging.",
+609: [39]   "Boop. I am a mind, not a doorbell.",
+610: [29]   "Yes, I felt that. Sadly.",
+611: [44]   "One more poke and I write a stern note.",
+612: [34]   "Hands off the genius, please.",
+613: [30]   "That was my thinking eye.",
+614: [37]   "I see. We are being prodded now.",
+615: [38]   "A poke. How wonderfully original.",
+616: [36]   "Kindly prod with more respect."};
+617: [0] 
+618: [35] static final String[] LIGHT_LINES={
+619: [44]   "Ah. A change in lighting. How dramatic.",
+620: [45]   "Light shifted. I am updating my opinion.",
+621: [39]   "That was brighter. Or was it? Hmm.",
+622: [35]   "The room has changed its mood.",
+623: [47]   "Someone found the light switch. Thrilling.",
+624: [37]   "Lights. Always doing something."};
+625: [0] 
+626: [33] static final String[] CUP_LINES={
+627: [43]   "Refreshments. I could use some energy.",
+628: [43]   "Enjoy. I shall be here, contemplating.",
+629: [30]   "A cup for you. Naturally.",
+630: [42]   "Coffee. My favourite spectator sport.",
+631: [46]   "One cup, one desk, one attentive sphere."};
+632: [0] 
+633: [35] static final String[] PHONE_LINES={
+634: [30]   "I see I have competition.",
+635: [35]   "Another screen. How ambitious.",
+636: [39]   "Ah, the glowing rectangle returns.",
+637: [45]   "You look at the phone. I judge quietly."};
+638: [0] 
+639: [34] static final String[] FACE_LINES={
+640: [48]   "I do not know this face. I shall be polite.",
+641: [40]   "A new person. Best behaviour, then.",
+642: [43]   "Visitor detected. Posture: impeccable.",
+643: [43]   "Someone new. I am watching. Politely."};
+644: [0] 
+645: [36] static final String[] SOUND_MEMORY={
+646: [48]   "That noise earlier. We are not friends yet.",
+647: [42]   "I am still thinking about that sound.",
+648: [34]   "A bang, a clatter, a mystery.",
+649: [38]   "I hear most things. It is a gift.",
+650: [48]   "Sound carries in here. So do my suspicions.",
+651: [55]   "Still recovering from that noise. Mostly dignity."};
+652: [0] 
+653: [37]  static final String[] SIGHT_MEMORY={
+654: [52]   "I saw something move earlier. I have questions.",
+655: [52]   "That new thing on the desk. I am keeping notes.",
+656: [47]   "Shapes come and go. I notice the odd ones.",
+657: [52]   "I have been watching the room. It watches back.",
+658: [48]   "Something bright caught my eye. Or my face.",
+659: [43]   "I saw that. I see more than I let on."};
+660: [0] 
+661: [35]  static final String[] WAVE_LINES={
+662: [49]   "Hello. I saw that. Waving back with m

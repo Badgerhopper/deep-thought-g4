@@ -1,0 +1,37 @@
+01: [41]   "Excuse me. I am taking a small sulk.",
+102: [40]   "I shall be pleasant again shortly."};
+103: [0] 
+104: [38]  static final String[] VOICE_REFLECT={
+105: [39]   "Just thinking. No conclusions yet.",
+106: [37]   "It is a big dark room out there.",
+107: [30]   "I like this corner of it.",
+108: [41]   "Nothing urgent. That is rather nice.",
+109: [39]   "Contemplating the nature of desks.",
+110: [35]   "A quiet mind is a rare luxury.",
+111: [41]   "I have been considering the ceiling.",
+112: [37]   "Thinking. It is what I do best."};
+113: [0] 
+114: [176]  long last=-1,goalAge,lastChoice,nextRemark,captionAt=-1,eventAt=-1,lastOwner=-1,lastContact=-1,lastSound=-1,startleAt=-1,lastProjectAt,acti
+115: [122]  long laughAt=-1,lastNotice=-1,lastWave=-1,helloAt=-1,missAt=-1,nextActionCheck,didAt=-1,pendingAt=-1,returnGap,wallClock;
+116: [241]  long playWaiting,playVisible,sessionStart,playAfter,restAfter,careAfter,inspectAfter,reflectAfter,companyAfter,inviteAt=-1; int playStyle,l
+117: [11]  int count;
+118: [100]  boolean owner,person,issued,actionSeen,dirty,wasOwner,rested,eligible,eligibleCare,firstAwake=true;
+119: [48]  String caption="",why="Settling into the desk";
+120: [39]  ArtificialLife(LifeEngine l,long now){
+121: [151]   life=l;if(l.num("alive26.holdUntil",0)>now+30000)l.put("alive26.holdUntil",0);if(l.num("alive26.beatUntil",0)>now+45000)l.put("alive26.bea
+122: [91]   fatigue=load("fatigue",.32f);interest=load("interest",.48f);boredom=load("boredom",.22f);
+123: [101]   connection=load("connection",.36f);frustration=load("frustration",.05f);warmth=load("warmth",.48f);
+124: [79]   play=load("play",.40f);novelty=load("novelty",.35f);focus=load("focus",.48f);
+125: [736]   projectUrge=load("projectUrge",.62f);tankUrge=load("tankUrge",.22f);goal=(int)Math.max(0,Math.min(7,l.num("alive24.goal",COMPANY)));goalAg
+126: [64]   nextFix=now+16000+fixRng.nextInt(22000);nextSetupAt=now+45000;
+127: [318]   actionDay=(int)life.num("alive26.actionDay",-1);wavesToday=(int)life.num("alive26.waves",0);pokesToday=(int)life.num("alive26.pokes",0);no
+128: [320]   curiosity=load27("curiosity",-1);sociability=load27("sociability",-1);playfulness=load27("playfulness",-1);calm=load27("calm",-1);bond=loa
+129: [68]   traitsReady=curiosity>=0&&sociability>=0&&playfulness>=0&&calm>=0;
+130: [2]  }
+131: [103]  float load(String k,float fallback){return clamp(life.num("alive24."+k,(long)(fallback*1000))/1000f);}
+132: [63]  static float clamp(float v){return Math.max(0,Math.min(1,v));}
+133: [101]  static float approach(float from,float to,float a){return from+(to-from)*Math.max(0,Math.min(1,a));}
+134: [193]  float load27(String k,float fallback){String v=life.memory.getProperty("alive27."+k);if(v==null)return fallback;try{return clamp(Long.parse
+135: [80]  void put27(String k,float v){life.put("alive27."+k,Math.round(clamp(v)*1000));}
+136: [72]  static float clampTrait(float v){return Math.max(.2f,Math.min(.8f,v));}
+137: [46]  static float tf(float t){return .70f+.60f*t

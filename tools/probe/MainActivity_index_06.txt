@@ -1,0 +1,28 @@
+al LittleWorldArt littleArt=new LittleW
+153: [238]  void showSomething(){if(enrolling||game!=0)return;if(living()){director.invite(SystemClock.uptimeMillis());return;}int id=littleWorld.fromG
+154: [402]  void startLittleWorld(int id,boolean preview){stopWorld();cancelSurprise();touchPlay.cancel();fingers=0;quirk=autonomousScene=0;reaction=-1
+155: [362]  final AquariumLife aquarium=new AquariumLife(SystemClock.uptimeMillis(),new java.util.Random());final TouchPlay touchPlay=new TouchPlay();f
+156: [402]  boolean idleForInput(long now){return !nightSleeping&&!character.active()&&!personality.sleeping(now)&&!personality.speaking(now)&&now-smal
+157: [557]  void stopWorld(){character.cancel();brain.put("alive26.beatUntil",0);personality.interrupt();habitat.cancel();stories.cancel("Interrupted; 
+158: [249]  void queueAquariumPreview(int id){startTank(id==AquariumPreview.FEED);aquarium.requestPreview(id,SystemClock.uptimeMillis());brain.memory.s
+159: [380]  void startTank(boolean preview){stopWorld();cancelSurprise();quirk=0;autonomousScene=0;reaction=-1;retreatStart=-1;hobbyLayer.cancel();aqua
+160: [217]  void bondShow(int kind,long now){if(quiet)return;bond.show(brain,kind,now,System.currentTimeMillis());director.lastNotice=now;if(feedback!=
+161: [176]  void bondObject(String item,long now){if(quiet)return;bond.objectShow(brain,item,now,System.currentTimeMillis());director.lastNotice=now;if
+162: [289]  void startRhythm(){stopWorld();cancelSurprise();quirk=0;reaction=-1;retreatStart=-1;hobbyLayer.cancel();rhythm=new RhythmPlay(SystemClock.u
+163: [0] 
+164: [312]  final SurpriseEngine surprises=new SurpriseEngine(SystemClock.uptimeMillis(),new java.util.Random());final SurprisePose surprisePose=new Su
+165: [101]  void cancelSurprise(){if(surpriseId!=0){surpriseId=0;recoverUntil=SystemClock.uptimeMillis()+1200;}}
+166: [593]  void startSurprise(int id,boolean automatic){stopWorld();if(SurprisePose.duration(id)<=0)return;cancelSurprise();quirk=0;reaction=-1;autono
+167: [0] 
+168: [3472]  Paint p=new Paint(3);final OfficeLife life=new OfficeLife();LifeEngine brain=new LifeEngine(SystemClock.uptimeMillis(),new java.util.Random
+169: [76]  boolean living(){return getPreferences(0).getBoolean("artificial24",true);}
+170: [205]  boolean directorRunning(){int id=director.action;return id==ArtificialLife.FEED||id==ArtificialLife.VISIT?aquarium.started>=0:id>=128?stori
+171: [40]  void pursue(int id,long now,long wall){
+172: [18]   if(id==0)return;
+173: [100]   if(id==ArtificialLife.FEED||id==ArtificialLife.VISIT){aquarium.start(brain,now,wall,false,false);}
+174: [41]   else if(id>=128){startStory(id,false);}
+175: [43]   else if(id>=101){startSurprise(id,true);}
+176: [40]   else {trigger(id);autonomousScene=id;}
+177: [118]   director.beginAction(id,now,wall);director.save();getPreferences(0).edit().putString("life17",brain.save()).apply();
+178: [2]  }
+179: [586]  Face(){super(MainActivity.this);}float clamp(float v){return Math.max(-1,Math.min(1,v));}void color(int c){p

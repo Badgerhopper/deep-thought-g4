@@ -1,0 +1,20 @@
+topWorld();android.widget.LinearLayout root=new android.widget.LinearLayout(this);root.setOrientation(1);root.setPadding(
+108: [678]  void aquariumRoutine(){LifeEngine life=face.brain;boolean on=life.num("aquarium.feedingEnabled",1)!=0;new AlertDialog.Builder(this).setTitl
+109: [325]  void feedbackMenu(boolean positive){boolean accepted=face.brain.feedback(positive,System.currentTimeMillis());getPreferences(0).edit().putS
+110: [140]  String versionLabel(){String v=BuildConfig.VERSION_NAME;int a=v.indexOf('.')+1;int b=v.indexOf('.',a);return "V"+(b>a?v.substring(a,b):v);}
+111: [4623]  void lifeJournal(){LifeEngine b=face.brain;new AlertDialog.Builder(this).setTitle("Life journal").setMessage(versionLabel()+" · companion a
+112: [329]  void activityMenu(){android.widget.SeekBar s=new android.widget.SeekBar(this);s.setMax(100);s.setProgress(getPreferences(0).getInt("activit
+113: [414]  void backupMenu(){new AlertDialog.Builder(this).setTitle("Life memory backup (no face data)").setItems(new String[]{"Export memory","Restor
+114: [1379]  protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(result!=RESULT_OK||data=
+115: [402]  void dialogueMenu(){String[] sizes={"Medium","Large (default)","Extra large"};int selected=getPreferences(0).getInt("dialogue22",1);new Ale
+116: [909]  void brightnessMenu(){android.widget.SeekBar s=new android.widget.SeekBar(this);s.setMax(85);s.setProgress((int)(getPreferences(0).getFloat
+117: [934]  void appearance(){android.widget.LinearLayout l=new android.widget.LinearLayout(this);l.setOrientation(1);for(int i=0;i<2;i++){final int k=
+118: [877]  void legacyMenu(){String[] items={"Owner enrollment","Diagnostics","Animation studio","Eye color","Play: reaction test","Play: tic-tac-toe"
+119: [2398]  void studio(){String[] names={"Clean glass","Knock on glass","Thought","Fly","Snow","Coffee","Sleep","Glitch","Bubbles","Peek","Camera hide
+120: [1049]  void faceStyle(){String[] names={"Tiny expressive mouth","Mood eye colors"};boolean[] checked={face.mouthEnabled,face.moodColorsEnabled};ne
+121: [279]  void colors(){String[] names={"Mint","Ice blue","Amber","Pink"};int[] cs={0xff76f5c7,0xff77cfff,0xffffc56b,0xffff9ed7};new AlertDialog.Buil
+122: [689]  void reaction(){android.widget.Button b=new android.widget.Button(this);b.setText("Wait for GO");AlertDialog d=new AlertDialog.Builder(this
+123: [223]  int winner(int[] a){int[][] lines={{0,1,2},{3,4,5},{6,7,8},{0,3,6},{1,4,7},{2,5,8},{0,4,8},{2,4,6}};for(int[] l:lines)if(a[l[0]]!=0&&a[l[0]
+124: [938]  void tic(){int[] a=new int[9];android.widget.GridLayout g=new android.widget.GridLayout(this);g.setColumnCount(3);android.widget.Button[] b
+125: [974]  void memory(){java.util.ArrayList<Integer> cards=new java.util.ArrayList<>();for(int i=0;i<6;i++){cards.add(i);cards.add(i);}java.util.Coll
+126: [401]  void timer(){android.widget.EditText e=new android.widget.EditText(this);e.setInputType(2);e.setHint("Minutes");new AlertDialo

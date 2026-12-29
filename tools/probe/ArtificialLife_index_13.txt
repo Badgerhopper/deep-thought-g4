@@ -1,0 +1,42 @@
+[42]   long pa=life.num("alive26.pendingAt",0);
+512: [25]   if(!pending.isEmpty()){
+513: [93]    if(pa<=0||now<pa||now-pa>=25*LifeEngine.MIN)life.memory.setProperty("alive26.pending","");
+514: [8]    else{
+515: [50]     life.memory.setProperty("alive26.pending","");
+516: [112]     if(!saidRecently(pending)&&!pending.equals(life.memory.getProperty("alive25.lastRemark","")))return pending;
+517: [4]    }
+518: [3]   }
+519: [55]   String did=life.memory.getProperty("alive26.did","");
+520: [98]   if(!did.isEmpty()&&didFresh(now,45*LifeEngine.MIN)&&life.num("alive26.didTold",-1)!=didStamp()){
+521: [42]    life.put("alive26.didTold",didStamp());
+522: [80]    String done=life.rng.nextBoolean()?"Earlier I "+did+".":"I "+did+" earlier.";
+523: [102]    if(!saidRecently(done)&&!done.equals(life.memory.getProperty("alive25.lastRemark","")))return done;
+524: [3]   }
+525: [44]   if(goal==EXPLORE&&life.rng.nextInt(3)==0){
+526: [65]    String line="Still wondering about "+CORNER_NAMES[corner]+".";
+527: [38]    if(!saidRecently(line))return line;
+528: [3]   }
+529: [29] String extra=quirkVoice(now);
+530: [28] if(extra!=null)return extra;
+531: [15]   switch(goal){
+532: [50]    case REST:return pickVoice(VOICE_REST,"qrest");
+533: [59]    case EXPLORE:return pickVoice(VOICE_EXPLORE,"qexplore");
+534: [56]    case CREATE:return pickVoice(VOICE_CREATE,"qcreate");
+535: [50]    case PLAY:return pickVoice(VOICE_PLAY,"qplay");
+536: [50]    case CARE:return pickVoice(VOICE_CARE,"qcare");
+537: [62]    case WITHDRAW:return pickVoice(VOICE_WITHDRAW,"qwithdraw");
+538: [59]    case REFLECT:return pickVoice(VOICE_REFLECT,"qreflect");
+539: [54]    default:return pickVoice(VOICE_COMPANY,"qcompany");
+540: [3]   }
+541: [2]  }
+542: [82] // V26.4: a slow temper, dry snark and one odd preoccupation per day give the same
+543: [69] // needs a different colour each day. Nothing here is a rotation bag.
+544: [247] static final String[] BIT_NAMES={"Lamp watch","Spoon suspicion","Left corner loyalty","Fish conspiracy","Chair opinions","Ceiling grievance"
+545: [30] static final String[][] BITS={
+546: [133] {"That lamp is up to something. I am watching it.","The lamp flickered. Suspicious behaviour.","I have my eye on the lamp. Always."},
+547: [126] {"Spoons. Never trust a quiet spoon.","The spoon moved. It thinks I missed it.","I am adding spoons to my list of concerns."},
+548: [126] {"The left corner remains the finest corner.","The left corner never lets me down.","Loyal to the left corner. It earns it."},
+549: [113] {"The fish are plotting. I can tell.","Three fish, one tank. No alibi.","The fish meet at night. I have notes."},
+550: [112] {"That chair has opinions. I disagree.","The chair creaks judgmentally.","I do not trust the chair's posture."},
+551: [109] {"The ceiling is hiding something.","I have a grievance with the ceiling.","The ceiling knows what it did."},
+552: [122] {"Everything comes in threes. Even this thought.","One. Two. Three. I feel better.","Threes are neat. That is the rul

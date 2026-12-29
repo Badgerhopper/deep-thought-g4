@@ -1,0 +1,26 @@
+.setShader(null);p.setColor(c);
+180: [0] 
+181: [664]  protected void onDraw(Canvas c){long cpuStart=System.nanoTime();long now=SystemClock.uptimeMillis();float dt=Math.max(1,Math.min(100,now-la
+182: [173]   boolean asleep=rest.update(now,wallTime,getPreferences(0).getBoolean("rest23",true),present,enrolling||debug||game!=0||timerEnd>now||aquar
+183: [47]   if(asleep!=nightSleeping)setRest(asleep,now);
+184: [266]   if(nightSleeping){c.drawColor(0xff030608);color(0xff15434b);float pulse=1+.07f*(float)Math.sin(now/3600.0);for(int i=0;i<2;i++){float cx=w
+185: [856]   boolean living=living();boolean personalityVisible=active&&hasWindowFocus()&&!menuOpen&&!quiet&&!enrolling&&game==0&&!faceExpression.previ
+186: [359]  character.observe(known,stranger,now,personalityVisible&&homeMode);if(character.tick(brain,now,active&&hasWindowFocus()&&!menuOpen,quiet&&!
+187: [237]  littleWorld.habitatMode=homeMode;if(!living)habitat.observe(brain,now,known,homeMode&&!habitat.preview&&!stories.preview&&active&&hasWindow
+188: [283]  if(habitat.tick(brain,now,wallTime,active&&hasWindowFocus()&&!menuOpen,quiet&&!habitat.preview||!homeMode&&!habitat.preview||enrolling||gam
+189: [106]  if(habitat.dirty){habitat.dirty=false;getPreferences(0).edit().putString("life17",brain.save()).apply();}
+190: [503]  workPlay.tick(brain,now,wallTime,active&&hasWindowFocus()&&!menuOpen,quiet&&!workPlay.preview||enrolling||game!=0||stranger||aquarium.start
+191: [281]  if(stories.tick(brain,now,wallTime,active&&hasWindowFocus()&&!menuOpen,quiet&&!stories.preview||enrolling||game!=0||stranger||aquarium.star
+192: [106]  if(stories.dirty){stories.dirty=false;getPreferences(0).edit().putString("life17",brain.save()).apply();}
+193: [4505]  littleWorld.observeOwner(known,now);littleWorld.beat.sample(sound.sampledAt,sound.level,sound.baseline,active&&!quiet&&!menuOpen&&sound.run
+194: [44] String lightRemark=lightAwareness.tick(now);
+195: [13]   if(living){
+196: [66]    if(lightRemark!=null)director.signal(ArtificialLife.LIGHT,now);
+197: [241]    if(pendingPower!=null){if(now-powerChanged>30000)pendingPower=null;else if(now-powerChanged>1200){director.signal(ArtificialLife.POWER,no
+198: [96]    if(feedCheck<0||now-feedCheck>=1000){feedCheck=now;feedDue=aquarium.canFeed(brain,wallTime);}
+199: [196]    director.cameraUp=cam!=null&&!nightSleeping;director.clock(wallTime);director.optionalHobbies=getPreferences(0).getBoolean("quietHobbies2
+200: [252]    director.update(now,personalityVisible,known,present,stranger||identity.equals("Multiple people"),busy,feedDue,getPreferences(0).getBoole
+201: [107]    // Keep the obligation independent of casual aquarium preferences and preserve existing meal accounting.
+202: [113]    int requested=director.request(now,wallTime,busy,feedDue,getPreferences(0).getBoolean("aquariumVisits",true));
+203: [62]    if(requested!=0){pursue(requested,now,wallTime);busy=true;}
+204: [206]    if(personalityVisible&&aquarium.started<0&&director.captionAt>=0&&lastSpoken24!=director.capt

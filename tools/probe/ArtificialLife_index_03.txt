@@ -1,0 +1,42 @@
+;}
+138: [51]  static float res(float t){return .70f+.60f*(1-t);}
+139: [28]  void learnTraits(long now){
+140: [78]   if(wallClock<=0||!traitsReady)return;long day=SurpriseEngine.day(wallClock);
+141: [62]   if(traitDay<0){traitDay=day;return;}if(day<=traitDay)return;
+142: [51]   float g=tGentle,r=tRough,c=tCare,w=tWork,p=tPlay;
+143: [72]   curiosity=clampTrait(curiosity+.004f*(w+c>0?1:-.25f)+.002f*(c>0?1:0));
+144: [77]   sociability=clampTrait(sociability+.005f*(g>r?1:r>g?-1:0)+.002f*(c>0?1:0));
+145: [75]   playfulness=clampTrait(playfulness+.004f*(p>0?1:-.15f)-.0015f*(r>g?1:0));
+146: [48]   calm=clampTrait(calm+.006f*(r==0?1:g>r?0:-1));
+147: [73]   if(g+c>r)bond=clamp(bond+.003f);else if(r>g+c+1)bond=clamp(bond-.001f);
+148: [50]   tGentle=tRough=tCare=tWork=tPlay=0;traitDay=day;
+149: [2]  }
+150: [29]  void ensureTraits(long now){
+151: [24]   if(traitsReady)return;
+152: [55]   long day=wallClock>0?SurpriseEngine.day(wallClock):0;
+153: [25]   if(day>0&&curiosity<0){
+154: [82]    long h=(day+37)*0x9E3779B97F4A7C15L;h^=h>>>29;h*=0xBF58476D1CE4E5B9L;h^=h>>>31;
+155: [52]    curiosity=clampTrait(.50f+((int)(h&15)-7)*.012f);
+156: [60]    sociability=clampTrait(.50f+((int)((h>>>4)&15)-7)*.012f);
+157: [60]    playfulness=clampTrait(.50f+((int)((h>>>8)&15)-7)*.012f);
+158: [54]    calm=clampTrait(.50f+((int)((h>>>12)&15)-7)*.012f);
+159: [33]    traitDay=day;traitsReady=true;
+160: [68]   }else if(curiosity<0){curiosity=sociability=playfulness=calm=.5f;}
+161: [2]  }
+162: [13]  void save(){
+163: [102]   put("fatigue",fatigue);put("interest",interest);put("boredom",boredom);put("connection",connection);
+164: [252]   put("frustration",frustration);put("warmth",warmth);put("play",play);put("projectUrge",projectUrge);put("tankUrge",tankUrge);put("novelty"
+165: [190]   if(traitsReady){put27("curiosity",curiosity);put27("sociability",sociability);put27("playfulness",playfulness);put27("calm",calm);put27("b
+166: [94]   life.put("alive27.createDoneAt",createDoneAt);life.put("alive26.unfinishedId",unfinishedId);
+167: [287]   life.put("alive25.lastPlayStyle",lastPlayStyle);life.put("alive24.lastProject",lastProject);life.put("alive24.goal",goal);life.put("alive2
+168: [2]  }
+169: [78]  void put(String k,float v){life.put("alive24."+k,Math.round(clamp(v)*1000));}
+170: [25]  void record(String msg){
+171: [134]   long n=life.num("alive24.logCount",0);life.memory.setProperty("alive24.log"+(n%12),msg);life.put("alive24.logCount",n+1);dirty=true;
+172: [2]  }
+173: [319]  void pause(){poseFree=false;playVisible=0;wasOwner=false;ownerSeenFrom=-1;last=-1;captionAt=-1;caption="";event=NONE;eventDue=-1;lastReactA
+174: [234]  void nightRest(){pause();lastOwner=-1;firstAwake=true;fatigue=.15f;frustration*=.20f;noise=0;focus=.70f;rested=true;goal=REST;goalAge=0;pha
+175: [130]  void invite(long now){inviteAt=now;signal(TOUCH,now);play=Math.max(.78f,clamp(play+.22f));playAfter=Math.min(playAfter,now+500);}
+176: [32]  void signal(int kind,long now){
+177: [20]   ensureTraits(now);
+178: [212]

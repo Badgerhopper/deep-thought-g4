@@ -1,0 +1,32 @@
+pied?-.009f:goal==WITHDRAW?-.002f:occupied?.00085f:.00030f));
+279: [161]   interest=clamp(interest+dt*(goal==EXPLORE&&!occupied?-.006f*res(curiosity):goal==CREATE&&occupied?-.0025f:.0011f*tf(curiosity)*(float)(.7+
+280: [125]   boredom=clamp(boredom+dt*(occupied?-.002f:goal==PLAY||goal==EXPLORE?-.004f:goal==REFLECT?-.0006f:.0013f*res(playfulness)));
+281: [112]   connection=clamp(connection+dt*(social?(goal==COMPANY?-.0016f:.001f*tf(sociability)):.0007f*tf(sociability)));
+282: [110]   warmth=approach(warmth,known?.52f+.20f*(float)life.familiarity+.10f*(float)life.play+.05f*bond:.45f,dt/240);
+283: [123]   play=clamp(play+dt*(goal==PLAY?0:fatigue>.7f||frustration>.5f?-.0007f:.00085f*tf(playfulness)*(float)(.7+.6*life.play)));
+284: [87]   novelty=clamp(novelty+dt*(goal==EXPLORE?-.006f*res(curiosity):.0014f*tf(curiosity)));
+285: [84]   focus=approach(focus,goal==CREATE||goal==EXPLORE?.85f:noise>.35f?.24f:.58f,dt/25);
+286: [26] float weather=dailyBias();
+287: [99] float traitTone=.12f*(playfulness-.5f)+.10f*(calm-.5f)+.06f*(sociability-.5f)+.05f*(curiosity-.5f);
+288: [136] temper=approach(temper,clamp(.50f+weather+.30f*(warmth-.5f)+.24f*play-.62f*frustration+.10f*connection-.16f*fatigue+traitTone),dt/150f);
+289: [51] refreshBit(now);ensureTraits(now);learnTraits(now);
+290: [151]   projectUrge=clamp(projectUrge+dt*(action!=0&&action!=FEED&&action!=VISIT&&!(action>=101&&action<=105)?-.006f:.00078f*(float)(.7+life.curio
+291: [75]   tankUrge=clamp(tankUrge+dt*(action==FEED||action==VISIT?-.012f:.00017f));
+292: [124]   if(event==NONE&&noise>.52f&&frustration>.33f&&now>=nextRemark){event=NOISE;eventAt=now;eventGoal=goal;eventAction=action;}
+293: [74]   if(level<=0&&!feedingDue){goal=COMPANY;issued=true;captionAt=-1;return;}
+294: [16]    publish(now);
+295: [23]    reactNow(now,known);
+296: [22]    deliverPayoff(now);
+297: [55]    if(nextTic<0)nextTic=now+24000+quirk.nextInt(30000);
+298: [95]    if(now>=nextTic){ticAt=now;ticKind=quirk.nextInt(7);nextTic=now+45000+quirk.nextInt(45000);}
+299: [56]    if(nextFix<0)nextFix=now+16000+fixRng.nextInt(22000);
+300: [71]    if(now>=nextFix){fixAt=now;nextFix=now+32000+fixRng.nextInt(36000);}
+301: [92]    // An in-progress renderer is committed; only its real completion or an input may end it.
+302: [61]   if(occupied||action!=0){blocked="Occupied by a real scene";
+303: [137]    if(action>=19&&action<=27&&now-activeStart>=9000&&(projectMutterNext<0||now>=projectMutterNext)&&(captionAt<0||now-captionAt>=12000)){
+304: [105]     projectMutterNext=now+45000+fixRng.nextInt(30000);String m=pickVoice(PROJECT_MUTTER_LINES,"pmutter");
+305: [246]     if(m!=null){life.memory.setProperty("alive25.lastRemark",m);rememberSaid(m);caption=m;captionAt=now;bitLook=now;holdStage(now,captionAt+
+306: [4]    }
+307: [80]    if(action>=19&&action<=26&&event==NOISE)maybeRemark(now,social,true);return;}
+308: [34]   float activity=.65f+level*.005f;
+309: [133]   utilities[COMPANY]=social?tf(sociability)*(.20f+.50f*connection+.18f*warmth)-.33f*frustr

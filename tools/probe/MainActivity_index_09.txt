@@ -1,0 +1,27 @@
+ct.dx=(float)Math.sin(now/3200.0)*.025f;act.dy=.035f*(float)Math.sin(no
+228: [244]  if(touchPlay.active()){float gentle=HandMotion.ease((now-touchPlay.start)/350f);act.dx+=.018f*gentle;act.left=act.right=touchPlay.path>.12f
+229: [388]  float tickled=touchPlay.after(now,TouchPlay.TICKLE),five=touchPlay.after(now,TouchPlay.HIGH_FIVE);if(tickled>0){act.left=act.right=1-.45f*t
+230: [258]  if(rhythm!=null){act.update(-1,0,1);float pulse=HandMotion.ease((now-rhythm.beatAt)/50f)*HandMotion.ease((280-(now-rhythm.beatAt))/200f);ac
+231: [320]  if(now-motionAt<2600&&!habitat.active()&&!stories.active()&&!littleWorld.busy()&&aquarium.started<0&&rhythm==null&&quirk==0&&surpriseId==0)
+232: [0] 
+233: [243]  boolean personalityFree=homeMode&&personalityVisible&&!stranger&&!habitat.active()&&!stories.active()&&!workPlay.active()&&!littleWorld.bus
+234: [260]  boolean intentionFree=living&&personalityVisible&&!stranger&&!character.active()&&!habitat.active()&&!stories.active()&&!workPlay.active()&
+235: [247]   if(living&&director.frustration<.40f)annoyedBuzz=0;if(living&&personalityVisible&&!stranger&&!quiet&&director.frustration>.52f&&annoyedBuz
+236: [441]   if(living)director.pose(act,now,dt,intentionFree,known);if(living)bond.pose(act,now,dt);else{personality.pose(act,now,dt,personalityFree&&
+237: [254]  if(littleWorld.id!=0)littleWorld.pose(act,now);if(stories.active()){stories.pose(act,now);storyArt.stage.update(stories,now);BuddyWorld.sta
+238: [12]  if(living){
+239: [242]    boolean unobstructed=personalityVisible&&fingers==0&&quirk==0&&reaction<0&&!character.active()&&!habitat.active()&&!stories.active()&&!wo
+240: [132]    boolean tankLook=aquarium.started>=0&&personalityVisible&&!aquarium.play.active()&&(aquarium.feed(now)<0||aquarium.feed(now)>14);
+241: [201]    boolean safeScene=personalityVisible&&fingers==0&&quirk!=27&&surpriseId==0&&rhythm==null&&!littleWorld.busy()&&aquarium.started<0&&(quirk
+242: [18]    if(fingers==0){
+243: [139]     if(unobstructed){x=presence.x;y=presence.y;if(intentionFree&&presence.fresh){act.dx-=director.poseX*.65f;act.dy-=director.poseY*.35f;}}
+244: [59]     else if(tankLook){x=presence.x*.33f;y=presence.y*.33f;}
+245: [81]     else{x=y=0;if(safeScene){act.dx+=presence.x*.012f;act.dy+=presence.y*.008f;}}
+246: [4]    }
+247: [90]    presence.pose(act,director,now,dt,intentionFree,safeScene,personalityVisible,stranger);
+248: [3]   }
+249: [79]   if(!living&&(stories.active()||habitat.active())){x=y=filteredX=filteredY=0;}
+250: [62]  if(homeMode&&!busy)act.dy+=.0025f*(float)Math.sin(now*.0013);
+251: [1275]  c.drawColor(0xff080d10);if(depthBackdrop==null||backdropW!=(int)w||backdropH!=(int)h){backdropW=(int)w;backdropH=(int)h;depthBackdrop=new R
+252: [194]  if(!living&&!busy&&now-smallStart>=15000&&now>nextRetreat){retreatStart=now;brain.beginBehavior(108,wallTime);nextRetreat=now+(long)((24000
+253: [145]  float retreat=retreatStart<0?1:DepthJourney.scale(now-retreatStart);if(retreatStart>=0&&now-retreatStart>=DepthJourney.DURATION)r

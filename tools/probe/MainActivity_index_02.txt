@@ -1,0 +1,29 @@
+itmap.createBitmap(pix,dw,dh,Bitmap.Config.ARGB_8888);
+56: [2]  }
+57: [1806]  final CameraRecovery cameraRecovery=new CameraRecovery();final CameraScratch cameraScratch=new CameraScratch();final RuntimeHealth health=n
+58: [407]  BroadcastReceiver battery=new BroadcastReceiver(){public void onReceive(Context c,Intent i){boolean power=i.getIntExtra("plugged",0)!=0;if(
+59: [581]  final Runnable watchdog=new Runnable(){public void run(){if(!active)return;if(!nightSleeping){startSound();long now=SystemClock.uptimeMilli
+60: [822]  public void onCreate(Bundle b){super.onCreate(b);String previous=getPreferences(0).getString("health23","");if(!previous.isEmpty())getPrefe
+61: [519]  public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(active&&g.length>0&&g[0]==0){if
+62: [718]  void startSensors(){sensors=(android.hardware.SensorManager)getSystemService(SENSOR_SERVICE);android.hardware.Sensor accel=sensors.getDefau
+63: [39]  void setRest(boolean asleep,long now){
+64: [106]   if(nightSleeping==asleep)return;nightSleeping=asleep;lastHealthRecord=SystemClock.uptimeMillis()-900000;
+65: [194]   WindowManager.LayoutParams brightness=getWindow().getAttributes();brightness.screenBrightness=asleep?.025f:getPreferences(0).getFloat("bri
+66: [13]   if(asleep){
+67: [361]    face.stopWorld();face.cancelSurprise();face.touchPlay.cancel();face.hobbyLayer.cancel();face.aquarium.lastTick=-1;face.aquarium.flush(fac
+68: [209]    getPreferences(0).edit().putString("life17",face.brain.save()).apply();sound.stop();feedback.pause();if(sensors!=null)sensors.unregisterL
+69: [8]   }else{
+70: [295]    face.last=now;face.frameSample=0;face.frameIntervalMs=0;face.framePacer.reset();face.brain.next=now+30000;face.brain.nextHobby=now+45000;
+71: [145]    lightAwareness.reset();environmentRemark=null;motion.reset();if(active){if(!face.quiet)feedback.resume();startSensors();start();startSoun
+72: [3]   }
+73: [87]   face.stopFrames();if(active&&face.hasWindowFocus())face.startFrames();recordHealth();
+74: [2]  }
+75: [21]  void recordHealth(){
+76: [119]   long now=SystemClock.uptimeMillis();if(now-lastHealthRecord<(nightSleeping?900000:60000))return;lastHealthRecord=now;
+77: [568]   Runtime rt=Runtime.getRuntime();long frames=face.framePacer.delivered-lastHealthFrames,late=face.framePacer.late-lastHealthLate;lastHealth
+78: [92]   health.record(row);getPreferences(0).edit().putString("health23",health.recent()).apply();
+79: [2]  }
+80: [180]  protected void onResume(){super.onResume();active=true;motion.reset();objectsEnabled=getPreferences(0).getBoolean("objects19",false);lightA
+81: [188]   long now=SystemClock.uptimeMillis();boolean asleep=face.rest.update(now,System.currentTimeMillis(),getPreferences(0).getBoolean("rest23",t
+82: [155]   if(asleep!=nightSleeping)setRest(asleep,now);else if(!asleep){if(face.quiet)feedback.pause();else feedback.resume();startSensors();start()
+83: [89]   face.startFrames();ui.postDelayed(watchdog,2000);ui.postD

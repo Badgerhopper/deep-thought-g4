@@ -1,0 +1,43 @@
+ne is in a mood.";
+206: [43]   long cueAge=lastCueAt>0?now-lastCueAt:-1;
+207: [44]   if(cueAge>8000&&cueAge<30*LifeEngine.MIN){
+208: [70]    if(lastCue==CUP)c[n++]="That cup earlier. A fine idea, I thought.";
+209: [77]    else if(lastCue==PHONE)c[n++]="Your phone had your attention. I noticed.";
+210: [84]    else if(lastCue==LIGHT)c[n++]="The light changed earlier. I am still adjusting.";
+211: [3]   }
+212: [143]   if(n==0)return null;int roll=quirk.nextInt(n);for(int i=0;i<n;i++){String s=c[(roll+i)%n];if(s!=null&&!saidRecently(s))return s;}return nu
+213: [2]  }
+214: [34]  String unfinishedVoice(long now){
+215: [103]   String u=life.memory.getProperty("alive26.unfinished","");long at=life.num("alive26.unfinishedAt",0);
+216: [96]   if(u.isEmpty()||at<=0||now<at||now-at<4*LifeEngine.MIN||now-at>=45*LifeEngine.MIN)return null;
+217: [40]   if(quirk.nextInt(100)>=26)return null;
+218: [217]   for(int i=0;i<4;i++){String s=UNFINISHED_LINES[quirk.nextInt(UNFINISHED_LINES.length)];if(!saidRecently(s)){life.memory.setProperty("alive
+219: [2]  }
+220: [28]  String fishVoice(long now){
+221: [65]   if(!tankOn||goal==CARE||goal==REST||goal==WITHDRAW)return null;
+222: [40]   if(quirk.nextInt(100)>=20)return null;
+223: [92]   String s=pickVoice(FISH_WHISPER,"fishw");if(s!=null){fishViewAt=now;return s;}return null;
+224: [2]  }
+225: [31]  String contextVoice(long now){
+226: [160]   if(wallClock<=0)return null;Calendar c=Calendar.getInstance();c.setTimeInMillis(wallClock);int hr=c.get(Calendar.HOUR_OF_DAY),dow=c.get(Ca
+227: [37]   String[] pool=null;String key=null;
+228: [171]   if(hr>=22||hr<5){pool=LATE_LINES;key="late";}else if(dow==Calendar.MONDAY){pool=MONDAY_LINES;key="monday";}else if(fixRng.nextInt(100)<14)
+229: [53]   if(pool==null||fixRng.nextInt(100)>=32)return null;
+230: [29]   return pickVoice(pool,key);
+231: [2]  }
+232: [30]  void deliverPayoff(long now){
+233: [25]   if(setupIndex<0)return;
+234: [93]   if(now<payoffAt)return;if(now-payoffAt>5*LifeEngine.MIN){setupIndex=-1;payoffAt=-1;return;}
+235: [72]   if(captionAt>=0&&now-captionAt<11500)return;if(beatActive(now))return;
+236: [53]   if(event!=NONE&&event!=RETURN&&event!=TOUCH)return;
+237: [97]   int idx=setupIndex;setupIndex=-1;payoffAt=-1;String line=PAYOFF_LINES[idx%PAYOFF_LINES.length];
+238: [94]   if(line.equals(life.memory.getProperty("alive25.lastRemark",""))||saidRecently(line))return;
+239: [187]   life.memory.setProperty("alive25.lastRemark",line);rememberSaid(line);caption=line;captionAt=now;bitLook=now;holdStage(now,captionAt+12500
+240: [2]  }
+241: [26]  void testReply(long now){
+242: [107]   String line=pickVoice(NOISE_LINES,"rnoise");if(line==null)line="What was that? I have delicate sensors.";
+243: [296]   event=NONE;eventDue=-1;lastReactAt=now;life.memory.setProperty("alive25.lastRemark",line);rememberSaid(line);caption=line;captionAt=now;bi
+244: [2]  }
+245: [41]  boolean soundPattern(int kind,long now){
+246: [35]   if(kind!=2&&kind!=3)return false;
+247: [94]   if(patternLastAt>0&&now

@@ -1,0 +1,40 @@
+1: [27] package com.deepthought.g4;
+2: [26] import java.util.Calendar;
+3: [0] 
+4: [3] /**
+5: [87]  * Single foreground intention controller. Drives evolve from elapsed experience, not a
+6: [85]  * shuffled list of expressions. Scenes are tools for pursuing a goal, not decisions.
+7: [77]  * All memory is fixed-size and uses the existing LifeEngine Properties save.
+8: [3]  */
+9: [28] final class ArtificialLife {
+10: [89]  static final int COMPANY=0,REST=1,EXPLORE=2,CREATE=3,PLAY=4,CARE=5,WITHDRAW=6,REFLECT=7;
+11: [141]  static final String[] GOALS={"Keep company","Rest","Investigate","Work on a project","Play","Care for fish","Get some space","Contemplate"}
+12: [39]  static final int FEED=1000,VISIT=1001;
+13: [150] static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,POKE=8,LIGHT=9,POWER=10,FACE=11,ARRIVE=12,LEAVE=13,KNOCKS=14,
+14: [23]  final LifeEngine life;
+15: [108]  float fatigue,interest,boredom,connection,frustration,warmth,play,focus,novelty,noise,projectUrge,tankUrge;
+16: [74]  float attentionX,attentionY,depth=1,lidL=1,lidR=1,poseX,poseY,asym,score;
+17: [38]  final float[] utilities=new float[8];
+18: [87]  float temper;int bit=-1;long bitDay=-1;java.util.Random quirk=new java.util.Random(1);
+19: [69]  // V28 personality core: lasting traits, slow bond, unfinished work.
+20: [63]  float curiosity=-1,sociability=-1,playfulness=-1,calm=-1,bond;
+21: [132]  long traitDay=-1,createDoneAt=-1,lastCueAt=-1;int unfinishedId=-1,lastCue;int tGentle,tRough,tCare,tWork,tPlay;boolean traitsReady;
+22: [85]  long lastLoudAt=-1,lastSeenAt=-1;float prevPressure;boolean wasStranger,strangerNow;
+23: [80]  long eventDue=-1,lastReactAt=-10000,bitLook=-1,ticAt=-1,nextTic=-1;int ticKind;
+24: [76]  long fixAt=-1,nextFix=-1,soundLook=-1,rhythmAt=-1,knockAt=-1,fishViewAt=-1;
+25: [90]  long payoffAt=-1,nextSetupAt=-1,projectMutterNext=-1,ownerSeenFrom=-1,lastLeave=-1000000;
+26: [154]  int setupIndex=-1,lastSetup=-1,patternCount,actionDay=-1,wavesToday,pokesToday,noisesToday;long patternLastAt=-1,lastWaveWall,lastPokeWall,
+27: [25]  boolean tankOn,cameraUp;
+28: [65]  final java.util.Random fixRng=new java.util.Random(0x51F7C0DEL);
+29: [81]  int goal=COMPANY,phase,action,event,eventGoal,eventAction,lastProject=-1,corner;
+30: [37]  final int[] cornerVisits=new int[4];
+31: [90]  static final float[] CORNER_X={-.17f,.17f,-.10f,.10f},CORNER_Y={-.06f,-.06f,.085f,.085f};
+32: [108]  static final String[] CORNER_NAMES={"the left edge","the right edge","the lower shelf","the upper corner"};
+33: [92]  // Quiet inner voice: grounded in the current need, not picked at random from one big list.
+34: [38]  static final String[] VOICE_COMPANY={
+35: [54]   "Carry on. I shall supervise from a safe distance.",
+36: [54]   "Quiet company. I approve of this use of the desk.",
+37: [50]   "I was just thinking. Dangerous habit, I know.",
+38: [47]   "Nothing urgent. I simply like this corner.",
+39: [50]   "You seem busy. I shall keep an eye on things.",
+40: [43]   "Stil

@@ -1,0 +1,32 @@
+f(action==MotionEvent.ACTION_MOVE)aquarium.tap(e.getX()/getWidth(),e.getY()/h,now);
+314: [98]   if(action==MotionEvent.ACTION_UP){float travel=(float)Math.hypot(e.getX()-downX,e.getY()-downY);
+315: [55]    if(now-down>700&&travel<h*.06f){stopWorld();menu();}
+316: [117]    else if(aquarium.manual&&downX>getWidth()-h*.12f&&downY<h*.12f&&travel<h*.06f){stopWorld();recoverUntil=now+1500;}
+317: [302]    else {aquarium.tap(e.getX()/getWidth(),e.getY()/h,now);brain.put("aquarium.taps",brain.num("aquarium.taps",0)+1);if(feedback!=null&&!quie
+318: [15]   }return true;
+319: [2]  }
+320: [18]  if(rhythm!=null){
+321: [78]   if(action==MotionEvent.ACTION_DOWN){down=now;downX=e.getX();downY=e.getY();}
+322: [225]   if(action==MotionEvent.ACTION_UP){if(now-down>700&&Math.hypot(e.getX()-downX,e.getY()-downY)<h*.06f){stopWorld();menu();}else{rhythm.tap(n
+323: [2]  }
+324: [237]  if(action==MotionEvent.ACTION_DOWN&&game!=0){if(Math.hypot(e.getX()-bx*getWidth(),e.getY()-by*h)<h*.10f){if(feedback!=null&&!quiet)feedback
+325: [24]  if(game!=0)return true;
+326: [37]  if(action==MotionEvent.ACTION_DOWN){
+327: [58]   if(character.active())character.finish(brain,now,false);
+328: [41]   if(workPlay.active())workPlay.cancel();
+329: [64]   if(faceExpression.previewing())faceExpression.cancelPreview();
+330: [146]   glassTapEligible=!quiet&&!enrolling&&!menuOpen&&(idleForInput(now)||glassInvitation.pending(now));if(!glassTapEligible)glassInvitation.can
+331: [184]   cancelSurprise();retreatStart=-1;autonomousScene=0;quirk=0;reaction=-1;hobbyLayer.cancel();fingers=1;down=now;downX=e.getX();downY=e.getY(
+332: [76]  }else if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){
+333: [205]   touchPlay.move(e.getX()/h,e.getY()/h,Math.max(1,fingers),now);fingers=0;int kind=touchPlay.up(now,action==MotionEvent.ACTION_CANCEL);recov
+334: [47]   if(kind==TouchPlay.MENU){menu();return true;}
+335: [99]   if(kind==TouchPlay.PET||kind==TouchPlay.TICKLE||kind==TouchPlay.HIGH_FIVE||kind==TouchPlay.HOLD){
+336: [679]    irritation=Math.max(0,irritation-.30f);pokes=0;sulkUntil=0;brain.touch(true);if(living())director.signal(ArtificialLife.TOUCH,now);compan
+337: [65]   }else if(kind==TouchPlay.SWIPE){react(63,e.getX()>downX?1:-1);}
+338: [31]   else if(kind==TouchPlay.TAP){
+339: [146]    boolean hit=false;for(int i=0;i<2;i++)if(Math.abs(downX-eyeCX[i])<eyeRX[i]+h*.04f&&Math.abs(downY-eyeCY[i])<Math.max(eyeRY[i],h*.08f)+h*.
+340: [292]     hit=true;glassInvitation.cancel();pokes=now-lastPoke<25000?Math.min(6,pokes+1):1;lastPoke=now;irritation=Math.min(1,irritation+.24f);bra
+341: [107]     if(!living()){if(pokes>=4){trigger(15);sulkUntil=now+20000;}else react(pokes==3?0:62,i==0?-1:1);}break;
+342: [439]    }if(!hit){if(living())director.signal(ArtificialLife.TOUCH,now);brain.put("glassTaps",brain.num("glassTaps",0)+1);if(feedback!=null&&!qui
+343: [3]   }
+344: [162]  }else {fingers=e.getPointerCount();touchPlay.move(e.getX()/h,e.getY()/h,fingers,now);if(fingers>1){touchPlay.secondX=e.getX(1)/h

@@ -1,0 +1,31 @@
+55f*fg;py+=.0
+1011: [34] if(strangerNow){z*=.92f;py-=.02f;}
+1012: [35] z=Math.max(.14f,Math.min(1.14f,z));
+1013: [119]    l*=1-.47f*frustration;r*=1-.27f*frustration;if(goal==REST&&frustration>.30f){l=Math.max(l,.32f);r=Math.max(r,.48f);}
+1014: [213]    if(lastNotice>=0&&now-lastNotice<3000){float n=Core.ease((now-lastNotice)/300f)*Core.ease((3000-(now-lastNotice))/700f);l=approach(l,1.12
+1015: [182]    if(startleAt>=0&&now-startleAt<850){float surprise=Core.ease((now-startleAt)/100f)*Core.ease((850-(now-startleAt))/450f);l*=1+.19f*surpri
+1016: [159]    if(laughing(now)){float t=(now-laughAt)/1000f;float f=Core.ease(t/.25f)*Core.ease((1.9f-t)/.45f);l*=1-.44f*f;r*=1-.44f*f;py-=.022f*f*(flo
+1017: [112]    float sourMood=clamp((.36f-temper)*2.5f+frustration*.25f),warmMood=clamp((temper-.64f)*2.5f)*(1-frustration);
+1018: [164]    l*=1-.07f*sourMood+.05f*warmMood;r*=1-.14f*sourMood+.07f*warmMood;py+=.012f*sourMood-.006f*warmMood;px+=.006f*(float)Math.sin(now*.0011)*
+1019: [3]   }
+1020: [83]   depth=approach(depth,z,1-(float)Math.exp(-dt/(goal==PLAY&&phase==2?240f:1750f)));
+1021: [138]   poseX=approach(poseX,px,a);poseY=approach(poseY,py,a);lidL=approach(lidL,l,a);lidR=approach(lidR,r,a);asym=approach(asym,(r-l)*.018f,a);
+1022: [132]   if(free){e.dx+=poseX;e.dy+=poseY+.003f*(float)Math.sin(now*.0018);e.left*=lidL;e.right*=lidR;e.asym+=asym;e.light*=1-.16f*fatigue;
+1023: [80]    float warmLid=clamp((warmth-.46f)*2.4f)*(1-frustration*.85f)*(known?1f:.35f);
+1024: [56]    float wry=clamp((.46f-temper)*2.2f+frustration*.30f);
+1025: [106]    if(captionAt>=0&&now-captionAt<2600&&(goal==REFLECT||goal==CREATE||temper<.46f))wry=Math.max(wry,.45f);
+1026: [43]    long helloAge=helloAt>=0?now-helloAt:-1;
+1027: [106]    float hello=helloAge>=0&&helloAge<3200?clamp((float)Math.min(helloAge/260.0,(3200-helloAge)/650.0)):0f;
+1028: [40]    long missAge=missAt>=0?now-missAt:-1;
+1029: [102]    float miss=missAge>=0&&missAge<9000?clamp((float)Math.min(missAge/900.0,(9000-missAge)/1600.0)):0f;
+1030: [110]    if(warmLid>.01f){e.left*=1-.07f*warmLid;e.right*=1-.10f*warmLid;e.dy-=.006f*warmLid;e.asym+=.003f*warmLid;}
+1031: [74]    if(wry>.01f){e.left*=1-.03f*wry;e.right*=1-.11f*wry;e.asym+=.012f*wry;}
+1032: [150]    if(hello>.01f){e.left*=1+.08f*hello;e.right*=1-.28f*hello;e.dy-=.015f*hello;e.asym+=.012f*hello;e.dx+=.012f*hello*(float)Math.sin(helloAg
+1033: [93]    if(miss>.01f){e.left*=1-.08f*miss;e.right*=1-.16f*miss;e.dy+=.028f*miss;e.dx-=.045f*miss;}
+1034: [297]    if(ticAt>=0&&now-ticAt<1400){float tk=clamp((float)(Math.min((now-ticAt)/180.0,1.0)*(1-(now-ticAt)/1400.0)));if(ticKind==4){e.left*=1-.18
+1035: [95]    e.left=Math.max(.05f,Math.min(1.18f,e.left));e.right=Math.max(.05f,Math.min(1.18f,e.right));
+1036: [3]   }
+1037: [2]  }
+1038: [262] int surfaceMood(){return frustration>.45f?CompanionState.ANNOYED:temper<.32f?CompanionState.WARY:goal==EXPLORE||novelty>.70f&&goal==COMPANY?
+1039: [18]  String summary(){
+1040: [735]   StringBuilder b=new StringBuilder(GOALS[goal]+" 

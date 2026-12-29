@@ -1,0 +1,36 @@
+: [104]    else if(character.active()){caption=character.caption(now);captionAlpha=character.captionAlpha(now);}
+279: [141]     else if(living&&personalityVisible&&!quiet&&!bond.caption(now).isEmpty()){caption=bond.caption(now);captionAlpha=bond.captionAlpha(now);
+280: [145]     else if(living&&personalityVisible&&!director.caption(now).isEmpty()){caption=director.caption(now);captionAlpha=director.captionAlpha(n
+281: [125]    else if(!quiet&&personalityFree&&personality.speaking(now)){caption=personality.line;captionAlpha=personality.alpha(now);}
+282: [256]    else if(!living&&!quiet&&!workPlay.active()&&!habitat.active()&&!stories.active()&&!littleWorld.busy()&&surpriseId==0&&retreatStart<0&&ph
+283: [3]   }
+284: [58]   dialogue.draw(c,w,h,caption,captionAlpha,dialogueScale);
+285: [2]  }
+286: [123] if(laughing&&!lastLaughing&&now-lastComedyCue>20000&&!quiet){lastComedyCue=now;feedback.cue(1,true);}lastLaughing=laughing;
+287: [482]  if(game!=0){if(now>=gameEnd){getPreferences(0).edit().putInt("faceBest"+game,Math.max(score,getPreferences(0).getInt("faceBest"+game,0))).a
+288: [1411]  if(debug||enrolling){Bitmap b=preview;if(b!=null){float pw=w*.24f,ph=pw*b.getHeight()/b.getWidth();RectF dst=new RectF(w-pw-12,12,w-12,12+p
+289: [1] }
+290: [44]  public boolean onTouchEvent(MotionEvent e){
+291: [378]  int action=e.getActionMasked();long now=SystemClock.uptimeMillis();if(action==MotionEvent.ACTION_DOWN){rest.touch(now);if(living())director
+292: [31]  if(personality.sleeping(now)){
+293: [78]   if(action==MotionEvent.ACTION_DOWN){down=now;downX=e.getX();downY=e.getY();}
+294: [169]   if(action==MotionEvent.ACTION_UP){if(now-down>700&&Math.hypot(e.getX()-downX,e.getY()-downY)<h*.06f){stopWorld();menu();}else personality.
+295: [2]  }
+296: [22]  if(habitat.active()){
+297: [78]   if(action==MotionEvent.ACTION_DOWN){down=now;downX=e.getX();downY=e.getY();}
+298: [217]   if(action==MotionEvent.ACTION_UP){if(now-down>700&&Math.hypot(e.getX()-downX,e.getY()-downY)<h*.06f){stopWorld();menu();}else {habitat.sig
+299: [2]  }
+300: [22]  if(stories.active()){
+301: [78]   if(action==MotionEvent.ACTION_DOWN){down=now;downX=e.getX();downY=e.getY();}
+302: [358]   if(action==MotionEvent.ACTION_UP){float travel=(float)Math.hypot(e.getX()-downX,e.getY()-downY);if(now-down>700&&travel<h*.06f){stopWorld(
+303: [2]  }
+304: [24]  if(littleWorld.busy()){
+305: [57]   float xx=e.getX()/Math.max(1,getWidth()),yy=e.getY()/h;
+306: [280]   if(action==MotionEvent.ACTION_DOWN){down=now;downX=e.getX();downY=e.getY();littleWorld.down(xx,yy,now);boolean hit=false;for(int i=0;i<2;i
+307: [61]   if(action==MotionEvent.ACTION_MOVE)littleWorld.move(xx,yy);
+308: [274]   if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){littleWorld.move(xx,yy);if(action==MotionEvent.ACTION_UP&&now-down>70
+309: [14]   return true;
+310: [2]  }
+311: [25]  if(aquarium.started>=0){
+312: [99]   if(action==MotionEvent.ACTION_DOWN){aquarium.manual=true;down=now;downX=e.getX();downY=e.getY();}
+313: [86]   i

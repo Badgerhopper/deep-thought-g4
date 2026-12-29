@@ -1,0 +1,28 @@
+   if(kind==NOISE){startleAt=now;frustration=clamp(frustration+.12f*res(calm));noise=clamp(noise+.14f*res(calm));lastSound=now;focus=clamp(fo
+179: [346]   else if(kind==WAVE||kind==TOUCH){if(kind==WAVE)lastWave=now;lastContact=now;lastNotice=now;connection=clamp(connection-.22f*tf(sociability
+180: [208]   else if(kind==POKE){startleAt=now;frustration=clamp(frustration+(.15f+.14f*(float)(1-life.patience))*res(calm));warmth=clamp(warmth-.04f);
+181: [116]   else if(kind==TYPING){boredom=clamp(boredom+.045f*res(playfulness));interest=clamp(interest+.025f*tf(curiosity));}
+182: [191]   else if(kind==CUP||kind==PHONE||kind==LIGHT){interest=clamp(interest+.12f*tf(curiosity));novelty=clamp(novelty+.10f*tf(curiosity));lastNot
+183: [204]   else if(kind==RETURN){lastNotice=now;connection=clamp(connection+.16f*tf(sociability));warmth=clamp(warmth+.05f*tf(sociability));helloAt=n
+184: [42]   if(kind==NOISE||kind==WAVE||kind==POKE){
+185: [22]    syncActionDay(now);
+186: [156]    if(kind==WAVE){wavesToday++;lastWaveWall=wallClock;}else if(kind==POKE){pokesToday++;lastPokeWall=wallClock;}else{noisesToday++;lastNoise
+187: [116]    life.put("alive26.waves",wavesToday);life.put("alive26.pokes",pokesToday);life.put("alive26.noises",noisesToday);
+188: [142]    life.put("alive26.waveWall",lastWaveWall);life.put("alive26.pokeWall",lastPokeWall);life.put("alive26.noiseWall",lastNoiseWall);dirty=tru
+189: [3]   }
+190: [31]   if(kind==NOISE)soundLook=now;
+191: [83]   // A real interruption can be acknowledged without canceling the current project.
+192: [137]    if(kind!=RETURN&&(event==NONE||kind==NOISE||kind==POKE||now-eventAt>12000)){event=kind;eventAt=now;eventGoal=goal;eventAction=action;}
+193: [103]    // V26.5: real-world inputs get a quick, visible reply instead of waiting for the slow remark clock.
+194: [141]    if(event==kind&&(kind==NOISE||kind==POKE||kind==WAVE||kind==FACE||kind==CUP||kind==PHONE||kind==LIGHT))eventDue=now+(kind==NOISE?150:350)
+195: [2]  }
+196: [335]  void syncActionDay(long now){int day=(int)(wallClock>0?SurpriseEngine.day(wallClock):(now/86400000L));if(actionDay!=day){actionDay=day;wave
+197: [280]  String timeOfDay(long wall){if(wall<=0)return" earlier";Calendar c=Calendar.getInstance();c.setTimeInMillis(wall);int h=c.get(Calendar.HOUR
+198: [32]  String callbackVoice(long now){
+199: [55]   syncActionDay(now);String[] c=new String[10];int n=0;
+200: [138]   if(wavesToday>0)c[n++]=wavesToday>=3?"You waved "+wavesToday+" times. Is that a code?":"You waved at me. I am still thinking about it.";
+201: [80]   if(pokesToday>0)c[n++]="You poked me"+timeOfDay(lastPokeWall)+". I remember.";
+202: [76]   if(pokesToday>=2)c[n++]="Poke count: "+pokesToday+". I am keeping score.";
+203: [123]   if(noisesToday>0)c[n++]=noisesToday==1?"One loud noise earlier. I made a note.":noisesToday+" loud noises. Bold choice.";
+204: [67]   if(wavesToday>=2)c[n++]="Waving again? I saw the first one too.";
+205: [81]   if(pokesToday>0&&noisesToday>0)c[n++]="Pokes and bangs. Someo

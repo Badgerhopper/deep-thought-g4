@@ -1,0 +1,34 @@
+f&&best==WITHDRAW||best==PLAY&&inviteAt>=0&&now-inviteAt<15000&&frustration<.55f;
+341: [91]   boolean committed=goal==PLAY&&(phase<3&&playVisible<14500||laughAt>=0&&now-laughAt<2300);
+342: [137]   if(best!=goal&&(urgent||!committed&&goalAge>=12000&&(utilities[best]>utilities[goal]+.12f||goal==PLAY&&phase>=3||utilities[goal]<-1))){
+343: [21]    int previous=goal;
+344: [42]    if(previous==REST)restAfter=now+120000;
+345: [47]    if(previous==EXPLORE)inspectAfter=now+75000;
+346: [47]    if(previous==REFLECT)reflectAfter=now+60000;
+347: [47]    if(previous==COMPANY)companyAfter=now+30000;
+348: [73]    if(previous==CARE)careAfter=Math.max(careAfter,now+20*LifeEngine.MIN);
+349: [78]    if(previous==PLAY){playAfter=Math.max(playAfter,now+180000);playWaiting=0;}
+350: [58]    goal=best;goalAge=0;phase=0;playVisible=0;issued=false;
+351: [265]    if(best==PLAY){playStyle=preferredPlay>=0&&preferredPlay<=2?preferredPlay:(fatigue>.60f?1:interest>.84f?2:0);if(playStyle==lastPlayStyle)
+352: [37] lastChoice=now;score=utilities[best];
+353: [253]    if(best==EXPLORE){int least=(corner+1)%4;for(int k=0;k<4;k++)if(cornerVisits[k]<cornerVisits[least])least=k;corner=least;cornerVisits[cor
+354: [100]    why=reason(best,feedingDue);record(GOALS[best]+" — "+why+" ("+Math.round(score*100)+")");count++;
+355: [67]    life.put("alive24.decisions",life.num("alive24.decisions",0)+1);
+356: [3]   }
+357: [91]   // An early look toward the user is acknowledgement, not an obligation to abandon a task.
+358: [79]   if(goal==PLAY&&phase==0&&(playStyle==0?depth<.23f:playVisible>=3300))phase=1;
+359: [72]   if(goal==PLAY&&phase==1&&playVisible>(playStyle==1?7000:5200))phase=2;
+360: [277]   if(goal==PLAY&&phase==2&&(playStyle==0?depth>1.04f:playVisible>9000)){phase=3;laughAt=now;playWaiting=0;playAfter=now+180000;play=Math.min
+361: [142]   if(goal==PLAY&&phase<3&&playVisible>=14500){phase=3;playWaiting=0;playAfter=now+180000;record("Play opportunity ended without completing")
+362: [154]   blocked=committed?"Finishing a physical play impulse":best==goal?"Current need has priority":"Considering "+GOALS[best]+"; waiting for a s
+363: [87]   if(goal==REST&&lastContact>=0&&now-lastContact<1600){fatigue=clamp(fatigue-dt*.02f);}
+364: [35]   maybeRemark(now,social,occupied);
+365: [2]  }
+366: [35]  String reason(int k,boolean feed){
+367: [111]   switch(k){case COMPANY:return "familiar presence and wish for company";case REST:return "energy running low";
+368: [137]    case EXPLORE:return "unresolved curiosity, need to look farther";case CREATE:return "focus and unfinished interests outweigh boredom";
+369: [129]    case PLAY:return "energy, playful urge and familiar audience";case CARE:return feed?"fish meal is due":"interest in the fish";
+370: [127]    case WITHDRAW:return "noise or unwanted contact increased irritation";default:return "content to think without performing";}
+371: [2]  }
+372: [89]  int request(long now,long wall,boolean occupied,boolean feedingDue,boolean tankEnabled){
+373: [49]   if

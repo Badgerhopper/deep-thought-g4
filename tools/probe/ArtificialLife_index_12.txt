@@ -1,0 +1,54 @@
+ed things";
+459: [44]   if(id==22)return "ran a small experiment";
+460: [43]   if(id==23)return "read a few more pages";
+461: [45]   if(id==24)return "worked on a small build";
+462: [40]   if(id==25)return "worked on a puzzle";
+463: [41]   if(id==26)return "watched the insects";
+464: [39]   if(id==27)return "watched the stars";
+465: [61]   if(id>=101&&id<=105)return "got up to some small mischief";
+466: [37]   return "worked on a small project";
+467: [2]  }
+468: [28]  String pendingText(int id){
+469: [37]   if(id==FEED||id==VISIT)return null;
+470: [70]   return "I will get back to "+projectName(id)+" when things settle.";
+471: [2]  }
+472: [40]  void rememberDid(String text,long now){
+473: [139]   life.memory.setProperty("alive26.did",text);life.put("alive26.didAt",now);life.put("alive26.didWall",wallClock>0?wallClock:0);dirty=true;
+474: [2]  }
+475: [99]  long didStamp(){long dw=life.num("alive26.didWall",0);return dw>0?dw:life.num("alive26.didAt",0);}
+476: [109]  /** Freshness uses wall time when known, so a phone reboot cannot resurrect old work as a recent thought. */
+477: [40]  boolean didFresh(long now,long window){
+478: [60]   long da=life.num("alive26.didAt",0);if(da<=0)return false;
+479: [40]   long dw=life.num("alive26.didWall",0);
+480: [65]   if(dw>0&&wallClock>0)return wallClock>=dw&&wallClock-dw<window;
+481: [32]   return now>=da&&now-da<window;
+482: [2]  }
+483: [25]  static final int SAID=8;
+484: [35]  boolean saidRecently(String text){
+485: [99]   for(int i=0;i<SAID;i++)if(text.equals(life.memory.getProperty("alive26.said."+i,"")))return true;
+486: [15]   return false;
+487: [2]  }
+488: [32]  void rememberSaid(String text){
+489: [120]   for(int i=SAID-1;i>0;i--)life.memory.setProperty("alive26.said."+i,life.memory.getProperty("alive26.said."+(i-1),""));
+490: [49]   life.memory.setProperty("alive26.said.0",text);
+491: [2]  }
+492: [44]  String pickVoice(String[] pool,String key){
+493: [68]   long mask=life.num("alive26.mask."+key,0),all=(1L<<pool.length)-1;
+494: [49]   int prev=(int)life.num("alive26.last."+key,-1);
+495: [41]   for(int attempt=0;attempt<8;attempt++){
+496: [29]    if((mask&all)==all)mask=0;
+497: [83]    int count=0;for(int i=0;i<pool.length;i++)if((mask&(1L<<i))==0&&i!=prev)count++;
+498: [44]    if(count==0){mask=0;count=pool.length-1;}
+499: [27]    if(count<=0)return null;
+500: [45]    int roll=life.rng.nextInt(count),chosen=0;
+501: [91]    for(int i=0;i<pool.length;i++)if((mask&(1L<<i))==0&&i!=prev&&roll--==0){chosen=i;break;}
+502: [57]    String text=pool[chosen];mask|=1L<<chosen;prev=chosen;
+503: [110]    if(!saidRecently(text)){life.put("alive26.mask."+key,mask);life.put("alive26.last."+key,prev);return text;}
+504: [3]   }
+505: [14]   return null;
+506: [2]  }
+507: [90]  /** A quiet thought that follows from what he is doing, remembers, or left unfinished. */
+508: [29]  String innerVoice(long now){
+509: [30]   if(goalAge<6000)return null;
+510: [63]   String pending=life.memory.getProperty("alive26.pending","");
+511: 

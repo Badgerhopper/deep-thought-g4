@@ -1,0 +1,27 @@
+g.Builder(thi
+127: [963]  void calculator(){android.widget.LinearLayout l=new android.widget.LinearLayout(this);l.setOrientation(1);android.widget.EditText a=new and
+128: [26]  class Face extends View {
+129: [197]  final FramePacer framePacer=new FramePacer();boolean frameQueued;final RestRoutine rest=new RestRoutine();final EmotionalLife emotional=new
+130: [293]  final Choreographer.FrameCallback frameCallback=new Choreographer.FrameCallback(){public void doFrame(long stamp){frameQueued=false;if(!act
+131: [34]  void queueFrame(){queueFrame(0);}
+132: [147]  void queueFrame(long delay){if(active&&!frameQueued){frameQueued=true;Choreographer.getInstance().postFrameCallbackDelayed(frameCallback,de
+133: [69]  void startFrames(){if(!frameQueued)framePacer.reset();queueFrame();}
+134: [134]  void stopFrames(){Choreographer.getInstance().removeFrameCallback(frameCallback);frameQueued=false;frameSample=0;framePacer.reset();}
+135: [149]  @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused&&active)startFrames();else stopF
+136: [43]  final EyeShadow eyeShadow=new EyeShadow();
+137: [0] 
+138: [207]  boolean homeMode=getPreferences(0).getBoolean("livingHabitat21",true);final BuddyWorld habitat=new BuddyWorld(SystemClock.uptimeMillis(),ne
+139: [270]  void homePreview(int mode){if(enrolling||game!=0)return;stopWorld();cancelSurprise();quirk=autonomousScene=0;reaction=-1;retreatStart=-1;ho
+140: [0] 
+141: [149]  final LivingStories stories=new LivingStories(SystemClock.uptimeMillis(),new java.util.Random());final LivingStoryArt storyArt=new LivingSt
+142: [445]  void startStory(int id,boolean demo){if(enrolling||game!=0)return;stopWorld();cancelSurprise();touchPlay.cancel();fingers=0;quirk=autonomou
+143: [0] 
+144: [100]  final CharacterBeat character=new CharacterBeat(SystemClock.uptimeMillis(),new java.util.Random());
+145: [275]  final Personality personality=new Personality(SystemClock.uptimeMillis(),new java.util.Random());final DialogueBubble dialogue=new Dialogue
+146: [133]  final WorkPlay workPlay=new WorkPlay(SystemClock.uptimeMillis(),new java.util.Random());final WorkPlayArt workArt=new WorkPlayArt();
+147: [277]  void characterPreview(){if(enrolling||game!=0)return;stopWorld();cancelSurprise();touchPlay.cancel();fingers=0;quirk=autonomousScene=0;reac
+148: [416]  void startWorkPreview(int kind){if(enrolling||game!=0)return;stopWorld();cancelSurprise();quirk=autonomousScene=0;reaction=-1;retreatStart=
+149: [246]  final FaceExpression faceExpression=new FaceExpression();final VirtualMouth mouthArt=new VirtualMouth();boolean mouthEnabled=getPreferences
+150: [390]  void startFacePreview(){if(enrolling||game!=0)return;stopWorld();cancelSurprise();touchPlay.cancel();fingers=0;quirk=autonomousScene=0;reac
+151: [86]  final GlassInvitation glassInvitation=new GlassInvitation();boolean glassTapEligible;
+152: [150]  final LittleWorld littleWorld=new LittleWorld(SystemClock.uptimeMillis(),new java.util.Random());fin

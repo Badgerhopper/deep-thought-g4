@@ -1,0 +1,25 @@
+elayed(this::offerEars,1400);}
+84: [3206]  void start(){if(!active||nightSleeping||cam!=null||!cameraRecovery.allowed(temp)||checkSelfPermission("android.permission.CAMERA")!=0)retur
+85: [1027]  void analyze(byte[] data,int w,int h,int rot,int gen){long t=SystemClock.uptimeMillis();int ow=(rot%180==0?w:h),oh=(rot%180==0?h:w);int dw=
+86: [3161]  if(!neuralBusy && t-lastNeural>health.recognition(temp,enrolling,identity.equals("Owner"))){neuralBusy=true;lastNeural=t;neuralStart=t;if(n
+87: [110]  if(r==null&&neuralBox!=null&&t-neuralSeen<900){r=new RectF(neuralBox);nx=2*r.centerX()-1;ny=2*r.centerY()-1;}
+88: [153]  if(!enrolling && profiles!=null && !identity.equals("Multiple people")){decision.expire(t, r!=null || (seen>0 && t-seen<1400));identity=dec
+89: [94]  if(r!=null){tracked=0; lastDirect=t; template=patch(pixels,dw,dh,r); trackBox=new RectF(r); }
+90: [434]  else if(template!=null&&trackBox!=null&&t-lastDirect<2200){RectF best=null;float score=-2;for(int yy=-3;yy<=3;yy++)for(int xx=-3;xx<=3;xx++
+91: [402]  if(gen!=generation)return;if(debug||enrolling){if(preview==null||t-lastPreviewCopy>=250){preview=cameraScratch.preview();lastPreviewCopy=t;
+92: [193]  if(gen==generation&&rot==rotation){boolean allowed=getPreferences(0).getBoolean("waveAwareness19",true)&&!enrolling&&n==1&&r!=null&&identit
+93: [185]    if(!allowed&&getPreferences(0).getBoolean("waveAwareness19",true)&&!enrolling&&n==1&&r!=null&&SystemClock.uptimeMillis()-ownerAt<6000&&Sy
+94: [281]   if(waveMotion.sample(pixels,dw,dh,r==null?0:r.left,r==null?0:r.top,r==null?0:r.right,r==null?0:r.bottom,SystemClock.uptimeMillis(),allowed
+95: [3]  }}
+96: [388]  Bitmap oriented(byte[] data,int w,int h,int rot,int dw){int ow=rot%180==0?w:h,oh=rot%180==0?h:w,dh=Math.max(2,(oh*dw/ow)&~1);int[] pix=new 
+97: [464]  void stop(){preview=null;neuralBox=null;neuralSeen=0;generation++;seen=0;box=null;template=null;trackBox=null;identity=owner==null?"Not enr
+98: [1001]  protected void onPause(){if(face!=null){face.stopFrames();face.stopWorld();face.touchPlay.cancel();face.littleWorld.beat.clear();face.aquar
+99: [78]  volatile float[] template; volatile RectF trackBox; volatile long lastDirect;
+100: [483]  float[] patch(int[] pixels,int w,int h,RectF r){float[] v=new float[144];float mean=0;for(int j=0;j<12;j++)for(int i=0;i<12;i++){int x=Math
+101: [92]  float dot(float[] a,float[] b){float z=0;for(int i=0;i<a.length;i++)z+=a[i]*b[i];return z;}
+102: [392]  void loadOwner(){try{String raw=getPreferences(0).getString("embeddings6", "");String[] rows=raw.split(";");if(rows.length!=12)return;float
+103: [22]  float[][] collecting;
+104: [1029]  synchronized void identifyEmbedding(VisionBackend.Detection f,long now){float[] v=f.embedding;if(v==null||v.length!=128||Core.cosine(v,v)<.
+105: [144]  synchronized void enroll(){samples=0;collecting=new float[12][];sampleTime=0;guidance="Look straight at the camera";enrolling=true;debug=tr
+106: [41]  interface TabSelect{void accept(int k);}
+107: [3167]  void menu(){face.s

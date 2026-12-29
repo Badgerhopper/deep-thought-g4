@@ -1,0 +1,5 @@
+— "+why+"\n"+blocked+" · phase "+phase+" · social "+(social?"available":"not confirmed")+"
+1041: [147]   long n=life.num("alive24.logCount",0);for(long i=Math.max(0,n-8);i<n;i++)b.append('\n').append(life.memory.getProperty("alive24.log"+(i%12
+1042: [22]   return b.toString();
+1043: [2]  }
+1044: [1] }

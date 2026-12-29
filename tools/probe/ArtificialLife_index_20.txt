@@ -1,0 +1,41 @@
+itious.";break;
+890: [16]    case RETURN:{
+891: [57]     String did=life.memory.getProperty("alive26.did","");
+892: [218]     if(returnGap>=3*LifeEngine.MIN&&!did.isEmpty()&&didFresh(now,4*60*LifeEngine.MIN)&&life.num("alive26.didTold",-1)!=didStamp()){spoken="Y
+893: [156]     else if(returnGap>=3*LifeEngine.MIN){spoken=pickVoice(ARRIVE_LINES,"rarrive");if(spoken==null)spoken="There you are. I was getting bored
+894: [15]         break;}
+895: [78]  case POKE:if(frustration>.6f)spoken="Personal space. A fascinating concept.";
+896: [105] else{spoken=pickVoice(POKE_RETORTS,"rpoke");if(spoken==null)spoken="Boop. I am a mind, not a doorbell.";}
+897: [6] break;
+898: [114]     case LIGHT:spoken=pickVoice(LIGHT_LINES,"rlight");if(spoken==null)spoken="Something changed out there.";break;
+899: [79]    case POWER:if(fatigue>.65f)spoken="A little energy would be welcome.";break;
+900: [120] case FACE:spoken=pickVoice(FACE_LINES,"rface");if(spoken==null)spoken="A new face. I will be watching. Politely.";break;
+901: [140] case ARRIVE:spoken=pickVoice(ARRIVE_LINES,"rarrive");if(spoken==null)spoken="There you are. I was running out of things to stare at.";break;
+902: [118] case LEAVE:spoken=pickVoice(LEAVE_LINES,"rleave");if(spoken==null)spoken="Fine. Leave. I was not done talking.";break;
+903: [112] case KNOCKS:spoken=pickVoice(KNOCK_LINES,"rknock");if(spoken==null)spoken="Stop knocking, I am thinking.";break;
+904: [124] case RHYTHM:spoken=pickVoice(RHYTHM_LINES,"rrhythm");if(spoken==null)spoken="Was that a rhythm? I can blink in time.";break;
+905: [3]   }
+906: [16]   return spoken;
+907: [2]  }
+908: [20]  String clockLine(){
+909: [72]   if(wallClock<=0||goal!=COMPANY&&goal!=REFLECT&&goal!=CARE)return null;
+910: [65]   Calendar c=Calendar.getInstance();c.setTimeInMillis(wallClock);
+911: [99]   int minute=c.get(Calendar.HOUR_OF_DAY)*60+c.get(Calendar.MINUTE),dow=c.get(Calendar.DAY_OF_WEEK);
+912: [95]   DialogueComposer.Line line=DialogueComposer.timed(life,life.rng,wallClock,minute,dow,tone());
+913: [35]   return line==null?null:line.text;
+914: [2]  }
+915: [104]  /** V26.5: a fresh real-world input gets a quick reply instead of waiting for the slow remark clock. */
+916: [39]  void reactNow(long now,boolean known){
+917: [23]   if(eventDue<0)return;
+918: [124]   if(event==NONE||event==TOUCH||event==TYPING||event==POWER||event==RETURN&&returnGap<3*LifeEngine.MIN){eventDue=-1;return;}
+919: [49]   if(now<eventDue||(!known&&event!=LEAVE))return;
+920: [45]   if(captionAt>=0&&now-captionAt<3500)return;
+921: [52]   if(now-lastReactAt<3500){eventDue=now+500;return;}
+922: [31]   String line=eventRemark(now);
+923: [42]   if(line==null){eventDue=now+900;return;}
+924: [63]   String last=life.memory.getProperty("alive25.lastRemark","");
+925: [44]   if(line.equals(last)||saidRecently(line)){
+926: [31]    String alt=eventRemark(now);
+927: [64]    if(alt!=null&&!alt.equals(last)&&!saidRecently(alt))line=alt;
+928: [60]    else{event=NONE;eventDue=-1;nextRemark=now+75000;return;}
+929:

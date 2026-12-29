@@ -1,0 +1,32 @@
+tor
+25: [10]    return;
+26: [3]   }
+27: [68]   if(kind!=3&&face.homeMode&&face.hasWindowFocus()&&!face.menuOpen){
+28: [27]    face.emotional.impact();
+29: [261]    if(face.personality.sleeping(now)&&face.personality.loud(face.brain,now,true)){face.brain.memory.setProperty("lastSound","Sudden sound du
+30: [317]    if((kind==1||kind==2)&&face.character.noise(face.brain,now,System.currentTimeMillis(),face.idleForInput(now))){face.emotional.complained(
+31: [3]   }
+32: [70]   if(kind!=3&&face.habitat.active()){face.habitat.signal(now);return;}
+33: [383]   if(kind==3){if(face.hasWindowFocus()&&!face.menuOpen&&getPreferences(0).getBoolean("keyboardReplies19",true)&&(identity.equals("Owner")&&s
+34: [582]   if(!face.character.active()&&!face.personality.sleeping(now)&&!face.personality.speaking(now)&&face.quirk==0&&face.reaction<0&&face.finger
+35: [2]  }
+36: [470]  void answerWave(long stamp,int gen,int angle,int side){long now=SystemClock.uptimeMillis();if(!active||gen!=generation||angle!=rotation||no
+37: [224]   if(face.living()){face.director.signal(ArtificialLife.WAVE,now);bond.touch(face.brain,BondAwareness.WAVE,System.currentTimeMillis());face.
+38: [182]    face.brain.put("work.waves",face.brain.num("work.waves",0)+1);face.brain.beginBehavior(125,System.currentTimeMillis());if(feedback!=null&
+39: [84]    if(face.personality.sleeping(now)){face.personality.wake(face.brain,now);return;}
+40: [73]   if(face.character.active())face.character.finish(face.brain,now,false);
+41: [145]   boolean hands=face.quirk==0&&!face.littleWorld.busy()&&!face.stories.active()&&!face.habitat.active()&&face.surpriseId==0&&face.retreatSta
+42: [170]   face.habitat.signal(now);face.stories.respond(face.brain,now,System.currentTimeMillis());face.workPlay.wave(face.brain,now,System.currentT
+43: [2]  }
+44: [0] 
+45: [415]  void answerShow(int kind,int gen,int angle,long stamp){long now=SystemClock.uptimeMillis();if(!active||gen!=generation||angle!=rotation||no
+46: [122]   if(face.living()){face.bondShow(kind,now);if(kind==ShowAndTell.PEEKABOO)face.director.signal(ArtificialLife.TOUCH,now);}
+47: [143]   else{face.thought=bond.show(face.brain,kind,now,System.currentTimeMillis());face.react(81,1);face.smallStart=now;face.scheduledThought=tru
+48: [2]  }
+49: [986]  void soundMenu(){boolean enabled=getPreferences(0).getBoolean("sound19",false);new AlertDialog.Builder(this).setTitle("Sound awareness").se
+50: [85]  final ObjectAwareness objects=new ObjectAwareness();volatile boolean objectsEnabled;
+51: [567]  void objectMenu(){new AlertDialog.Builder(this).setTitle("Object awareness (experimental)").setMessage("Offline cup and phone detection. Th
+52: [53]  Bitmap objectFrame(byte[] data,int w,int h,int rot){
+53: [103]   int dw=320,ow=rot%180==0?w:h,oh=rot%180==0?h:w,dh=Math.max(2,(oh*dw/ow)&~1);int[] pix=new int[dw*dh];
+54: [433]   for(int y=0;y<dh;y++)for(int x=0;x<dw;x++){int idx=Core.sourceIndex(dw-1-x,y,dw,dh,w,h,rot),sy=idx/w,sx=idx%w,uv=w*h+(sy/2)*w+(sx&~1);int 
+55: [64]   return B

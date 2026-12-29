@@ -1,0 +1,23 @@
+package com.deepthought.g4;
+import java.util.*;
+/** Foreground-time aquarium scheduling. No missed-feed debt or offline accrual. */
+final class AquariumLife {
+ final AquariumPlay play=new AquariumPlay();final AquariumPreview studioPreview=new AquariumPreview();boolean demoPlay;
+ void requestPreview(int kind,long now){demoPlay=true;play.cancel();studioPreview.request(kind,now);}
+ int advancePreview(LifeEngine life,long now,boolean visible){int action=studioPreview.tick(now,visible);long held=studioPreview.heldMillis;if(held>0){if(play.active())play.started+=held;if(feedAt>=0)feedAt+=held;started+=held;}if(action!=0){if(action==AquariumPreview.FEED){preview=true;feeding=true;feedAt=now;}else{preview=false;play.preview(action,now);}life.memory.setProperty("aquarium.preview.last",studioPreview.summary(now));}return action;}
+
+ int updatePlay(LifeEngine life,long now,boolean owner,boolean quiet,boolean stranger){if(started<0){play.cancel();return 0;}if(studioPreview.pending())return 0;if(studioPreview.active==AquariumPreview.FEED&&now-studioPreview.started>=14000){studioPreview.complete(now);demoPlay=false;life.memory.setProperty("aquarium.preview.last",studioPreview.summary(now));}boolean blocked=(feedAt>=0&&now-feedAt<16000)||(stranger&&!demoPlay);int event=play.tick(now,blocked,owner&&!quiet&&(manual||now-started<=9000));if(event<0){if(!demoPlay)life.put("aquarium.play.completed",life.num("aquarium.play.completed",0)+1);else{studioPreview.complete(now);life.memory.setProperty("aquarium.preview.last",studioPreview.summary(now));demoPlay=false;play.demo=false;play.next=now+60000;}}return event;}
+ boolean greet(float x,float y,long now){if(studioPreview.pending()||studioPreview.running())return false;boolean accepted=play.respond(x,y,now,feedAt>=0&&now-feedAt<16000);if(accepted)manual=true;return accepted;}
+
+ long activeMs,lastTick=-1,nextVisit,started=-1,feedAt=-1,rippleAt=-10000;boolean manual,feeding,preview;
+ int familyStage;float touchX=.5f,touchY=.5f;long touchAt=-10000,lastContact=-10000;
+ AquariumLife(long now,Random r){nextVisit=now+(12+r.nextInt(9))*LifeEngine.MIN;}
+ void observe(LifeEngine life,long now,boolean running){
+  if(running&&lastTick>=0){long dt=now-lastTick;if(dt>0&&dt<=250)activeMs+=dt;}
+  lastTick=running?now:-1;
+ }
+ void observe(LifeEngine life,long now,long wall,boolean running){long delta=running&&lastTick>=0?now-lastTick:0;observe(life,now,running);if(running)AquariumFamily.observe(life,wall,delta);familyStage=AquariumFamily.stage(life);}
+ int slot(LifeEngine life,long wall){
+  if(life.num("aquarium.feedingEnabled",1)==0)return -1;Calendar c=Calendar.getInstance();c.setTimeInMillis(wall);int weekday=c.get(Calendar.DAY_OF_WEEK)-1,minute=c.get(Calendar.HOUR_OF_DAY)*60+c.get(Calendar.MINUTE);
+  if((life.num("aquarium.workDays",62)&(1L<<weekday))==0||minute<life.num("aquarium.workStart",420)||minute>=life.num("aquarium.workEnd",960))return -1;
+  int second=(int)life.num("aquarium.feedMinute1",780),first=(int)life.num("aquarium.f

@@ -1,0 +1,26 @@
+etreatStar
+254: [92]  if(quiet||enrolling||game!=0||quirk!=0||fingers>0||reaction>=0){retreat=1;retreatStart=-1;}
+255: [1417]  float desired=quirk==10?(q<6.5f?.55f+.45f*(float)Math.abs(Math.cos(q*.7)):1):quirk==1?1.18f:identity.equals("Unfamiliar")?.78f:fingers>0?1.
+256: [563]  boolean laughing=intentionFree&&director.laughing(now)||character.laughing(now)||personalityFree&&personality.speaking(now)&&personality.ex
+257: [647]  int faceEmotion=character.active()?character.emotion(now):personalityFree&&personality.speaking(now)?personality.expression:workPlay.active
+258: [351]  boolean restingFace=intentionFree&&director.resting()&&director.frustration<.34f||character.kind==CharacterBeat.DOZE&&character.age(now)<7.
+259: [125]  if(intentionFree&&director.startleAt>=0&&now-director.startleAt<650){faceEmotion=86;faceAge=(now-director.startleAt)/1000f;}
+260: [293]  faceExpression.update(now,eye,intentionFree?director.surfaceMood():companion.mood,known,stranger,living?Math.max(irritation,director.frustr
+261: [80]  if(faceExpression.previewFinished)recoverUntil=Math.max(recoverUntil,now+1200);
+262: [189]  faceExpression.applyPreview(act,now);int eyeTint=moodColorsEnabled||faceExpression.previewing()?faceExpression.color:eye;surface.dynamicTin
+263: [401]  if(quirk==27)telescopeMesh.stars(c,w,h,q*75/EyeAct.duration(27));surface.mood(intentionFree?director.surfaceMood():companion.mood,dt);float
+264: [249]  boolean normalBody=living&&quirk==0&&reaction<0&&surpriseId==0&&rhythm==null&&!habitat.active()&&!stories.active()&&!littleWorld.busy()&&!w
+265: [375]  if(normalBody){screenPose.solve(w,h,headX,headY,w*.15f*depth,w*eyeWidth*depth*act.scale,h*eyeHeight*depth*act.scale*Math.max(.78f,open*act.
+266: [1544]  c.save();c.rotate(quirk==27?0:headAngle,headX,headY);for(int i=0;i<2;i++){float cx=w*.5f+(i==0?-1:1)*w*.15f*depth+x*w*Math.max(.02f,.46f-(.
+267: [263]  if(quirk<19&&quirk!=11&&!enrolling&&game==0)mouthArt.draw(c,faceExpression,(eyeCX[0]+eyeCX[1])*.5f,(eyeCY[0]+eyeCY[1])*.5f+VirtualMouth.off
+268: [3489]  c.restore();if(living&&aquarium.started<0&&rhythm==null&&!workPlay.active())workArt.waveBack(c,w,h,now,director.lastWave,director.helloAt,l
+269: [3347]  if(quirk==11){legacyScenes.draw(c,w,h,q,11);}else if(quirk==12){}else if(quirk>=19){hobbyLayer.draw(c,getWidth(),getHeight(),q,quirk,quirkS
+270: [547]  c.restore();if(workPlay.active())workArt.draw(c,w,h,workPlay,littleArt,now);if(faceExpression.previewing()){p.setTextAlign(Paint.Align.CENT
+271: [41]   String caption="";float captionAlpha=1;
+272: [42]   if(rhythm!=null)caption=rhythm.prompt();
+273: [30]   else if(aquarium.started<0){
+274: [151]    if(workPlay.active()&&!workPlay.line.isEmpty()){caption=workPlay.line;captionAlpha=LittleWorld.hold(workPlay.age(now),.1f,workPlay.durati
+275: [62]    else if(littleWorld.busy())caption=littleWorld.prompt(now);
+276: [57]    else if(stories.active())caption=stories.caption(now);
+277: [73]    else if(!quiet&&quirk==3)caption="I think, therefore I need a break.";
+278
