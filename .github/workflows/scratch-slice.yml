@@ -1,0 +1,46 @@
+name: Scratch slice
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: File to slice
+        required: true
+      prefix:
+        description: Output prefix
+        required: true
+      size:
+        description: Chars per chunk
+        default: '9000'
+permissions:
+  contents: write
+jobs:
+  slice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v271
+      - name: Slice file
+        env:
+          SRC: ${{ inputs.path }}
+          PREFIX: ${{ inputs.prefix }}
+          CHUNK: ${{ inputs.size }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess
+          path=os.environ['SRC']; prefix=os.environ['PREFIX']; size=int(os.environ['CHUNK'])
+          text=open(path,encoding='utf-8').read()
+          os.makedirs('.scratch',exist_ok=True)
+          for f in os.listdir('.scratch'):
+              if f.startswith(prefix+'_'): os.remove(os.path.join('.scratch',f))
+          n=0
+          for i in range(0,len(text),size):
+              n+=1
+              open('.scratch/%s_%02d.txt'%(prefix,n),'w',encoding='utf-8').write(text[i:i+size])
+          open('.scratch/%s_index.txt'%prefix,'w').write('%d chars, %d chunks\n'%(len(text),n))
+          subprocess.run(['git','config','user.email','actions@github.com'],check=True)
+          subprocess.run(['git','config','user.name','Actions'],check=True)
+          subprocess.run(['git','add','.scratch'],check=True)
+          subprocess.run(['git','commit','-m','scratch slice '+prefix],check=True)
+          subprocess.run(['git','push','origin','HEAD:v271'],check=True)
+          PY
