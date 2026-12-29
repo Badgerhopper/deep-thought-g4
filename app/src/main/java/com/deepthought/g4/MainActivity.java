@@ -177,13 +177,6 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
   director.beginAction(id,now,wall);director.save();getPreferences(0).edit().putString("life17",brain.save()).apply();
  }
   Bitmap tankBack;Canvas tankBackCanvas;final Paint tankPaint=new Paint(3);final Rect tankDst=new Rect();int tankW,tankH,tankStage=-1;
- void tankFrame(Canvas c,float w,float h,long now){
-  float fade=aquarium.fade(now);boolean motion=getPreferences(0).getBoolean("motionPlay",true);float tx=motion?motion.tiltX:0,ty=motion?motion.tiltY:0;
-  if(fade<.999f){worldArt.glass(c,w,h,fade);worldArt.front(c,w,h,now,aquarium,tx,ty);return;}
-  int cw=Math.max(1,(int)(w*.5f)),ch=Math.max(1,(int)(h*.5f));
-  if(tankBack==null||tankW!=cw||tankH!=ch||tankStage!=aquarium.familyStage){tankW=cw;tankH=ch;tankStage=aquarium.familyStage;tankBack=Bitmap.createBitmap(cw,ch,Bitmap.Config.ARGB_8888);tankBackCanvas=new Canvas(tankBack);tankBackCanvas.scale(cw/w,ch/h);worldArt.back(tankBackCanvas,w,h,1f,0f,0f,0f);}
-  tankDst.set(0,0,Math.round(w),Math.round(h));c.drawBitmap(tankBack,null,tankDst,tankPaint);worldArt.glass(c,w,h,1f);worldArt.front(c,w,h,now,aquarium,tx,ty);
- }
  Face(){super(MainActivity.this);}float clamp(float v){return Math.max(-1,Math.min(1,v));}void color(int c){p.setShader(null);p.setColor(c);}void text(Canvas c,String s,float x,float y,float size){color(0xffd6e9e9);p.setTextSize(size);c.drawText(s,x,y,p);}void trigger(int i){stopWorld();cancelSurprise();knockBeat=0;if(feedback!=null&&!quiet&&i!=2)feedback.cue(i==7?4:2,false);brain.beginBehavior(i,System.currentTimeMillis());reaction=-1;autonomousScene=0;quirk=i;quirkStart=SystemClock.uptimeMillis();nextQuirk=quirkStart+45000;if(i==1){fogLayer=null;fogCanvas=null;wipeX=wipeY=-1;}}
 
  protected void onDraw(Canvas c){long cpuStart=System.nanoTime();long now=SystemClock.uptimeMillis();float dt=Math.max(1,Math.min(100,now-last));last=now;float w=getWidth(),h=getHeight();boolean present=seen>0&&now-seen<1800;float a=1-(float)Math.exp(-dt/420);boolean known=present&&identity.equals("Owner"), stranger=present&&identity.equals("Unfamiliar");if(known)ownerAt=now;if(known&&!wasOwner&&(greeted==0||now-greeted>30000)){greeted=now;retreatStart=-1;nextRetreat=Math.max(nextRetreat,now+90000);}wasOwner=known;boredom=Core.clamp(boredom+dt/(fingers>0?-5000f:180000f),0,1);boolean greeting=known&&now-greeted<2500;long wallTime=System.currentTimeMillis();
@@ -353,5 +346,12 @@ if(laughing&&!lastLaughing&&now-lastComedyCue>20000&&!quiet){lastComedyCue=now;f
  fingerX=e.getX();fingerY=e.getY();return true;
  }
 
+ }
+ void tankFrame(Canvas c,float w,float h,long now){
+  float fade=aquarium.fade(now);boolean motion=getPreferences(0).getBoolean("motionPlay",true);float tx=motion?motion.tiltX:0,ty=motion?motion.tiltY:0;
+  if(fade<.999f){worldArt.glass(c,w,h,fade);worldArt.front(c,w,h,now,aquarium,tx,ty);return;}
+  int cw=Math.max(1,(int)(w*.5f)),ch=Math.max(1,(int)(h*.5f));
+  if(tankBack==null||tankW!=cw||tankH!=ch||tankStage!=aquarium.familyStage){tankW=cw;tankH=ch;tankStage=aquarium.familyStage;tankBack=Bitmap.createBitmap(cw,ch,Bitmap.Config.ARGB_8888);tankBackCanvas=new Canvas(tankBack);tankBackCanvas.scale(cw/w,ch/h);worldArt.back(tankBackCanvas,w,h,1f,0f,0f,0f);}
+  tankDst.set(0,0,Math.round(w),Math.round(h));c.drawBitmap(tankBack,null,tankDst,tankPaint);worldArt.glass(c,w,h,1f);worldArt.front(c,w,h,now,aquarium,tx,ty);
  }
 }
