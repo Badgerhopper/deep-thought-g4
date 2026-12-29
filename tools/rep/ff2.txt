@@ -1,12 +1,25 @@
-yeX*size,-.12f*size,.086f*size,p);color(0xffd8c591);c.drawCircle(eyeX*size,-.12f*size,.062f*size,p);color(0xff0f181e);c.drawCircle(eyeX*size,-.12f*size,.042f*size,p);}
-void coryFins(Canvas c,float dir,float w,float tail,float bend){
- shade(0xff8c7f66,.85f);path.reset();path.moveTo(-dir*w*.62f,0);path.lineTo(-dir*w*1.30f,-.38f+tail);path.quadTo(-dir*w*1.10f,tail*.3f,-dir*w*1.30f,.32f+tail);path.close();path.moveTo(-dir*w*.10f,-.55f);path.quadTo(dir*w*.10f,-.86f,dir*w*.34f,-.60f);path.quadTo(dir*w*.10f,-.55f,dir*w*.26f,-.40f);path.close();path.moveTo(dir*w*.26f,.12f);path.quadTo(dir*w*.10f+bend*w,.32f+tail*.4f,dir*w*.22f+bend*w,.50f);path.quadTo(dir*w*.40f,.30f,dir*w*.36f,.12f);path.close();emit(c);
+habitat 3519
+void habitat(Canvas c,float w,float h,int stage,float t,float fade){
+ if(stage<2)return;float x=w*.20f,y=h*.58f;alpha=Math.round(255*fade);color(0xff315f50);
+ path.reset();path.moveTo(x-h*.035f,y+h*.26f);path.cubicTo(x-h*.09f,y-h*.05f,x-h*.06f,y-h*.26f,x+h*.025f,y-h*.29f);path.cubicTo(x+h*.095f,y-h*.12f,x+h*.055f,y+h*.10f,x-h*.035f,y+h*.26f);path.close();c.drawPath(path,p);
+ color(0xff73947a);p.setStrokeWidth(Math.max(1,h*.002f));c.drawLine(x-h*.03f,y+h*.24f,x+h*.015f,y-h*.25f,p);
+ if(stage==3||stage==4){shade(0xffe6d2a7,1);path.reset();for(int i=0;i<12;i++){float ex=x+h*((i%3-1)*.008f),ey=y-h*.12f+(i/3)*h*.025f;oval(path,ex,ey,Math.max(1.5f,h*.0028f),Math.max(1.5f,h*.0028f));}c.drawPath(path,p);if(stage==4){shade(0xff314550,.9f);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*.0015f));path.reset();for(int i=0;i<12;i++){float ex=x+h*((i%3-1)*.008f),ey=y-h*.12f+(i/3)*h*.025f;path.moveTo(ex,ey);path.lineTo(ex+h*.003f*(float)Math.sin(t*4+i),ey+h*.012f);}c.drawPath(path,p);p.setStyle(Paint.Style.FILL);}}
+ p.setAlpha(255);p.setShader(null);p.setStyle(Paint.Style.FILL);
 }
-void coryBody(Canvas c,float dir,float w,float bend){
- shade(0xff96886c,1);path.reset();path.moveTo(-w*.78f,0);path.cubicTo(-w*.45f,-.65f,w*.65f,-.62f,w*.9f,.02f);path.lineTo(w*.55f,.25f);path.lineTo(-w*.6f,.23f);path.close();emit(c);
- shade(0xffd8c8a4,.95f);path.reset();path.moveTo(-w*.6f,.10f);path.lineTo(w*.7f,.10f);path.lineTo(w*.5f,.25f);path.lineTo(-w*.55f,.23f);path.close();emit(c);
- shade(0xff3d4240,.95f);path.reset();oval(path,-w*.40f,-.15f,.075f,.075f);oval(path,-w*.08f,-.15f,.075f,.075f);oval(path,w*.24f,-.15f,.075f,.075f);emit(c);
- shade(0xff5a5548,.9f);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,size*.022f));path.reset();for(int i=0;i<3;i++){path.moveTo(dir*w*.82f,.09f);path.quadTo(dir*w*(1.1f+i*.04f),.16f+bend*(i+1)*.4f,dir*w*(1.18f+i*.07f),.30f+i*.13f+bend);}emit(c);p.setStyle(Paint.Style.FILL);
+ void offspring(Canvas c,float w,float h,int stage,float t,float fade){
+  if(stage<5)return;for(int i=0;i<2;i++){float phase=t*.23f+i*2,base=stage==5?.20f:.50f,range=stage==5?.035f:.25f,x=w*(base+range*(float)Math.sin(phase)),y=h*((stage==5?.66f:.60f)+.06f*(float)Math.sin(t*.3f+i));
+   angel(c,x,y,h*(stage==5?.006f:stage==6?.020f:.040f),(float)Math.cos(phase),t,fade,i);}
+ }
+void angelFins(Canvas c,float hd,float bw,float wave,float flutter,int member){
+ shade(0xff8ba6af,.88f);path.reset();
+ path.moveTo(hd*.34f,-.34f);path.quadTo(hd*.10f,-1.08f,-hd*.54f+flutter,-1.86f-wave);path.quadTo(-hd*.36f,-1.06f,-hd*.34f,-.40f);path.close();
+ path.moveTo(hd*.30f,.34f);path.quadTo(hd*.08f,1.06f,-hd*.46f+flutter,1.72f+wave);path.quadTo(-hd*.32f,1.00f,-hd*.30f,.42f);path.close();
+ path.moveTo(-hd*.44f,0);path.quadTo(-hd*.88f,-.10f,-hd*1.12f,-.46f+wave);path.quadTo(-hd*.98f,0,-hd*1.12f,.46f+wave);path.quadTo(-hd*.88f,.10f,-hd*.44f,0);path.close();
+ path.moveTo(hd*.16f,.06f);path.quadTo(hd*(.02f+.06f*flutter),.34f+flutter,hd*.04f,.56f+flutter);path.quadTo(hd*.24f,.36f,hd*.26f,.10f);path.close();
+ for(int i=0;i<2;i++){float vx=hd*(.26f-i*.07f),tx=hd*(-.02f-i*.08f)+flutter,ey=1.92f+(member==1?.18f:0);path.moveTo(vx,.50f);path.quadTo(vx-hd*.06f+wave,1.15f,tx,ey);path.lineTo(tx+hd*.025f,ey);path.quadTo(vx-hd*.06f+wave+hd*.03f,1.15f,vx+hd*.035f,.50f);path.close();}
+ emit(c);
 }
-void coryEye(Canvas c,float dir,float w){float eyeX=dir*w*.65f;color(0xffc9bf9e);c.drawCircle(eyeX*size,-.17f*size,.095f*size,p);color(0xff131b1e);c.drawCircle(eyeX*size,-.17f*size,.064f*size,p);}
-}
+void angelMarks(Canvas c,float hd,float bw){
+ color(0xffffffff);silver.setLocalMatrix(matrix);p.setShader(silver);path.reset();path.moveTo(-hd*.52f,.02f);path.cubicTo(-hd*.42f,-.80f,hd*.12f,-1.04f,hd*.58f,-.18f);path.cubicTo(hd*.72f,.10f,hd*.34f,.92f,-hd*.44f,.58f);path.close();emit(c);silver.setLocalMatrix(null);
+ color(0xff314650);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,size*.032f));path.reset();path.moveTo(-hd*.52f,.02f);path.cubicTo(-hd*.42f,-.80f,hd*.12f,-1.04f,hd*.58f,-.18f);path.cubicTo(hd*.72f,.10f,hd*.34f,.92f,-hd*.44f,.58f);path.close();path.moveTo(hd*.34f,-.28f);path.quadTo(hd*.20f,0,hd*.32f,.28f);emit(c);p.setStyle(Paint.Style.FILL);
+ color(0xff314650);path.reset();for(int i=0;i<3;i++){float bx=(-.34f+i*.28f)*bw;path.moveTo(bx-bw*.05f,-.52f);path.quadTo(bx+bw*.07f,0,bx-bw*.015f,.54f);

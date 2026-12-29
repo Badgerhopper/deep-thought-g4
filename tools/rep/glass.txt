@@ -1,0 +1,13 @@
+glass len? 11825
+void glass(Canvas c,float w,float h,float fade){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(0xffa5cbd3);p.setAlpha(Math.round(12*fade));path.reset();path.moveTo(w*.13f,0);path.lineTo(w*.20f,0);path.lineTo(w*.39f,h);path.lineTo(w*.32f,h);path.close();path.moveTo(w*.70f,0);path.lineTo(w*.72f,0);path.lineTo(w*.91f,h);path.lineTo(w*.89f,h);path.close();c.drawPath(path,p);p.setAlpha(255);}
+ void drawFish(Canvas c,float x,float y,float size,float facing,int kind,float t,float fade){
+  float turn=Math.max(-1,Math.min(1,facing)),side=(float)Math.sqrt(turn*turn+.025f),dir=turn/side;
+  float breadth=.52f+.48f*Math.abs(turn),left=-breadth*(.88f-.18f*dir),right=breadth*(.88f+.18f*dir);
+  int alpha=Math.max(0,Math.min(255,Math.round(fade*255)));
+  int fin=kind==0?0xffb76a38:kind==1?0xff467f9e:0xff82619f;
+  int edge=kind==0?0xff704225:kind==1?0xff274e66:0xff49385e;
+  int glow=kind==0?0xfff0b16a:kind==1?0xff8fd9f2:0xffd2a8f2;
+  c.save();c.translate(x,y);fishMatrix.setScale(size,size);
+  float tail=.16f*(float)Math.sin(t*5.5f+kind)*Math.abs(dir),root=-dir*breadth*.68f,tip=-dir*breadth*1.50f,flutter=.10f*(float)Math.sin(t*4.4f+kind);
+  // Forked tail and swept fins stay behind the body.
+  color(fin);p.setAlpha(Math.round(alpha*.86f));path.reset();path.moveTo(root,-.05f);path.quadTo(
