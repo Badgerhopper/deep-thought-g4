@@ -1,0 +1,116 @@
+430:  }
+431: 
+432: static void quirkAndTemper(){
+433: LifeEngine l=life();ArtificialLife d=new ArtificialLife(l,0);
+434: long w=wall(2026,Calendar.DECEMBER,21,10,0);d.clock(w);
+435: d.update(1000,true,true,true,false,false,false,true,0f,false,false,70);
+436: int bit=d.bit;long day=SurpriseEngine.day(w);
+437: check(bit>=0&&bit<ArtificialLife.BITS.length,"living mind picks a daily fixation");
+438: check(l.num("alive26.bit",-1)==bit&&l.num("alive26.bitDay",-1)==day,"daily fixation is stored for the day");
+439: LifeEngine l2=life();ArtificialLife d2=new ArtificialLife(l2,0);d2.clock(w+3600000L);
+440: d2.update(1000,true,true,true,false,false,false,true,0f,false,false,70);
+441: check(d2.bit==bit,"same day keeps the same fixation after restart");
+442: ArtificialLife d3=new ArtificialLife(life(),0);boolean changed=false;
+443: for(int k=1;k<=4&&!changed;k++){
+444: long next=w+k*86400000L;d3.clock(next);
+445: d3.update(1000+k*1000L,true,true,true,false,false,false,true,0f,false,false,70);
+446: if(d3.bit!=bit)changed=true;}
+447: check(changed,"a new day brings a new fixation");
+448: Set<String> all=new HashSet<>();
+449: for(int b=0;b<ArtificialLife.BITS.length;b++){
+450: check(ArtificialLife.BIT_NAMES[b].length()>0,"fixation "+b+" has a name");
+451: check(ArtificialLife.BITS[b].length==3,"fixation "+b+" has three thoughts");
+452: for(String s:ArtificialLife.BITS[b]){check(s.length()<=72&&s.indexOf((char)10)<0,"fixation line is short: "+s);check(all.add(s),"fixation lines are distinct: "+s);}}
+453: ArtificialLife q=new ArtificialLife(life(),0);q.goal=ArtificialLife.COMPANY;q.goalAge=20000;
+454: boolean bitHeard=false,snarkHeard=false;
+455: for(int i=0;i<400;i++){
+456: String line=q.innerVoice(10000+i*1000L);if(line==null)continue;
+457: for(String s:ArtificialLife.BITS[q.bit])if(s.equals(line))bitHeard=true;
+458: for(String s:ArtificialLife.SNARK_DRY)if(s.equals(line))snarkHeard=true;
+459: for(String s:ArtificialLife.SNARK_SOUR)if(s.equals(line))snarkHeard=true;
+460: for(String s:ArtificialLife.SNARK_WARM)if(s.equals(line))snarkHeard=true;}
+461: check(bitHeard,"daily fixation shows up in his quiet thoughts");
+462: check(snarkHeard,"dry snark shows up in his quiet thoughts");
+463: ArtificialLife t=new ArtificialLife(life(),0);
+464: t.frustration=.8f;t.noise=.9f;t.temper=.55f;
+465: for(int i=1;i<=300;i++)t.update(i*1000L,true,true,true,false,false,false,true,1f,false,false,70);
+466: float sour=t.temper;
+467: ArtificialLife h=new ArtificialLife(life(),0);
+468: h.bit=0;h.bitDay=0;h.frustration=0;h.noise=0;h.warmth=.9f;h.connection=.9f;h.play=.5f;h.fatigue=.1f;h.temper=.5f;
+469: for(int i=1;i<=600;i++)h.update(i*1000L,true,true,false,false,false,false,true,0f,false,false,70);
+470: float sunny=h.temper;
+471: check(sour<.42f,"noise and irritation sour his temper ("+sour+")");
+472: check(sunny>.58f,"warmth and calm sweeten his temper ("+sunny+")");
+473: check(sour<sunny,"temper moves with how the day treats him");
+474: h.frustration=.34f;h.goal=ArtificialLife.COMPANY;h.temper=.2f;
+475: check(h.tone()==Personality.GRUMPY,"a sour temper turns mild irritation grumpy");
+476: check(h.surfaceMood()==CompanionState.WARY,"a sour temper shows as wary");
+477: h.frustration=.55f;h.temper=.6f;
+478: check(h.surfaceMood()==CompanionState.ANNOYED,"irritation still shows as annoyed");
+479: h.frustration=0;h.goal=ArtificialLife.PLAY;
+480: check(h.tone()==1,"a playful need keeps the playful tone");
+481: }
+482:  static void realWorld(){
+483:   // V26.5: loud sounds, waves and pokes get an immediate, visible reply.
+484:   LifeEngine lw=life();ArtificialLife w=new ArtificialLife(lw,0);
+485:   long t=0;for(int i=0;i<10;i++){t+=500;w.update(t,true,true,true,false,false,false,true,0f,false,false,70);}
+486:   w.signal(ArtificialLife.WAVE,t);
+487:   boolean waveSaid=false;String waveLine="";
+488:   for(int i=0;i<8&&!waveSaid;i++){t+=250;w.update(t,true,true,true,false,false,false,true,0f,false,false,70);String c=w.caption(t);if(!c.isEmpty()){waveSaid=true;waveLine=c;}}
+489:   check(waveSaid&&waveLine.length()<=72&&waveLine.indexOf((char)10)<0,"wave gets an immediate readable reply");
+490:   boolean inWave=false;for(String s:ArtificialLife.WAVE_LINES)if(s.equals(waveLine))inWave=true;
+491:   check(inWave,"wave reply comes from the wave pool: "+waveLine);
+492:   LifeEngine ln=life();ArtificialLife n=new ArtificialLife(ln,0);t=0;
+493:   for(int i=0;i<10;i++){t+=500;n.update(t,true,true,true,false,false,false,true,0f,false,false,70);}
+494:   n.signal(ArtificialLife.NOISE,t);
+495:   boolean noiseSaid=false;String noiseLine="";
+496:   for(int i=0;i<8&&!noiseSaid;i++){t+=250;n.update(t,true,true,true,false,false,false,true,0f,false,false,70);String c=n.caption(t);if(!c.isEmpty()){noiseSaid=true;noiseLine=c;}}
+497:   check(noiseSaid&&noiseLine.length()<=72,"loud sound gets an immediate readable reply");
+498:   boolean inNoise=false;for(String s:ArtificialLife.NOISE_LINES)if(s.equals(noiseLine))inNoise=true;
+499:   check(inNoise,"sound reply comes from the noise pool: "+noiseLine);
+500:   LifeEngine lp=life();ArtificialLife p=new ArtificialLife(lp,0);t=0;
+501:   for(int i=0;i<10;i++){t+=500;p.update(t,true,true,true,false,false,false,true,0f,false,false,70);}
+502:   p.signal(ArtificialLife.POKE,t);
+503:   boolean pokeSaid=false;String pokeLine="";
+504:   for(int i=0;i<8&&!pokeSaid;i++){t+=250;p.update(t,true,true,true,false,false,false,true,0f,false,false,70);String c=p.caption(t);if(!c.isEmpty()){pokeSaid=true;pokeLine=c;}}
+505:   check(pokeSaid&&pokeLine.length()<=72,"poke gets an immediate readable retort");
+506:   boolean inPoke=pokeLine.equals("Personal space. A fascinating concept.");
+507:   for(String s:ArtificialLife.POKE_RETORTS)if(s.equals(pokeLine))inPoke=true;
+508:   check(inPoke,"poke retort comes from the poke pool: "+pokeLine);
+509:   // New flavour pools are short, single-line and distinct.
+510:   Set<String> pool=new HashSet<String>();
+511:   String[][] pools={ArtificialLife.WAVE_LINES,ArtificialLife.NOISE_LINES,ArtificialLife.POKE_RETORTS,ArtificialLife.WEIRD_THOUGHTS,ArtificialLife.SELF_LINES};
+512:   for(String[] arr:pools)for(String s:arr){check(s.length()<=72&&s.indexOf((char)10)<0,"flavour line stays readable: "+s);for(String other:pool)check(!s.equals(other),"flavour lines are distinct: "+s);pool.add(s);}
+513:   // Most quiet thoughts now carry snark, oddity or a daily fixation instead of filler.
+514:   ArtificialLife q=new ArtificialLife(life(),0);q.goal=ArtificialLife.COMPANY;q.goalAge=20000;
+515:   int quirky=0,total=0;
+516:   for(int i=0;i<300;i++){
+517:    String line=q.innerVoice(10000+i*1000L);if(line==null)continue;total++;
+518:    boolean hit=false;
+519:    for(String s:ArtificialLife.BITS[q.bit])if(s.equals(line))hit=true;
+520:    for(String s:ArtificialLife.WEIRD_THOUGHTS)if(s.equals(line))hit=true;
+521:    for(String s:ArtificialLife.SELF_LINES)if(s.equals(line))hit=true;
+522:    for(String s:ArtificialLife.SNARK_DRY)if(s.equals(line))hit=true;
+523:    for(String s:ArtificialLife.SNARK_SOUR)if(s.equals(line))hit=true;
+524:    for(String s:ArtificialLife.SNARK_WARM)if(s.equals(line))hit=true;
+525:    if(hit)quirky++;
+526:   }
+527:   check(total>=250&&quirky*100>=total*55,"most quiet thoughts carry snark, oddity or a fixation ("+quirky+"/"+total+")");
+528:   // Scheduled odd tics appear in the body language and stay bounded.
+529:   LifeEngine lt=life();ArtificialLife d=new ArtificialLife(lt,0);long u=0;
+530:   for(int i=0;i<240;i++){u+=500;d.update(u,true,true,true,false,false,false,true,0f,false,false,70);EyeAct eye=new EyeAct();d.pose(eye,u,500,true,true);check(d.depth>=.13f&&d.depth<=1.2f&&eye.left>0&&eye.right>0&&Float.isFinite(eye.dx)&&Float.isFinite(eye.dy),"odd tics stay bounded");}
+531:   check(d.ticAt>0,"living mind schedules small odd tics");
+532:   // More sensitive sound detector: quick calibration, sharp sounds and repeated knocks.
+533:   SoundPattern sp=new SoundPattern();
+534:   for(long k=0;k<=3000;k+=200)check(sp.sample(.008,k)==0,"shorter calibration stays silent");
+535:   check(sp.sample(.09,3200)==1,"short sharp sound is noticed sooner");
+536:   check(sp.sample(.09,3400)==0,"steady loud sound is not repeated");
+537:   SoundPattern knocks=new SoundPattern();
+538:   for(long k=0;k<=3000;k+=200)knocks.sample(.008,k);
+539:   check(knocks.sample(.03,3200)==0,"first knock is a pulse");
+540:   knocks.sample(.008,3400);
+541:   check(knocks.sample(.03,3600)==0,"second knock is a pulse");
+542:   knocks.sample(.008,3800);
+543:   check(knocks.sample(.03,4000)==2,"three quick knocks are noticed as a pattern");
+544:  }
+545: 
