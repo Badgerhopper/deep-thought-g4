@@ -1,15 +1,16 @@
 from pathlib import Path
 import re
-out=Path('tools/engine_report.txt')
 base=Path('app/src/main/java/com/deepthought/g4')
+rep=Path('tools/rep'); rep.mkdir(parents=True, exist_ok=True)
 ai=(base/'ArtificialLife.java').read_text().splitlines()
-wa=(base/'WorldArt.java').read_text().splitlines()
-parts=[]
-parts.append(f'WorldArt lines={len(wa)} chars={sum(len(x) for x in wa)}')
-for i,l in enumerate(wa):
-    if re.search(r'aquarium|tank|fish|draw|onDraw|Canvas|Surface|Thread|sleep|postInvalidate|invalidate|render', l, re.I):
-        parts.append(f'W{i+1}: {l[:230]}')
-parts.append('=== AI 30-115 ===')
-for i in range(29,min(115,len(ai))):
-    parts.append(f'{i+1}: {ai[i]}')
-out.write_text('\n'.join(parts))
+main=(base/'MainActivity.java').read_text().splitlines()
+def put(name,s):
+    (rep/name).write_text(s[:4500]+('\n...[cut]' if len(s)>4500 else ''))
+put('voice1.txt','\n'.join(f'{i+1}: {ai[i]}' for i in range(45,80)))
+put('voice2.txt','\n'.join(f'{i+1}: {ai[i]}' for i in range(80,115)))
+put('voice3.txt','\n'.join(f'{i+1}: {ai[i]}' for i in range(535,625) if i<len(ai)))
+res=[]
+for i,l in enumerate(main):
+    if re.search(r'worldArt|aquarium\.|tank|WorldArt', l):
+        res.append(f'{i+1}: {l[:170]}')
+put('main.txt','\n'.join(res))
