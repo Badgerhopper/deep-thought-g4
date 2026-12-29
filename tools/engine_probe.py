@@ -1,6 +1,10 @@
 from pathlib import Path
 base=Path('app/src/main/java/com/deepthought/g4')
 rep=Path('tools/rep'); rep.mkdir(parents=True, exist_ok=True)
-tw=Path('tools/test_interactive_world.py').read_text()
-(rep/'tiw1.txt').write_text(tw[3500:7000])
-(rep/'tiw2.txt').write_text(tw[7000:])
+main=(base/'MainActivity.java').read_text().splitlines()
+l=main[267];k=l.find('waveBack')
+(rep/'main_268.txt').write_text(l[max(0,k-2200):k+700])
+wa=(base/'WorldArt.java').read_text()
+s=wa.find(' void front(');e=wa.find(' void playArt(')
+(rep/'wa_front0.txt').write_text(wa[s:s+3500])
+(rep/'wa_frontlen.txt').write_text(str(e-s))
