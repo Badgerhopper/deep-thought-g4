@@ -3,24 +3,13 @@ import re
 out=Path('tools/engine_report.txt')
 base=Path('app/src/main/java/com/deepthought/g4')
 ai=(base/'ArtificialLife.java').read_text().splitlines()
-main=(base/'MainActivity.java').read_text().splitlines()
+wa=(base/'WorldArt.java').read_text().splitlines()
 parts=[]
-parts.append(f'AI lines={len(ai)} Main lines={len(main)}')
-files=[]
-for p in sorted(base.glob('*.java')):
-    t=p.read_text()
-    h=[]
-    if 'onDrawFrame' in t: h.append('onDrawFrame')
-    if 'glDrawArrays' in t: h.append('glDrawArrays')
-    if 'GLSurfaceView' in t: h.append('GLSurfaceView')
-    if 'Aquarium' in t or 'aquarium' in t: h.append('aquarium')
-    if 'Movie' in t or 'MediaPlayer' in t: h.append('player')
-    if h: files.append(p.name+':'+','.join(h))
-parts.append('FILES '+' | '.join(files))
-parts.append('=== MAIN RENDER HITS ===')
-for i,l in enumerate(main):
-    if re.search(r'onDrawFrame|SurfaceView|Renderer|GLES20|glDraw|drawTank|drawAquarium|aquarium\.draw|aquariumOptics|tankDraw', l):
-        parts.append(f'{i+1}: {l[:300]}')
-report='\n'.join(parts)
-report+='\n=== AI 478-535 ===\n'+'\n'.join(f'{i+1}: {ai[i]}' for i in range(477,min(535,len(ai))))
-out.write_text(report[:7800])
+parts.append(f'WorldArt lines={len(wa)} chars={sum(len(x) for x in wa)}')
+for i,l in enumerate(wa):
+    if re.search(r'aquarium|tank|fish|draw|onDraw|Canvas|Surface|Thread|sleep|postInvalidate|invalidate|render', l, re.I):
+        parts.append(f'W{i+1}: {l[:230]}')
+parts.append('=== AI 30-115 ===')
+for i in range(29,min(115,len(ai))):
+    parts.append(f'{i+1}: {ai[i]}')
+out.write_text('\n'.join(parts))
