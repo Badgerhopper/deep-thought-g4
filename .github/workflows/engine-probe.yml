@@ -20,7 +20,7 @@ jobs:
         run: |
           git config user.name "engine-bot"
           git config user.email "engine-bot@users.noreply.github.com"
-          git add tools/probe
+          git add tools
           git commit -m "V29: probe report" || true
           git pull --rebase origin v29-engine
           git push origin HEAD:v29-engine
