@@ -1,7 +1,0 @@
-V26CompanionRegression.java:458: for(String s:ArtificialLife.SNARK_DRY)if(s.equals(line))snarkHeard=true;
-V26CompanionRegression.java:459: for(String s:ArtificialLife.SNARK_SOUR)if(s.equals(line))snarkHeard=true;
-V26CompanionRegression.java:460: for(String s:ArtificialLife.SNARK_WARM)if(s.equals(line))snarkHeard=true;}
-V26CompanionRegression.java:522:    for(String s:ArtificialLife.SNARK_DRY)if(s.equals(line))hit=true;
-V26CompanionRegression.java:523:    for(String s:ArtificialLife.SNARK_SOUR)if(s.equals(line))hit=true;
-V26CompanionRegression.java:524:    for(String s:ArtificialLife.SNARK_WARM)if(s.equals(line))hit=true;
-engine_probe.py:14:             if re.search(r'quirkVoice|saidRecently|pickVoice|rememberSaid|SNARK|VOICE_|SAID\b', l):
