@@ -1,4 +1,4 @@
-PATCH_OK 70096 12888 8654 10360
+PATCH_OK 70098 12888 8654 10360
 Simulated goals [0, 1, 2, 4, 5, 6, 7]; actions 8; projects [1001]; quiet seconds 32208
 PASS artificial life 64822 checks
 Real-frame 33 ms: adjustments 61, max adjustment gap 24552 ms, retreat/rush/laugh true/true/true
@@ -7,7 +7,7 @@ Real-frame 93 ms: adjustments 61, max adjustment gap 23808 ms, retreat/rush/laug
 PASS continuous presence 50621 checks
 9-hour companion day: 38 playful moments, 7 visits, 2 meals, 584 intent changes
 PASS V25 companion foundations 40108 checks
-Exception in thread "main" java.lang.AssertionError: calm judgement softens noise
-	at com.deepthought.g4.PersonalityCoreRegression.check(PersonalityCoreRegression.java:5)
-	at com.deepthought.g4.PersonalityCoreRegression.appraisal(PersonalityCoreRegression.java:24)
-	at com.deepthought.g4.PersonalityCoreRegression.main(PersonalityCoreRegression.java:112)
+PASS personality core 46 checks
+PASS V24 runtime integration: one default autonomous selector, procedural body, observation-driven inputs, preserved legacy and studio
+PASS V24.1 independent gaze, scene-safe presence and visible diagnostics
+PASS V25 final face geometry, recovery and quiet-companion integration
