@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/home/runner/work/deep-thought-g4/deep-thought-g4/tools/engine_patch/apply.py", line 13, in <module>
+    exec(compile(m.read_text(),str(m),'exec'),ns)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/engine_patch/p10.py", line 1, in <module>
+    rep(''' static final String[] UNFINISHED_LINES={
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      "I still owe that project some attention.",
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<16 lines>...
+      "Do you have a minute? I have a plan."};
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ''')
+    ^^^^
+  File "/home/runner/work/deep-thought-g4/deep-thought-g4/tools/engine_patch/apply.py", line 9, in rep
+    assert c==n,('anchor',key,c,n,old[:80])
+           ^^^^
+AssertionError: ('anchor', 'al', 0, 1, ' static final String[] UNFINISHED_LINES={\n  "I still owe that project some atten')
