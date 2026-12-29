@@ -1,5 +1,7 @@
 name: Log probe
-on: workflow_dispatch
+on:
+  push:
+    paths: ['tools/rep/trigger.txt']
 permissions:
   contents: write
   actions: read
