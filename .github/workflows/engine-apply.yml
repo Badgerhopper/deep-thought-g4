@@ -18,9 +18,8 @@ jobs:
           (
             set -e
             python3 tools/engine_patch/apply.py
-            C=app/src/main/java/com/deepthought/g4
             mkdir -p /tmp/core
-            javac --release 8 -d /tmp/core $C/Core.java $C/LifeEngine.java $C/SurpriseEngine.java $C/SurprisePose.java $C/HandMotion.java $C/EmotionStories.java $C/CameraBudget.java $C/DepthJourney.java $C/ObjectEncounter.java $C/LightAwareness.java $C/CompanionState.java $C/SoundPattern.java $C/EyeAct.java $C/LittleWorld.java $C/BeatAwareness.java $C/Personality.java $C/ArtificialLife.java $C/PresenceMotion.java $C/CameraRecovery.java $C/ScreenPose.java tests/com/deepthought/g4/ArtificialLifeRegression.java tests/com/deepthought/g4/PresenceRegression.java tests/com/deepthought/g4/CompanionFoundationRegression.java tests/com/deepthought/g4/PersonalityCoreRegression.java
+            javac --release 8 -sourcepath app/src/main/java -d /tmp/core tests/com/deepthought/g4/ArtificialLifeRegression.java tests/com/deepthought/g4/PresenceRegression.java tests/com/deepthought/g4/CompanionFoundationRegression.java tests/com/deepthought/g4/PersonalityCoreRegression.java
             java -cp /tmp/core com.deepthought.g4.ArtificialLifeRegression
             java -cp /tmp/core com.deepthought.g4.PresenceRegression
             java -cp /tmp/core com.deepthought.g4.CompanionFoundationRegression
