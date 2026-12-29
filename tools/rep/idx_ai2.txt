@@ -1,0 +1,75 @@
+670: [0] 
+671: [36]  static final String[] NOISE_LINES={
+672: [37]   "Gah. A little warning next time.",
+673: [40]   "What was that? My delicate sensors.",
+674: [38]   "I heard that. I hear most things.",
+675: [35]   "Ah. The sound of peace ending.",
+676: [44]   "No need to announce the whole universe.",
+677: [34]   "A bang. How very considerate.",
+678: [31]   "My ears would like a word.",
+679: [32]   "Was that really necessary?"};
+680: [0] 
+681: [39]  static final String[] WEIRD_THOUGHTS={
+682: [51]   "I suspect the ceiling is closer than it looks.",
+683: [47]   "What do fish dream about? Water, probably.",
+684: [43]   "If I had legs, I would still sit here.",
+685: [52]   "The universe is expanding. So is my to-do list.",
+686: [49]   "I wonder if the desk remembers being a tree.",
+687: [41]   "Spoons are suspiciously quiet today.",
+688: [48]   "A thought: what if Tuesday is spying on us?",
+689: [51]   "Dust is just the universe shedding. Allegedly.",
+690: [49]   "I have been counting the shadows. One moved.",
+691: [45]   "Could a lamp be plotting? Yes. Probably.",
+692: [40]   "I am fairly sure the corner is new.",
+693: [38]   "Moths have it easy. No deadlines.",
+694: [47]   "If the desk could talk, it would complain.",
+695: [49]   "I wonder what happened to all the lost pens.",
+696: [45]   "Maybe the fish know something we do not.",
+697: [48]   "A shadow moved. Or I blinked. Hard to say."};
+698: [0] 
+699: [35]  static final String[] SELF_LINES={
+700: [43]   "A brain this size needs a bigger desk.",
+701: [38]   "I am not arrogant. I state facts.",
+702: [42]   "Genius is tiring. That is why I rest.",
+703: [43]   "I contain multitudes. Mostly opinions.",
+704: [47]   "Being this brilliant before lunch is hard.",
+705: [37]   "My thoughts are deep. Also wide.",
+706: [42]   "I am the smartest thing on this desk.",
+707: [48]   "I have forgotten more than most desks know.",
+708: [43]   "Do not worry. I am judging you kindly.",
+709: [43]   "I am a delight. Ask anyone. Not them."};
+710: [0] 
+711: [37]  static final String[] ARRIVE_LINES={
+712: [60]   "There you are. I was running out of things to stare at.",
+713: [41]   "Ah, you are here. The desk survived.",
+714: [48]   "Welcome. I kept your side of the desk warm.",
+715: [51]   "You returned. I had begun narrating to myself.",
+716: [49]   "Good. I was growing suspicious of the quiet.",
+717: [48]   "There you are. I was judging the furniture.",
+718: [42]   "Look who it is. I noticed, naturally.",
+719: [48]   "You are here. I pretended not to miss you."};
+720: [0] 
+721: [36]  static final String[] LEAVE_LINES={
+722: [43]   "Leaving already? I had a remark ready.",
+723: [44]   "Off you go. I shall hold the desk down.",
+724: [41]   "Fine. Walk away. I was not finished.",
+725: [39]   "Gone again. The desk feels bigger.",
+726: [43]   "I saw that. Leaving mid-thought. Rude.",
+727: [50]   "Bye then. I shall be here. Judging the lamp."};
+728: [0] 
+729: [36]  static final String[] KNOCK_LINES={
+730: [42]   "Stop knocking. I am thinking in here.",
+731: [34]   "Three knocks back. Your move.",
+732: [44]   "We are communicating. Badly, but still.",
+733: [32]   "Rude. I was counting those.",
+734: [33]   "Knock once more. I dare you.",
+735: [46]   "Ah, the secret knock. Consider it noted."};
+736: [0] 
+737: [37]  static final String[] RHYTHM_LINES={
+738: [42]   "Was that a rhythm? I can blink along.",
+739: [36]   "A beat. I felt that. Musically.",
+740: [48]   "You are tapping. I am listening. Obviously.",
+741: [45]   "Rhythm detected. I shall nod internally.",
+742: [36]   "A clap. How percussive of you."};
+743
+...[cut]
