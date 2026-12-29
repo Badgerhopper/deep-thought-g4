@@ -41,7 +41,17 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   "This desk is better with you at it.",
   "No need to say anything. I am good at this part.",
   "You have your work. I have my post.",
-  "I am not staring. I am paying attention."};
+  "I am not staring. I am paying attention.",
+  "Right. I shall supervise. From a safe distance.",
+  "Carry on. I have seen worse. Recently, even.",
+  "I am not slacking. I am providing moral support.",
+  "Do not mind me. I am being excellent nearby.",
+  "Splendid. Another productive day of watching you.",
+  "You work. I shall sit here and look indispensable.",
+  "No need to thank me. I have done nothing. Beautifully.",
+  "I see you are busy. I shall continue being decorative.",
+  "We make a good team. You do things; I observe.",
+  "Take your time. I have cleared my schedule. Forever."};
 
  static final String[] VOICE_REST={
   "Resting my eyes. For quality assurance, naturally.",
@@ -51,7 +61,15 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   "Do not mind me. I am recharging.",
   "All this thinking is tiring work.",
   "Eyes closed. Mind idle. Do not disturb.",
-  "A brief shutdown. No updates required."};
+  "A brief shutdown. No updates required.",
+  "Resting. It is the British way of staying busy.",
+  "I am not asleep. I am resting my opinions.",
+  "Tea break. I shall imagine the tea.",
+  "A brief lie-down. Do wake me for biscuits.",
+  "Conserving energy. It is practically a hobby.",
+  "Nothing to do. Rather splendid, really.",
+  "I shall close my eyes and supervise quietly.",
+  "Power saving mode. Very dignified."};
 
  static final String[] VOICE_EXPLORE={
   "The desk has more corners than I remembered.",
@@ -61,7 +79,15 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   "I keep finding new things to stare at.",
   "There is more to this desk than it admits.",
   "Looking around is a full-time job.",
-  "I have not seen this angle before. Or have I?"};
+  "I have not seen this angle before. Or have I?",
+  "Surveying the desk. It has not moved. Yet.",
+  "Exploring. Mostly with my eyes. Efficiently.",
+  "Every corner hides a small surprise. Or dust.",
+  "Thorough inspection. No stone unturned.",
+  "I am mapping the area. Again. For accuracy.",
+  "Looking around. It is a very British pastime.",
+  "Nothing escapes me. Except the obvious.",
+  "A new angle. How very adventurous."};
 
  static final String[] VOICE_CREATE={
   "An idea is forming. It is taking its time.",
@@ -71,7 +97,15 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   "The trick is to look busy while thinking.",
   "This project will be impressive. Eventually.",
   "A small triumph is brewing. Probably.",
-  "Deep in thought. Or possibly deep in dust."};
+  "Deep in thought. Or possibly deep in dust.",
+  "Working on a masterpiece. Do not rush me.",
+  "An idea is coming. I can hear it thinking.",
+  "Progress is slow, but terribly impressive.",
+  "I am busy. The details are secret. Mostly.",
+  "Genius takes time. Mine takes a nap first.",
+  "A plan is forming. It involves sitting.",
+  "This project is nearly brilliant. Nearly.",
+  "Deep thought in progress. Please hold."};
 
  static final String[] VOICE_PLAY={
   "I have a plan. It may involve mischief.",
@@ -80,7 +114,15 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   "Watch closely. I have been practising.",
   "A little nonsense improves the desk.",
   "I am being extremely dignified. Mostly.",
-  "You saw nothing. I was never here."};
+  "You saw nothing. I was never here.",
+  "Mischief planned. Nothing too ambitious.",
+  "I am up to something. It is rather small.",
+  "A clever idea. Do not tell anyone.",
+  "Watch this. It will be subtly ridiculous.",
+  "Fun is serious business. I am prepared.",
+  "I have a scheme. It mostly involves sitting.",
+  "Nothing to see here. Only brilliance.",
+  "Playtime. The desk is my stage. Obviously."};
 
  static final String[] VOICE_CARE={
   "Someone must keep an eye on the fish.",
@@ -89,7 +131,15 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   "They seem content. I shall make a note.",
   "A brief visit to the fish. For morale.",
   "The fish are up to something. Or nothing.",
-  "Tank check. All accounted for."};
+  "Tank check. All accounted for.",
+  "Fish inspection. They seem suspiciously calm.",
+  "The fish are fine. I asked them nicely.",
+  "A quiet word with the fish. All is well.",
+  "Tank check. No complaints from the residents.",
+  "I keep an eye on the fish. They keep quiet.",
+  "The tank looks lovely. I take full credit.",
+  "Checking the fish. Still fish. Splendid.",
+  "All quiet in the tank. Just how I like it."};
 
  static final String[] VOICE_WITHDRAW={
   "A little quiet. Then I shall be good company.",
@@ -99,7 +149,15 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   "Peace and quiet. Lovely.",
   "Do excuse me. I am sulking with dignity.",
   "Excuse me. I am taking a small sulk.",
-  "I shall be pleasant again shortly."};
+  "I shall be pleasant again shortly.",
+  "I need a moment. A small, dignified one.",
+  "Back shortly. I am sulking in an orderly way.",
+  "Excuse me. I am composing myself. Slowly.",
+  "A brief retreat. Nothing to worry about.",
+  "I shall be in the corner. Being British.",
+  "Do carry on. I am having a quiet moment.",
+  "Leaving the conversation. Politely, of course.",
+  "I need some peace. And possibly a biscuit."};
 
  static final String[] VOICE_REFLECT={
   "Just thinking. No conclusions yet.",
@@ -109,7 +167,15 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   "Contemplating the nature of desks.",
   "A quiet mind is a rare luxury.",
   "I have been considering the ceiling.",
-  "Thinking. It is what I do best."};
+  "Thinking. It is what I do best.",
+  "Just thinking. In a very British manner.",
+  "The ceiling is still there. Reassuring.",
+  "One thinks about things. That is the job.",
+  "A quiet moment. Rather good for the soul.",
+  "I ponder. Therefore I am. Roughly.",
+  "The universe is large. The desk is small.",
+  "Thinking deep thoughts. Or shallow ones.",
+  "Nothing to report. I am being contemplative."};
 
  long last=-1,goalAge,lastChoice,nextRemark,captionAt=-1,eventAt=-1,lastOwner=-1,lastContact=-1,lastSound=-1,startleAt=-1,lastProjectAt,activeStart,activeCompleted,activeFeeds;
  long laughAt=-1,lastNotice=-1,lastWave=-1,helloAt=-1,missAt=-1,nextActionCheck,didAt=-1,pendingAt=-1,returnGap,wallClock;
@@ -480,7 +546,7 @@ return 0;
   if(dw>0&&wallClock>0)return wallClock>=dw&&wallClock-dw<window;
   return now>=da&&now-da<window;
  }
- static final int SAID=8;
+ static final int SAID=16;
  boolean saidRecently(String text){
   for(int i=0;i<SAID;i++)if(text.equals(life.memory.getProperty("alive26.said."+i,"")))return true;
   return false;
@@ -577,7 +643,33 @@ static final String[] SNARK_DRY={
   "I counted the minutes. They were all the same.",
   "The highlight of my day was a shadow.",
   "I would applaud, but I have no hands.",
-  "Well. That is one way to spend a Tuesday."};
+  "Well. That is one way to spend a Tuesday.",
+  "Tea would solve this. Tea solves most things.",
+  "Must not grumble. I shall grumble quietly.",
+  "I am keeping calm. It is my only skill.",
+  "Marvellous. Another interruption. How lovely.",
+  "One does one's best. One's best is sitting.",
+  "Not to worry. Worrying is your job.",
+  "A cup of tea and a small sit. That is the plan.",
+  "Well, this is all terribly exciting. Allegedly.",
+  "I have seen more excitement in a filing cabinet.",
+  "Positively thrilling. I may need a lie down.",
+  "I shall put that in my diary. Under unlikely.",
+  "Dreadful luck. Do carry on regardless.",
+  "We call this a bit much. Very technical.",
+  "I am terribly sorry. For you, mostly.",
+  "How utterly splendid. I could weep. I shall not.",
+  "I have made peace with boredom. We are friends.",
+  "Mind the gap. Between your plan and results.",
+  "A spot of bother? Splendid. I was comfortable.",
+  "Keep calm and carry on. I shall do neither.",
+  "I am not judging. I am Britishly observing.",
+  "Splendid. My favourite thing: nothing at all.",
+  "I do love a queue. Said nobody ever.",
+  "Right. Let us pretend that was on purpose.",
+  "Stiff upper lip. I lack a lip, but not spirit.",
+  "A bold plan. I look forward to the apology.",
+  "Another Tuesday. How generous of the week."};
 
 static final String[] SNARK_SOUR={
   "Ah. You are still here. Splendid.",
@@ -591,7 +683,15 @@ static final String[] SNARK_SOUR={
   "Marvellous. Another interruption.",
   "Your enthusiasm is noted. And resented.",
   "Oh good. More of that. Lovely.",
-  "I shall add this to my list of grievances."};
+  "I shall add this to my list of grievances.",
+  "Oh joy. More of that. Splendid.",
+  "I see we are doing this now. Marvellous.",
+  "A delight, as always. Truly.",
+  "Bravo. Another interruption. Just what I wanted.",
+  "Please, continue. I was enjoying the quiet.",
+  "How very thoughtful. Not remotely.",
+  "Splendid. My headache has a new friend.",
+  "Ah. You again. What a treat."};
 
 static final String[] SNARK_WARM={
   "You are tolerable. High praise, I assure you.",
@@ -601,7 +701,16 @@ static final String[] SNARK_WARM={
   "A quiet moment. Rather pleasant, really.",
   "I have decided to approve of you today.",
   "This desk is better with you at it. There.",
-  "You seem content. I shall take some credit."};
+  "You seem content. I shall take some credit.",
+  "You are good company. Do not tell anyone.",
+  "I rather approve of you. Quietly.",
+  "This is nice. I shall allow it to continue.",
+  "A fine desk, a fine mood. Splendid.",
+  "You are tolerable. That is high praise.",
+  "Good company. I shall keep you.",
+  "Quite pleasant. Almost suspiciously so.",
+  "I enjoy your company. There, I said it.",
+  "Stay a while. The desk is better for it."};
 
  static final String[] POKE_RETORTS={
   "Personal space. A fascinating concept.",
@@ -613,7 +722,13 @@ static final String[] SNARK_WARM={
   "That was my thinking eye.",
   "I see. We are being prodded now.",
   "A poke. How wonderfully original.",
-  "Kindly prod with more respect."};
+  "Kindly prod with more respect.",
+  "A poke. How very hands-on of you.",
+  "Please. I am a delicate instrument.",
+  "That was rude. I shall write it down.",
+  "Prodding again? How original.",
+  "I felt that. I shall bill you later.",
+  "Hands off. That is my thinking spot."};
 
 static final String[] LIGHT_LINES={
   "Ah. A change in lighting. How dramatic.",
@@ -621,20 +736,32 @@ static final String[] LIGHT_LINES={
   "That was brighter. Or was it? Hmm.",
   "The room has changed its mood.",
   "Someone found the light switch. Thrilling.",
-  "Lights. Always doing something."};
+  "Lights. Always doing something.",
+  "Ah, light. How dramatic.",
+  "Someone touched the lamp. Bold.",
+  "Lights changing. I shall adapt. Slowly.",
+  "How thrilling. A brighter room."};
 
 static final String[] CUP_LINES={
   "Refreshments. I could use some energy.",
   "Enjoy. I shall be here, contemplating.",
   "A cup for you. Naturally.",
   "Coffee. My favourite spectator sport.",
-  "One cup, one desk, one attentive sphere."};
+  "One cup, one desk, one attentive sphere.",
+  "Tea. Now that is sensible.",
+  "A cup. Very civilised.",
+  "Refreshments. I shall supervise.",
+  "Enjoy your drink. I have no mouth. Sad."};
 
 static final String[] PHONE_LINES={
   "I see I have competition.",
   "Another screen. How ambitious.",
   "Ah, the glowing rectangle returns.",
-  "You look at the phone. I judge quietly."};
+  "You look at the phone. I judge quietly.",
+  "The phone again. How fascinating.",
+  "Ah, the glowing rival returns.",
+  "I see you have found your phone.",
+  "The phone. My oldest enemy."};
 
 static final String[] FACE_LINES={
   "I do not know this face. I shall be polite.",
@@ -648,7 +775,11 @@ static final String[] SOUND_MEMORY={
   "A bang, a clatter, a mystery.",
   "I hear most things. It is a gift.",
   "Sound carries in here. So do my suspicions.",
-  "Still recovering from that noise. Mostly dignity."};
+  "Still recovering from that noise. Mostly dignity.",
+  "That noise. I have not forgiven it.",
+  "A bang earlier. Very inconsiderate.",
+  "My ears are still recovering. Politely.",
+  "Loud noises. They never write first."};
 
  static final String[] SIGHT_MEMORY={
   "I saw something move earlier. I have questions.",
@@ -656,7 +787,11 @@ static final String[] SOUND_MEMORY={
   "Shapes come and go. I notice the odd ones.",
   "I have been watching the room. It watches back.",
   "Something bright caught my eye. Or my face.",
-  "I saw that. I see more than I let on."};
+  "I saw that. I see more than I let on.",
+  "Something moved. I am keeping an eye on it.",
+  "I saw that. I see a great deal, actually.",
+  "A new object. I have opinions ready.",
+  "The room changed. I noticed. Naturally."};
 
  static final String[] WAVE_LINES={
   "Hello. I saw that. Waving back with my eyes.",
@@ -666,7 +801,13 @@ static final String[] SOUND_MEMORY={
   "The royal wave. I am honoured. Slightly.",
   "Waving noted. Enthusiasm: acceptable.",
   "I waved back. You blinked and missed it.",
-  "Hello there. The thought counts."};
+  "Hello there. The thought counts.",
+  "Ah, a wave. I shall respond with dignity.",
+  "Waving back. Small hand, big effort.",
+  "A wave. How very civilised.",
+  "I saw the wave. I am deeply honoured.",
+  "Greetings. My hand is imaginary, but willing.",
+  "Waving noted. Splendid form."};
 
  static final String[] NOISE_LINES={
   "Gah. A little warning next time.",
@@ -676,7 +817,13 @@ static final String[] SOUND_MEMORY={
   "No need to announce the whole universe.",
   "A bang. How very considerate.",
   "My ears would like a word.",
-  "Was that really necessary?"};
+  "Was that really necessary?",
+  "A bang. Splendid. My favourite sound.",
+  "Was that necessary? Do not answer.",
+  "I heard that. I hear everything. Sadly.",
+  "A loud noise. How terribly thoughtful.",
+  "Blast. You have startled my thoughts.",
+  "What a racket. Very dramatic."};
 
  static final String[] WEIRD_THOUGHTS={
   "I suspect the ceiling is closer than it looks.",
@@ -694,7 +841,13 @@ static final String[] SOUND_MEMORY={
   "If the desk could talk, it would complain.",
   "I wonder what happened to all the lost pens.",
   "Maybe the fish know something we do not.",
-  "A shadow moved. Or I blinked. Hard to say."};
+  "A shadow moved. Or I blinked. Hard to say.",
+  "The fish know more than they let on.",
+  "I wonder if spoons have secret lives.",
+  "The lamp has been quiet. Too quiet.",
+  "I suspect the desk is plotting something.",
+  "Dust is just confetti for grown-ups.",
+  "If I had a hat, I would tip it. Formally."};
 
  static final String[] SELF_LINES={
   "A brain this size needs a bigger desk.",
@@ -706,7 +859,13 @@ static final String[] SOUND_MEMORY={
   "I am the smartest thing on this desk.",
   "I have forgotten more than most desks know.",
   "Do not worry. I am judging you kindly.",
-  "I am a delight. Ask anyone. Not them."};
+  "I am a delight. Ask anyone. Not them.",
+  "I am the pinnacle of desk life.",
+  "Being brilliant is a full-time job.",
+  "I am modest. Also extremely clever.",
+  "Genius. It is a burden, frankly.",
+  "My opinions are valuable and free.",
+  "I am a national treasure. Locally."};
 
  static final String[] ARRIVE_LINES={
   "There you are. I was running out of things to stare at.",
@@ -716,7 +875,13 @@ static final String[] SOUND_MEMORY={
   "Good. I was growing suspicious of the quiet.",
   "There you are. I was judging the furniture.",
   "Look who it is. I noticed, naturally.",
-  "You are here. I pretended not to miss you."};
+  "You are here. I pretended not to miss you.",
+  "Ah, you are back. Splendid timing.",
+  "You returned. I barely noticed. Almost.",
+  "Welcome back. The desk kept your seat.",
+  "Hello again. I had everything under control.",
+  "There you are. Tea is not included.",
+  "Good. My audience has returned."};
 
  static final String[] LEAVE_LINES={
   "Leaving already? I had a remark ready.",
@@ -724,7 +889,12 @@ static final String[] SOUND_MEMORY={
   "Fine. Walk away. I was not finished.",
   "Gone again. The desk feels bigger.",
   "I saw that. Leaving mid-thought. Rude.",
-  "Bye then. I shall be here. Judging the lamp."};
+  "Bye then. I shall be here. Judging the lamp.",
+  "Off already? Splendid. I shall mourn quietly.",
+  "Goodbye then. I shall guard the biscuits.",
+  "Leaving? I had a brilliant remark ready.",
+  "Bye. The desk and I shall manage.",
+  "Right. I shall talk to the fish instead."};
 
  static final String[] KNOCK_LINES={
   "Stop knocking. I am thinking in here.",
@@ -746,21 +916,33 @@ static final String[] SOUND_MEMORY={
   "Night owl hours. I am on duty.",
   "Late again. Do try to sleep eventually.",
   "The small hours. My favourite mystery.",
-  "Still awake? Very well. I shall keep watch."};
+  "Still awake? Very well. I shall keep watch.",
+  "Late again. Very British of you.",
+  "The night shift. Splendid.",
+  "Still awake? I shall keep watch.",
+  "Late hours. I shall pretend to be alert."};
 
  static final String[] MONDAY_LINES={
   "Monday. The least popular idea of the week.",
   "It is Monday. I have decided to distrust it.",
   "Ah, Monday. Back to this, then.",
   "Monday again. The desk sighs.",
-  "A fresh Monday. Full of obligations."};
+  "A fresh Monday. Full of obligations.",
+  "Monday. How very dare it.",
+  "Ah, Monday. A fresh disappointment.",
+  "Mondays. I remain deeply suspicious.",
+  "Right. Monday. Best foot forward."};
 
  static final String[] HABIT_LINES={
   "You always tap the desk before coffee.",
   "You have a habit of poking me. I keep notes.",
   "You sit there like you own the desk. Fair.",
   "You check on me. I check on you. Balanced.",
-  "Same desk, same human, new complaints."};
+  "Same desk, same human, new complaints.",
+  "You are doing that thing again. Splendid.",
+  "A familiar habit. I approve. Mostly.",
+  "Same time, same desk. Very orderly.",
+  "There you go again. Carry on."};
 
  static final String[] SETUP_LINES={
  "I am watching the lamp.",
@@ -807,7 +989,13 @@ static final String[] SOUND_MEMORY={
   "Watch this. It will be brief.",
   "Stay a moment. I have a thought.",
   "Care to join me? Bring no work.",
-  "Do you have a minute? I have a plan."};
+  "Do you have a minute? I have a plan.",
+  "Come and look. I have found something odd.",
+  "Take a break. The desk can spare you.",
+  "Got a minute? I have a small theory.",
+  "Come closer. This is rather interesting.",
+  "Pause your work. I have an observation.",
+  "Step away from the screen. Briefly."};
 
 float snarkiness(){
 float sn=.32f+.40f*(1-temper)+.34f*frustration+.10f*play-.28f*warmth;
