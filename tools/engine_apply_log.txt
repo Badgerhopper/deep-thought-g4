@@ -1,18 +1,22 @@
-Traceback (most recent call last):
-  File "/home/runner/work/deep-thought-g4/deep-thought-g4/tools/engine_patch/apply.py", line 13, in <module>
-    exec(compile(m.read_text(),str(m),'exec'),ns)
-    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "tools/engine_patch/p11.py", line 1, in <module>
-    rep('''  if(goal==REST)return null;
-    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      String live=contextVoice(now);if(live!=null)return live;
-      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<45 lines>...
-     if(s!=null)return s;
-     ^^^^^^^^^^^^^^^^^^^^
-     }''')
-     ^^^^^
-  File "/home/runner/work/deep-thought-g4/deep-thought-g4/tools/engine_patch/apply.py", line 9, in rep
-    assert c==n,('anchor',key,c,n,old[:80])
-           ^^^^
-AssertionError: ('anchor', 'al', 0, 1, '  if(goal==REST)return null;\n  String live=contextVoice(now);if(live!=null)retur')
+PATCH_OK 70096 12888 8654 10360
+app/src/main/java/com/deepthought/g4/ArtificialLife.java:412: error: cannot find symbol
+  else{lastProject=id;lastProjectAt=now;life.put("alive24.used."+id,wall);record("Pursuing project — "+(id>=128?LivingStories.name(id):life.hobbyName(id)));}
+                                                                                                                ^
+  symbol:   variable LivingStories
+  location: class ArtificialLife
+app/src/main/java/com/deepthought/g4/ArtificialLife.java:836: error: cannot find symbol
+ boolean invite=known&&social&&play>.60f&&frustration<.22f&&goal!=WITHDRAW&&fatigue<.75f;
+                ^
+  symbol:   variable known
+  location: class ArtificialLife
+tests/com/deepthought/g4/PersonalityCoreRegression.java:75: error: cannot find symbol
+  ArtificialLife a=core(.5f,.5f,.5f,.5f);a.known=true;a.social=true;a.owner=true;a.goal=ArtificialLife.COMPANY;a.goalAge=20000;a.play=.85f;a.frustration=0;a.fatigue=.2f;
+                                          ^
+  symbol:   variable known
+  location: variable a of type ArtificialLife
+tests/com/deepthought/g4/PersonalityCoreRegression.java:81: error: cannot find symbol
+  for(ArtificialLife e:new ArtificialLife[]{quiet,busy}){e.goalAge=20000;e.known=true;e.nextSetupAt=900000;e.goal=ArtificialLife.COMPANY;e.life.memory.setProperty("alive26.pending","I will get back to nonsense when things settle.");e.life.put("alive26.pendingAt",15000);}
+                                                                          ^
+  symbol:   variable known
+  location: variable e of type ArtificialLife
+4 errors
