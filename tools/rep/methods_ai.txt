@@ -1,0 +1,47 @@
+198: [32]  String callbackVoice(long now){
+223: [92]   String s=pickVoice(FISH_WHISPER,"fishw");if(s!=null){fishViewAt=now;return s;}return null;
+225: [31]  String contextVoice(long now){
+230: [29]   return pickVoice(pool,key);
+239: [187]   life.memory.setProperty("alive25.lastRemark",line);rememberSaid(line);caption=line;captionAt=now;bitLook=now;holdStage(now,captionAt+12500);record("Paid off a two-part 
+242: [107]   String line=pickVoice(NOISE_LINES,"rnoise");if(line==null)line="What was that? I have delicate sensors.";
+243: [296]   event=NONE;eventDue=-1;lastReactAt=now;life.memory.setProperty("alive25.lastRemark",line);rememberSaid(line);caption=line;captionAt=now;bitLook=now;startleAt=now;holdSt
+304: [105]     projectMutterNext=now+45000+fixRng.nextInt(30000);String m=pickVoice(PROJECT_MUTTER_LINES,"pmutter");
+305: [246]     if(m!=null){life.memory.setProperty("alive25.lastRemark",m);rememberSaid(m);caption=m;captionAt=now;bitLook=now;holdStage(now,captionAt+12500);record("Muttered over a
+483: [25]  static final int SAID=8;
+485: [99]   for(int i=0;i<SAID;i++)if(text.equals(life.memory.getProperty("alive26.said."+i,"")))return true;
+488: [32]  void rememberSaid(String text){
+489: [120]   for(int i=SAID-1;i>0;i--)life.memory.setProperty("alive26.said."+i,life.memory.getProperty("alive26.said."+(i-1),""));
+492: [44]  String pickVoice(String[] pool,String key){
+508: [29]  String innerVoice(long now){
+529: [29] String extra=quirkVoice(now);
+532: [50]    case REST:return pickVoice(VOICE_REST,"qrest");
+533: [59]    case EXPLORE:return pickVoice(VOICE_EXPLORE,"qexplore");
+534: [56]    case CREATE:return pickVoice(VOICE_CREATE,"qcreate");
+535: [50]    case PLAY:return pickVoice(VOICE_PLAY,"qplay");
+536: [50]    case CARE:return pickVoice(VOICE_CARE,"qcare");
+537: [62]    case WITHDRAW:return pickVoice(VOICE_WITHDRAW,"qwithdraw");
+538: [59]    case REFLECT:return pickVoice(VOICE_REFLECT,"qreflect");
+539: [54]    default:return pickVoice(VOICE_COMPANY,"qcompany");
+542: [82] // V26.4: a slow temper, dry snark and one odd preoccupation per day give the same
+544: [247] static final String[] BIT_NAMES={"Lamp watch","Spoon suspicion","Left corner loyalty","Fish conspiracy","Chair opinions","Ceiling grievance","Rule of threes","Secret door
+545: [30] static final String[][] BITS={
+561: [33] static final String[] SNARK_DRY={
+582: [34] static final String[] SNARK_SOUR={
+596: [34] static final String[] SNARK_WARM={
+804: [37]  static final String[] INVITE_LINES={
+812: [19] float snarkiness(){
+820: [45] if(bit>=0&&bit<BITS.length&&bitDay==d)return;
+822: [76] int pick=(int)((h>>>1)%BITS.length);if(pick==prev)pick=(pick+1)%BITS.length;
+828: [29]  String quirkVoice(long now){
+830: [57]  String live=contextVoice(now);if(live!=null)return live;
+837: [23]  float sn=snarkiness();
+851: [119]   if(soundFresh&&(!sightFresh||quirk.nextBoolean())){String ns=pickVoice(SOUND_MEMORY,"rsound");if(ns!=null)return ns;}
+852: [83]   if(sightFresh){String ns=pickVoice(SIGHT_MEMORY,"rsight");if(ns!=null)return ns;}
+856: [104]  if(intent==1){live=unfinishedVoice(now);if(live!=null)return live;live=callbackVoice(now);return live;}
+857: [66]  if(intent==4){live=pickVoice(INVITE_LINES,"invite");return live;}
+863: [108]  String s=pickVoice(sour?SNARK_SOUR:warm?SNARK_WARM:SNARK_DRY,sour?"snarksour":warm?"snarkwarm":"snarkdry");
+868: [41]  String s=pickVoice(BITS[bit],"bit"+bit);
+873: [44]  String s=pickVoice(WEIRD_THOUGHTS,"weird");
+877: [39]  String s=pickVoice(SELF_LINES,"self");
+885: [101]     case WAVE:spoken=pickVoice(WAVE_LINES,"rwave");if(spoken==null)spoken="Hello! I saw
+...[cut]
