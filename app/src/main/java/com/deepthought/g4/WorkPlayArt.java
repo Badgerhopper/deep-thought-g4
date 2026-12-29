@@ -13,4 +13,10 @@ final class WorkPlayArt {
   }
 
  }
+ void waveBack(Canvas c,float w,float h,long now,long lastWave,long helloAt,LittleWorldArt hands){
+  long at=Math.max(lastWave,helloAt);if(at<0)return;float age=(now-at)/1000f;if(age<.12f||age>2.8f)return;
+  float f=LittleWorld.ease((age-.12f)/.30f)*LittleWorld.ease((2.8f-age)/.55f);if(f<=0)return;
+  hands.opacity=1;float swing=(float)Math.sin(age*10f);float x=w*.66f+h*.040f*swing*f,y=h*(.66f-.115f*f+.012f*f*(float)Math.cos(age*20f));
+  hands.dot(c,x,y,h*.044f*f);hands.p.setAlpha(255);hands.p.setShader(null);hands.p.setStyle(Paint.Style.FILL);
+ }
 }

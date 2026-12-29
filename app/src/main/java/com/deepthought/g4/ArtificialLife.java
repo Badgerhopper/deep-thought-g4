@@ -611,7 +611,7 @@ static final String[] SOUND_MEMORY={
  static final String[] WAVE_LINES={
   "Hello. I saw that. Waving back with my eyes.",
   "Ah, a wave. Friendly. Suspiciously friendly.",
-  "I see you. My imaginary hand is waving.",
+  "I see you. Small dot hand, waving back.",
   "Greetings, human. You have my attention.",
   "The royal wave. I am honoured. Slightly.",
   "Waving noted. Enthusiasm: acceptable.",
