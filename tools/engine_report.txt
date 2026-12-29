@@ -1,72 +1,63 @@
-=== AI ===
-34:  static final String[] VOICE_COMPANY={
-46:  static final String[] VOICE_REST={
-56:  static final String[] VOICE_EXPLORE={
-66:  static final String[] VOICE_CREATE={
-76:  static final String[] VOICE_PLAY={
-85:  static final String[] VOICE_CARE={
-94:  static final String[] VOICE_WITHDRAW={
-104:  static final String[] VOICE_REFLECT={
-114:  long last=-1,goalAge,lastChoice,nextRemark,captionAt=-1,eventAt=-1,lastOwner=-1,lastContact=-1,lastSound=-1,startleAt=-1,lastProjectAt,activeStart,activeCompleted,active
-119:  String caption="",why="Settling into the desk";
-173:  void pause(){poseFree=false;playVisible=0;wasOwner=false;ownerSeenFrom=-1;last=-1;captionAt=-1;caption="";event=NONE;eventDue=-1;lastReactAt=-10000;ticAt=-1;fixAt=-1;sou
-198:  String callbackVoice(long now){
-212:   if(n==0)return null;int roll=quirk.nextInt(n);for(int i=0;i<n;i++){String s=c[(roll+i)%n];if(s!=null&&!saidRecently(s))return s;}return null;
-214:  String unfinishedVoice(long now){
-218:   for(int i=0;i<4;i++){String s=UNFINISHED_LINES[quirk.nextInt(UNFINISHED_LINES.length)];if(!saidRecently(s)){life.memory.setProperty("alive26.unfinished","");life.put("a
-220:  String fishVoice(long now){
-223:   String s=pickVoice(FISH_WHISPER,"fishw");if(s!=null){fishViewAt=now;return s;}return null;
-225:  String contextVoice(long now){
-228:   if(hr>=22||hr<5){pool=LATE_LINES;key="late";}else if(dow==Calendar.MONDAY){pool=MONDAY_LINES;key="monday";}else if(fixRng.nextInt(100)<14){pool=HABIT_LINES;key="habit";
-230:   return pickVoice(pool,key);
-235:   if(captionAt>=0&&now-captionAt<11500)return;if(beatActive(now))return;
-237:   int idx=setupIndex;setupIndex=-1;payoffAt=-1;String line=PAYOFF_LINES[idx%PAYOFF_LINES.length];
-238:   if(line.equals(life.memory.getProperty("alive25.lastRemark",""))||saidRecently(line))return;
-239:   life.memory.setProperty("alive25.lastRemark",line);rememberSaid(line);caption=line;captionAt=now;bitLook=now;holdStage(now,captionAt+12500);record("Paid off a two-part 
-242:   String line=pickVoice(NOISE_LINES,"rnoise");if(line==null)line="What was that? I have delicate sensors.";
-243:   event=NONE;eventDue=-1;lastReactAt=now;life.memory.setProperty("alive25.lastRemark",line);rememberSaid(line);caption=line;captionAt=now;bitLook=now;startleAt=now;holdSt
-257:   if(!eligible){captionAt=-1;blocked="Quiet, hidden, or unfamiliar";poseFree=false;if((!visible||quiet)&&goal==PLAY&&phase<3&&action==0){goal=COMPANY;goalAge=0;phase=0;pl
-293:   if(level<=0&&!feedingDue){goal=COMPANY;issued=true;captionAt=-1;return;}
-303:    if(action>=19&&action<=27&&now-activeStart>=9000&&(projectMutterNext<0||now>=projectMutterNext)&&(captionAt<0||now-captionAt>=12000)){
-304:     projectMutterNext=now+45000+fixRng.nextInt(30000);String m=pickVoice(PROJECT_MUTTER_LINES,"pmutter");
-305:     if(m!=null){life.memory.setProperty("alive25.lastRemark",m);rememberSaid(m);caption=m;captionAt=now;bitLook=now;holdStage(now,captionAt+12500);record("Muttered over a
-432:   long hold=0;if(captionAt>=0&&now-captionAt<12000)hold=captionAt+12500;
+AI lines=1044 Main lines=349
+FILES AquariumFamily.java:aquarium | AquariumLife.java:aquarium | AquariumOptics.java:aquarium | AquariumPlay.java:aquarium | AquariumPreview.java:aquarium | ArtificialLife.java:aquarium | MainActivity.java:aquarium | WorldArt.java:aquarium
+=== MAIN RENDER HITS ===
+168:  Paint p=new Paint(3);final OfficeLife life=new OfficeLife();LifeEngine brain=new LifeEngine(SystemClock.uptimeMillis(),new java.util.Random(),getPreferences(0).getString("life17",""));final ArtificialLife director=new ArtificialLife(brain,SystemClock.uptimeMillis());final PresenceMotion presence=ne
+=== AI 478-535 ===
+478:   long da=life.num("alive26.didAt",0);if(da<=0)return false;
+479:   long dw=life.num("alive26.didWall",0);
+480:   if(dw>0&&wallClock>0)return wallClock>=dw&&wallClock-dw<window;
+481:   return now>=da&&now-da<window;
+482:  }
+483:  static final int SAID=8;
 484:  boolean saidRecently(String text){
+485:   for(int i=0;i<SAID;i++)if(text.equals(life.memory.getProperty("alive26.said."+i,"")))return true;
+486:   return false;
+487:  }
+488:  void rememberSaid(String text){
+489:   for(int i=SAID-1;i>0;i--)life.memory.setProperty("alive26.said."+i,life.memory.getProperty("alive26.said."+(i-1),""));
+490:   life.memory.setProperty("alive26.said.0",text);
+491:  }
 492:  String pickVoice(String[] pool,String key){
+493:   long mask=life.num("alive26.mask."+key,0),all=(1L<<pool.length)-1;
+494:   int prev=(int)life.num("alive26.last."+key,-1);
+495:   for(int attempt=0;attempt<8;attempt++){
+496:    if((mask&all)==all)mask=0;
+497:    int count=0;for(int i=0;i<pool.length;i++)if((mask&(1L<<i))==0&&i!=prev)count++;
+498:    if(count==0){mask=0;count=pool.length-1;}
+499:    if(count<=0)return null;
+500:    int roll=life.rng.nextInt(count),chosen=0;
+501:    for(int i=0;i<pool.length;i++)if((mask&(1L<<i))==0&&i!=prev&&roll--==0){chosen=i;break;}
+502:    String text=pool[chosen];mask|=1L<<chosen;prev=chosen;
 503:    if(!saidRecently(text)){life.put("alive26.mask."+key,mask);life.put("alive26.last."+key,prev);return text;}
+504:   }
+505:   return null;
+506:  }
+507:  /** A quiet thought that follows from what he is doing, remembers, or left unfinished. */
+508:  String innerVoice(long now){
+509:   if(goalAge<6000)return null;
+510:   String pending=life.memory.getProperty("alive26.pending","");
+511:   long pa=life.num("alive26.pendingAt",0);
+512:   if(!pending.isEmpty()){
+513:    if(pa<=0||now<pa||now-pa>=25*LifeEngine.MIN)life.memory.setProperty("alive26.pending","");
+514:    else{
+515:     life.memory.setProperty("alive26.pending","");
 516:     if(!saidRecently(pending)&&!pending.equals(life.memory.getProperty("alive25.lastRemark","")))return pending;
+517:    }
+518:   }
+519:   String did=life.memory.getProperty("alive26.did","");
+520:   if(!did.isEmpty()&&didFresh(now,45*LifeEngine.MIN)&&life.num("alive26.didTold",-1)!=didStamp()){
+521:    life.put("alive26.didTold",didStamp());
+522:    String done=life.rng.nextBoolean()?"Earlier I "+did+".":"I "+did+" earlier.";
 523:    if(!saidRecently(done)&&!done.equals(life.memory.getProperty("alive25.lastRemark","")))return done;
+524:   }
+525:   if(goal==EXPLORE&&life.rng.nextInt(3)==0){
+526:    String line="Still wondering about "+CORNER_NAMES[corner]+".";
 527:    if(!saidRecently(line))return line;
+528:   }
 529: String extra=quirkVoice(now);
+530: if(extra!=null)return extra;
+531:   switch(goal){
 532:    case REST:return pickVoice(VOICE_REST,"qrest");
 533:    case EXPLORE:return pickVoice(VOICE_EXPLORE,"qexplore");
 534:    case CREATE:return pickVoice(VOICE_CREATE,"qcreate");
 535:    case PLAY:return pickVoice(VOICE_PLAY,"qplay");
-536:    case C
-...[cut]
-
-=== MAIN ===
-6:  void interactionMenu(){String[] labels={"Character sounds","Tiny vibrations","Occasional offline spoken lines","Tilt depth and handling reactions","Automatic aquarium visits","Wave awarenes
-34:   if(!face.character.active()&&!face.personality.sleeping(now)&&!face.personality.speaking(now)&&face.quirk==0&&face.reaction<0&&face.fingers==0&&face.aquarium.started<0&&face.rhythm==null&&
-36:  void answerWave(long stamp,int gen,int angle,int side){long now=SystemClock.uptimeMillis();if(!active||gen!=generation||angle!=rotation||now-stamp>1200||face==null||!(identity.equals("Owner
-45:  void answerShow(int kind,int gen,int angle,long stamp){long now=SystemClock.uptimeMillis();if(!active||gen!=generation||angle!=rotation||now-stamp>1500||face==null||!(identity.equals("Owner
-67:    face.stopWorld();face.cancelSurprise();face.touchPlay.cancel();face.hobbyLayer.cancel();face.aquarium.lastTick=-1;face.aquarium.flush(face.brain);face.quirk=face.autonomousScene=0;face.re
-70:    face.last=now;face.frameSample=0;face.frameIntervalMs=0;face.framePacer.reset();face.brain.next=now+30000;face.brain.nextHobby=now+45000;face.character.next=now+18000;face.nextRetreat=now
-98:  protected void onPause(){if(face!=null){face.stopFrames();face.stopWorld();face.touchPlay.cancel();face.littleWorld.beat.clear();face.aquarium.lastTick=-1;face.cancelSurprise();face.autonom
-107:  void menu(){face.stopWorld();android.widget.LinearLayout root=new android.widget.LinearLayout(this);root.setOrientation(1);root.setPadding(16,12,16,12);android.widget.HorizontalScrollView h
-108:  void aquariumRoutine(){LifeEngine life=face.brain;boolean on=life.num("aquarium.feedingEnabled",1)!=0;new AlertDialog.Builder(this).setTitle("Aquarium routine").setMessage("Casual visits: f
-111:  void lifeJournal(){LifeEngine b=face.brain;new AlertDialog.Builder(this).setTitle("Life journal").setMessage(versionLabel()+" · companion and camera health\n"+face.presence.summary(SystemCl
-119:  void studio(){String[] names={"Clean glass","Knock on glass","Thought","Fly","Snow","Coffee","Sleep","Glitch","Bubbles","Peek","Camera hide-and-peek","Pretend out of energy","Cookie","Flash
-155:  final AquariumLife aquarium=new AquariumLife(SystemClock.uptimeMillis(),new java.util.Random());final TouchPlay touchPlay=new TouchPlay();final WorldArt worldArt=new WorldArt();RhythmPlay r
-156:  boolean idleForInput(long now){return !nightSleeping&&!character.active()&&!personality.sleeping(now)&&!personality.speaking(now)&&now-smallStart>=15000&&game==0&&quirk==0&&reaction<0&&surp
-157:  void stopWorld(){character.cancel();brain.put("alive26.beatUntil",0);personality.interrupt();habitat.cancel();stories.cancel("Interrupted; saved props remain");workPlay.cancel();faceExpress
-158:  void queueAquariumPreview(int id){startTank(id==AquariumPreview.FEED);aquarium.requestPreview(id,SystemClock.uptimeMillis());brain.memory.setProperty("aquarium.preview.last",aquarium.studio
-159:  void startTank(boolean preview){stopWorld();cancelSurprise();quirk=0;autonomousScene=0;reaction=-1;retreatStart=-1;hobbyLayer.cancel();aquarium.start(brain,SystemClock.uptimeMillis(),System
-168:  Paint p=new Paint(3);final OfficeLife life=new OfficeLife();LifeEngine brain=new LifeEngine(SystemClock.uptimeMillis(),new java.util.Random(),getPreferences(0).getString("life17",""));final
-170:  boolean directorRunning(){int id=director.action;return id==ArtificialLife.FEED||id==ArtificialLife.VISIT?aquarium.started>=0:id>=128?stories.id==id:id>=101?surpriseId==id:quirk==id&&autono
-173:   if(id==ArtificialLife.FEED||id==ArtificialLife.VISIT){aquarium.start(brain,now,wall,false,false);}
-182:   boolean asleep=rest.update(now,wallTime,getPreferences(0).getBoolean("rest23",true),present,enrolling||debug||game!=0||timerEnd>now||aquarium.manual&&aquarium.started>=0);
-186:  character.observe(known,stranger,now,personalityVisible&&homeMode);if(character.tick(brain,now,active&&hasWindowFocus()&&!menuOpen,quiet&&!character.preview||!homeMode&&!character.preview||
-187:  littleWorld.habitatMode=homeMode;if(!living)habitat.observe(brain,now,known,homeMode&&!habitat.preview&&!stories.preview&&active&&hasWindowFocus()&&!menuOpen&&!quiet&&!enrolling&&game==0,st
-188
-...[cut]
