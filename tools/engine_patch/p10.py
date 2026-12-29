@@ -2,14 +2,12 @@ rep(''' static final String[] UNFINISHED_LINES={
   "I still owe that project some attention.",
   "That unfinished project is still in my head.",
   "I should return to that project. Eventually.",
-  "That project is not going to finish itself.",
-};
+  "That project is not going to finish itself."};
 ''',''' static final String[] UNFINISHED_LINES={
   "I still owe that project some attention.",
   "That unfinished project is still in my head.",
   "I should return to that project. Eventually.",
-  "That project is not going to finish itself.",
-};
+  "That project is not going to finish itself."};
  static final String[] INVITE_LINES={
   "Come look at this. It is worth your time.",
   "Take a small break. I have an idea.",
