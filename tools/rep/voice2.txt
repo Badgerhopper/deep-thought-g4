@@ -1,0 +1,35 @@
+81:   "A little nonsense improves the desk.",
+82:   "I am being extremely dignified. Mostly.",
+83:   "You saw nothing. I was never here."};
+84: 
+85:  static final String[] VOICE_CARE={
+86:   "Someone must keep an eye on the fish.",
+87:   "The tank is the calmest part of this desk.",
+88:   "Fish inspection. A serious duty.",
+89:   "They seem content. I shall make a note.",
+90:   "A brief visit to the fish. For morale.",
+91:   "The fish are up to something. Or nothing.",
+92:   "Tank check. All accounted for."};
+93: 
+94:  static final String[] VOICE_WITHDRAW={
+95:   "A little quiet. Then I shall be good company.",
+96:   "I need a small moment to myself.",
+97:   "Giving myself some space. Nothing personal.",
+98:   "Taking a brief mental step back.",
+99:   "Peace and quiet. Lovely.",
+100:   "Do excuse me. I am sulking with dignity.",
+101:   "Excuse me. I am taking a small sulk.",
+102:   "I shall be pleasant again shortly."};
+103: 
+104:  static final String[] VOICE_REFLECT={
+105:   "Just thinking. No conclusions yet.",
+106:   "It is a big dark room out there.",
+107:   "I like this corner of it.",
+108:   "Nothing urgent. That is rather nice.",
+109:   "Contemplating the nature of desks.",
+110:   "A quiet mind is a rare luxury.",
+111:   "I have been considering the ceiling.",
+112:   "Thinking. It is what I do best."};
+113: 
+114:  long last=-1,goalAge,lastChoice,nextRemark,captionAt=-1,eventAt=-1,lastOwner=-1,lastContact=-1,lastSound=-1,startleAt=-1,lastProjectAt,activeStart,activeCompleted,activeFeeds;
+115:  long laughAt=-1,lastNotice=-1,lastWave=-1,helloAt=-1,missAt=-1,nextActionCheck,didAt=-1,pendingAt=-1,returnGap,wallClock;

@@ -1,0 +1,28 @@
+34:   if(!face.character.active()&&!face.personality.sleeping(now)&&!face.personality.speaking(now)&&face.quirk==0&&face.reaction<0&&face.fingers==0&&face.aquarium.started<0&
+36:  void answerWave(long stamp,int gen,int angle,int side){long now=SystemClock.uptimeMillis();if(!active||gen!=generation||angle!=rotation||now-stamp>1200||face==null||!(id
+45:  void answerShow(int kind,int gen,int angle,long stamp){long now=SystemClock.uptimeMillis();if(!active||gen!=generation||angle!=rotation||now-stamp>1500||face==null||!(id
+67:    face.stopWorld();face.cancelSurprise();face.touchPlay.cancel();face.hobbyLayer.cancel();face.aquarium.lastTick=-1;face.aquarium.flush(face.brain);face.quirk=face.auton
+70:    face.last=now;face.frameSample=0;face.frameIntervalMs=0;face.framePacer.reset();face.brain.next=now+30000;face.brain.nextHobby=now+45000;face.character.next=now+18000;
+98:  protected void onPause(){if(face!=null){face.stopFrames();face.stopWorld();face.touchPlay.cancel();face.littleWorld.beat.clear();face.aquarium.lastTick=-1;face.cancelSur
+108:  void aquariumRoutine(){LifeEngine life=face.brain;boolean on=life.num("aquarium.feedingEnabled",1)!=0;new AlertDialog.Builder(this).setTitle("Aquarium routine").setMessa
+111:  void lifeJournal(){LifeEngine b=face.brain;new AlertDialog.Builder(this).setTitle("Life journal").setMessage(versionLabel()+" · companion and camera health\n"+face.prese
+152:  final LittleWorld littleWorld=new LittleWorld(SystemClock.uptimeMillis(),new java.util.Random());final LittleWorldArt littleArt=new LittleWorldArt();
+155:  final AquariumLife aquarium=new AquariumLife(SystemClock.uptimeMillis(),new java.util.Random());final TouchPlay touchPlay=new TouchPlay();final WorldArt worldArt=new Wor
+156:  boolean idleForInput(long now){return !nightSleeping&&!character.active()&&!personality.sleeping(now)&&!personality.speaking(now)&&now-smallStart>=15000&&game==0&&quirk=
+157:  void stopWorld(){character.cancel();brain.put("alive26.beatUntil",0);personality.interrupt();habitat.cancel();stories.cancel("Interrupted; saved props remain");workPlay.
+158:  void queueAquariumPreview(int id){startTank(id==AquariumPreview.FEED);aquarium.requestPreview(id,SystemClock.uptimeMillis());brain.memory.setProperty("aquarium.preview.l
+159:  void startTank(boolean preview){stopWorld();cancelSurprise();quirk=0;autonomousScene=0;reaction=-1;retreatStart=-1;hobbyLayer.cancel();aquarium.start(brain,SystemClock.u
+170:  boolean directorRunning(){int id=director.action;return id==ArtificialLife.FEED||id==ArtificialLife.VISIT?aquarium.started>=0:id>=128?stories.id==id:id>=101?surpriseId==
+173:   if(id==ArtificialLife.FEED||id==ArtificialLife.VISIT){aquarium.start(brain,now,wall,false,false);}
+182:   boolean asleep=rest.update(now,wallTime,getPreferences(0).getBoolean("rest23",true),present,enrolling||debug||game!=0||timerEnd>now||aquarium.manual&&aquarium.started>=
+186:  character.observe(known,stranger,now,personalityVisible&&homeMode);if(character.tick(brain,now,active&&hasWindowFocus()&&!menuOpen,quiet&&!character.preview||!homeMode&&
+187:  littleWorld.habitatMode=homeMode;if(!living)habitat.observe(brain,now,known,homeMode&&!habitat.preview&&!stories.preview&&active&&hasWindowFocus()&&!menuOpen&&!quiet&&!e
+188:  if(habitat.tick(brain,now,wallTime,active&&hasWindowFocus()&&!menuOpen,quiet&&!habitat.preview||!homeMode&&!habitat.preview||enrolling||game!=0||stranger||aquarium.start
+190:  workPlay.tick(brain,now,wallTime,active&&hasWindowFocus()&&!menuOpen,quiet&&!workPlay.preview||enrolling||game!=0||stranger||aquarium.started>=0||rhythm!=null||faceExpre
+191:  if(stories.tick(brain,now,wallTime,active&&hasWindowFocus()&&!menuOpen,quiet&&!stories.preview||enrolling||game!=0||stranger||aquarium.started>=0||rhythm!=null||faceExpr
+193:  littleWorld.observeOwner(known,now);littleWorld.beat.sample(sound.sampledAt,sound.level,sound.baseline,active&&!quiet&&!menuOpen&&sound.running&&now>feedback.suppressUnt
+198:    if(feedCheck<0||now-feedCheck>=1000){feedCheck=now;feedDue=aquarium.canFeed(brain,wallTime);}
+204:    if(personalityVisible&&aquarium.started<0&&director.captionAt>=0&&lastSpoken24!=director.captionAt&&!director.caption(now).isEmpty()){lastSpoken24=director.captionAt;f
+208:    if(director.dirty&&now-saveLife>=12000){director.save();saveLife=now;aquarium.flush(brain);getPreferences(0).edit().putString("life17",brain.save()).apply();}
+210:    if(lightRemark!=null)environmentRemark=lightRemark;String routine=brain.routineRemark(wallTime,
+...[cut]
