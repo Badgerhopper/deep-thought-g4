@@ -12,7 +12,7 @@ final class AquariumFamily {
   if(elapsed<=0||elapsed>2000)return;long day=life.localDay(wall);
   long lastDay=life.num("aquarium.family.lastDay",-1);if(day<lastDay)return;
   if(life.num("aquarium.family.day",-1)!=day){life.put("aquarium.family.day",day);life.put("aquarium.family.dayMs",0);life.put("aquarium.family.dayCount",0);}
-  long active=life.num("aquarium.family.dayMs",0)+elapsed;int count=(int)life.num("aquarium.family.dayCount",0),before=stage(life);
+  long active=life.num("aquarium.family.dayMs",0)+elapsed;int count=lastDay==day?(int)life.num("aquarium.family.dayCount",0):0,before=stage(life);
   while(active>=DAY_MS&&count<MAX_PER_DAY){active-=DAY_MS;count++;life.put("aquarium.family.days",life.num("aquarium.family.days",0)+1);}
   life.put("aquarium.family.dayMs",active);life.put("aquarium.family.dayCount",count);if(count>0)life.put("aquarium.family.lastDay",day);
   int after=stage(life);
