@@ -593,7 +593,7 @@ check(h.tone()==1,"a playful need keeps the playful tone");
   }
   check(affects.size()>=4&&changes>4&&changes<350,"multiple persistent affective states, not a rapid playlist: "+affects+", "+changes);
   check(feeds==2&&visits>=1&&visits<=9&&props==0&&play>=4,"care, no default props, meaningful eye-only play: "+feeds+"/"+visits+"/"+props+"/"+play);
-  l.put("aquarium.family.days",68);a.goal=ArtificialLife.COMPANY;a.tankOn=true;
+  l.put("aquarium.family.timeline",AquariumFamily.TIMELINE);l.put("aquarium.family.days",33);a.goal=ArtificialLife.COMPANY;a.tankOn=true;
   check(a.familyThought().contains("Two little angelfish")&&a.familyThought()==null,"real family milestones mentioned once");
   for(int i=0;i<36;i++)a.rememberSaid("line "+i);
   check(a.saidRecently("line 0")&&a.saidRecently("line 35"),"longer persistent anti-repetition memory");

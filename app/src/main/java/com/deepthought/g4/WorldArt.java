@@ -34,7 +34,7 @@ final class WorldArt {
  }
  void young(Canvas c,float w,float h,AquariumLife tank,float t,float fade){
   if(tank.familyStage<5)return;float size=h*AquariumFamily.juvenileSize(tank.familyDays,tank.familyStage);
-  float grown=Math.max(0,Math.min(1,(size/h-.007f)/.039f));
+  float grown=AquariumFamily.growth(tank.familyDays);
   for(int i=0;i<2;i++){float phase=t*.23f+i*2,base=.20f+.30f*grown,range=.035f+.215f*grown;
    liveFish(c,w*(base+range*(float)Math.sin(phase)),h*(.63f+.05f*(float)Math.sin(t*.3f+i)),size,(float)Math.cos(phase),i,t,fade);
   }

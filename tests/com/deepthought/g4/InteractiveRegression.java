@@ -32,8 +32,8 @@ public final class InteractiveRegression {
  static long at(int offset,int hour,int minute){java.util.Calendar c=java.util.Calendar.getInstance();c.clear();c.set(2026,java.util.Calendar.DECEMBER,21+offset,hour,minute);return c.getTimeInMillis();}
  static void familyChecks(){
   LifeEngine family=new LifeEngine(0,new Random(1),"");AquariumFamily.observe(family,at(0,9,0),100000000);check(AquariumFamily.stage(family)==0,"offline gap cannot advance family");
-  int[] days={0,20,45,60,63,68,90,120};
-  for(int day=0;day<150;day++){
+  int[] days={0,7,15,25,28,33,50,75};
+  for(int day=0;day<90;day++){
    long wall=at(day,9,0);
    family.put("aquarium.family.day",family.localDay(wall));family.put("aquarium.family.dayMs",AquariumFamily.DAY_MS-250);
    AquariumFamily.observe(family,wall,250);
@@ -43,24 +43,33 @@ public final class InteractiveRegression {
    int expected=0;for(int i=1;i<days.length;i++)if(day+1>=days[i])expected=i;
    family=new LifeEngine(0,new Random(1),family.save());check(AquariumFamily.stage(family)==expected,"stage timing survives restart");
   }
-  check(AquariumFamily.stage(family)==7,"bounded grown family");AquariumFamily.observe(family,at(0,9,0),250);check(AquariumFamily.days(family)==150,"clock rollback cannot fast forward family");
-  int[] fast={0,5,18,36,39,44,66,96};
-  for(int old=0;old<150;old++){
-   LifeEngine prior=new LifeEngine(0,new Random(2),"");prior.put("aquarium.family.days",old);prior.put("aquarium.family.dayCount",2);
-   int expected=0;for(int i=1;i<fast.length;i++)if(old>=fast[i])expected=i;
-   check(AquariumFamily.stage(prior)==expected,"V31 upgrade preserves visible family stage");
-   long migrated=AquariumFamily.days(prior);prior=new LifeEngine(0,new Random(2),prior.save());check(AquariumFamily.days(prior)==migrated,"upgrade is idempotent");
+  check(AquariumFamily.stage(family)==7&&AquariumFamily.growth(AquariumFamily.days(family))==1,"bounded grown family");AquariumFamily.observe(family,at(0,9,0),250);check(AquariumFamily.days(family)==90,"clock rollback cannot fast forward family");
+  int[] fast={0,5,18,36,39,44,66,96},slow={0,20,45,60,63,68,90,120};
+  for(int version=0;version<3;version++)for(int old=0;old<160;old++){
+   LifeEngine prior=new LifeEngine(0,new Random(2),"");prior.put("aquarium.family.days",old);
+   if(version==1)prior.put("aquarium.family.dayCount",2);if(version==2)prior.put("aquarium.family.timeline",2);
+   int[] previous=version==1?fast:slow;int expected=0;for(int i=1;i<previous.length;i++)if(old>=previous[i])expected=i;
+   check(AquariumFamily.stage(prior)==expected,"each older timeline preserves visible family stage");
+   long migrated=AquariumFamily.days(prior);
+   if(expected>=5){float oldGrowth=Math.min(1,(old-previous[5])/(float)(version==1?75:82));check(AquariumFamily.growth(migrated)+.00001f>=oldGrowth,"juvenile appearance does not shrink on upgrade");}
+   prior=new LifeEngine(0,new Random(2),prior.save());check(AquariumFamily.days(prior)==migrated,"upgrade is idempotent");
   }
-  LifeEngine legacy=new LifeEngine(0,new Random(2),"");legacy.put("aquarium.family.days",60);check(AquariumFamily.days(legacy)==60&&AquariumFamily.stage(legacy)==3,"original slow timeline unchanged");
-  LifeEngine sameDay=new LifeEngine(0,new Random(2),"");long w=at(0,9,0);sameDay.put("aquarium.family.day",sameDay.localDay(w));sameDay.put("aquarium.family.lastDay",sameDay.localDay(w));sameDay.put("aquarium.family.dayCount",2);sameDay.put("aquarium.family.days",44);AquariumFamily.observe(sameDay,w,250);check(AquariumFamily.days(sameDay)==68,"upgrade cannot grant duplicate day");
-  LifeEngine batched=new LifeEngine(0,new Random(2),"");AquariumLife tank=new AquariumLife(0,new Random(3));
-  batched.put("aquarium.family.day",batched.localDay(w));batched.put("aquarium.family.dayMs",AquariumFamily.DAY_MS-950);batched.put("aquarium.family.days",67);
+  LifeEngine sameDay=new LifeEngine(0,new Random(2),"");long w=at(0,9,0);sameDay.put("aquarium.family.day",sameDay.localDay(w));sameDay.put("aquarium.family.lastDay",sameDay.localDay(w));sameDay.put("aquarium.family.dayCount",2);sameDay.put("aquarium.family.days",44);AquariumFamily.observe(sameDay,w,250);check(AquariumFamily.days(sameDay)==33,"upgrade cannot grant duplicate day");
+  LifeEngine batched=new LifeEngine(0,new Random(2),"");AquariumLife tank=new AquariumLife(0,new Random(3));batched.put("aquarium.family.timeline",AquariumFamily.TIMELINE);
+  batched.put("aquarium.family.day",batched.localDay(w));batched.put("aquarium.family.dayMs",AquariumFamily.DAY_MS-950);batched.put("aquarium.family.days",32);
   tank.observe(batched,0,w,true);for(int i=1;i<=8;i++)tank.observe(batched,i*100,w+i*100,true);
-  check(AquariumFamily.days(batched)==67,"no early day credit or per-frame writes");
-  tank.observe(batched,1000,w+1000,true);check(tank.familyStage==5&&tank.familyDays==68,"batched real frames hatch babies");
-  tank.observe(batched,2000000,w+2000000,true);tank.flush(batched);check(AquariumFamily.days(batched)==68,"no long-gap growth");
-  float size=0;for(int day=68;day<=150;day++){float next=AquariumFamily.juvenileSize(day,AquariumFamily.stageFor(day));check(next>=size&&next<=.047f,"gradual bounded growth");size=next;}
-  System.out.println("PASS slow family progression, migration of every V31 stage, one-credit daily cap and bounded growth");
+  check(AquariumFamily.days(batched)==32,"no early day credit or per-frame writes");
+  tank.observe(batched,1000,w+1000,true);check(tank.familyStage==5&&tank.familyDays==33,"batched real frames produce swimming babies");
+  tank.observe(batched,2000000,w+2000000,true);tank.flush(batched);check(AquariumFamily.days(batched)==33,"no long-gap growth");
+  float size=0;for(int day=33;day<=90;day++){float next=AquariumFamily.juvenileSize(day,AquariumFamily.stageFor(day));check(next>=size&&next<=.047f,"gradual bounded growth");size=next;}
+  float[] normal=new float[4],attracted=new float[4],rested=new float[4];tank.familyStage=5;tank.familyDays=49;
+  for(int frame=0;frame<1000;frame++){
+   float t=frame*.09f,center=.20f+.30f*AquariumFamily.growth(tank.familyDays);
+   tank.pose(t,1,0,.95f,.15f,normal);tank.pose(t,1,1,.95f,.15f,attracted);tank.pose(t,1,0,.95f,.15f,1,rested);
+   check(Math.abs(normal[0]-center)<.11f&&Math.abs(normal[1]-.62f)<.03f,"one parent remains near free swimmers");
+   check(normal[0]==attracted[0]&&normal[1]==attracted[1]&&Math.abs(rested[0]-center)<.11f,"guard stays with fry through meals, taps and rest");
+  }
+  System.out.println("PASS 90-day family progression, migration of all three previous saves, one-credit daily cap, bounded growth and parental guarding");
  }
  static void check(boolean value,String message){if(!value)throw new AssertionError(message);}
  public static void main(String[] args){

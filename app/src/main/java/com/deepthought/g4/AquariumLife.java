@@ -114,7 +114,11 @@ final class AquariumLife {
    float lead=i==0?1.12f:.88f,reachHabit=i==0?1.12f:.70f;
    x=.50f+(x-.50f)*lead;y=.405f+(y-.405f)*lead;
    if(familyStage>=2&&familyStage<=5){x=.20f+(i==0?-.055f:.075f)+.03f*(float)Math.sin(t*.22f+i);y=.52f+(i==0?-.09f:.08f);facing=familyStage>=2&&familyStage<=4?(i==0?1:-1):(float)Math.cos(t*.095f+i*.30f);if(familyStage==2)x+=(i==0?1:-1)*.025f*(.5f+.5f*(float)Math.sin(t*.45f));}
-   float approach=(familyStage==3||familyStage==4)&&i==0?0:Math.min(1f,attraction*reachHabit);out[0]=x+(targetX-x)*approach*.58f;out[1]=y+(targetY-y)*approach*.62f;out[2]=.65f+.14f*(float)Math.sin(t*.09f+i*.4f);out[3]=facing;
+   // When the fry are free-swimming, the shy parent stays beside their growing
+   // school while the bolder one patrols and can still approach a meal.
+   if(familyStage==5){x+=.30f*AquariumFamily.growth(familyDays);if(i==1)y=.62f+.018f*(float)Math.sin(t*.23f);facing=i==1?-1:facing;}
+   boolean guard=((familyStage==3||familyStage==4)&&i==0)||(familyStage==5&&i==1);
+   float approach=guard?0:Math.min(familyStage==5?.65f:1f,attraction*reachHabit);out[0]=x+(targetX-x)*approach*.58f;out[1]=y+(targetY-y)*approach*.62f;out[2]=.65f+.14f*(float)Math.sin(t*.09f+i*.4f);out[3]=facing;
   }else if(i==4){
    // A corydoras makes short darts along the sand, then rests.
    float swing=(float)Math.sin(t*.043f),x=.50f+.33f*(float)Math.sin(t*.11f+.8f*swing)+.05f*(float)Math.sin(t*.31f+1.7f);
@@ -127,8 +131,8 @@ final class AquariumLife {
   if(settle>0){
    boolean guarding=i<2&&familyStage>=2&&familyStage<=5;
    float strength=settle*(i==4?.82f:i<2?.57f:.23f);
-   float rx=guarding?(.20f+(i==0?-.055f:.075f)):i==0?.43f:i==1?.61f:i==4?.68f:.50f+(i-3)*.05f;
-   float ry=guarding?(i==0?.43f:.60f):i==0?.49f:i==1?.57f:i==4?.85f:.52f;
+   float rx=guarding?(.20f+(i==0?-.055f:.075f)+(familyStage==5?.30f*AquariumFamily.growth(familyDays):0)):i==0?.43f:i==1?.61f:i==4?.68f:.50f+(i-3)*.05f;
+   float ry=guarding?(i==0?.43f:familyStage==5?.62f:.60f):i==0?.49f:i==1?.57f:i==4?.85f:.52f;
    out[0]+=(rx-out[0])*strength;out[1]+=(ry-out[1])*strength;
   }
  }
