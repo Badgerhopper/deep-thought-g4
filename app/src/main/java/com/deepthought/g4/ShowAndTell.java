@@ -12,6 +12,7 @@ final class ShowAndTell {
  static String colorName(int kind){return isColor(kind)?COLOR_NAMES[kind-RED]:"";}
  static int clamp(int v){return v<0?0:v>255?255:v;}
  void reset(){lastSample=-10000;darkSince=-1;darkReady=false;lastPeek=-30000;lastColorAt=-30000;candidate=NONE;streak=0;}
+ void interrupt(){lastSample=-10000;darkSince=-1;darkReady=false;clearColor();}
  void clearColor(){candidate=NONE;streak=0;}
  int sample(byte[] nv21,int w,int h,long now){
   if(nv21==null||w<8||h<8||nv21.length<w*h*3/2)return NONE;
@@ -26,13 +27,13 @@ final class ShowAndTell {
    if(darkSince<0)darkSince=now;if(now-darkSince>=1500)darkReady=true;clearColor();return NONE;
   }
   if(darkReady&&darkSince>=0&&now-darkSince<=9000&&now-lastPeek>12000){darkReady=false;darkSince=-1;lastPeek=now;clearColor();return PEEKABOO;}
-  if(now-darkSince>9000){darkReady=false;darkSince=-1;}
-  if(mean<22f)return NONE;
+  // A short cover must not accumulate across separate bright intervals.
+  darkReady=false;darkSince=-1;
   for(int i=0;i<votes.length;i++)votes[i]=0;int valid=0;
   for(int gy=0;gy<9;gy++)for(int gx=0;gx<12;gx++){
    int x=(gx*w/12)&~1;if(x>=w-1)x=w-2;int y=(gy*h/9)&~1;if(y>=h)y=h-2;
    int l=nv21[y*w+x]&255;if(l<35)continue;int uv=w*h+(y>>1)*w+x;if(uv+1>=nv21.length)continue;
-   int u=(nv21[uv]&255)-128,v=(nv21[uv+1]&255)-128;
+   int v=(nv21[uv]&255)-128,u=(nv21[uv+1]&255)-128; // NV21 is V then U, not NV12.
    int r=clamp((int)(l+1.402f*v)),g=clamp((int)(l-.344136f*u-.714136f*v)),b=clamp((int)(l+1.772f*u));
    int max=Math.max(r,Math.max(g,b)),min=Math.min(r,Math.min(g,b));if(max-min<48||max<75)continue;valid++;
    int c=-1;
