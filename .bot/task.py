@@ -101,10 +101,4 @@ rep('tests/com/deepthought/g4/InteractiveRegression.java','''  batched.put("aqua
   float size=0;for(int day=44;day<=150;day++){float next=AquariumFamily.juvenileSize(day,AquariumFamily.stageFor(day));check(next>=size&&next<=.047f,"gradual bounded growth");size=next;}''')
 
 rep('tools/test_interactive_world.py','WorldArt art=new WorldArt();for(int i=0;i<500&&WorldArt.atlas==null;i++)Thread.sleep(10);if(WorldArt.atlas==null)throw new AssertionError("atlas unavailable");int bitmaps=Bitmap.created;','WorldArt art=new WorldArt();if(WorldArt.atlas!=null)throw new AssertionError("atlas must start lazily");WorldArt.prepareAtlas();for(int i=0;i<500&&WorldArt.atlas==null;i++)Thread.sleep(10);if(WorldArt.atlas==null)throw new AssertionError("atlas unavailable");int bitmaps=Bitmap.created;')
-
-rep('.github/workflows/android.yml','    branches: [build/v30-personality-aquarium]','    branches: [build/v31-polish]')
-rep('.github/workflows/android.yml','$tag = "g4-v$version-life-review-$($env:GITHUB_SHA.Substring(0,7))"','$tag = "g4-v$version-life-polish-$($env:GITHUB_SHA.Substring(0,7))"')
-rep('.github/workflows/android.yml','$apk = "DeepThought-G4-v$version-Personality-Aquarium-Review.apk"','$apk = "DeepThought-G4-v$version-Life-Polish-Review.apk"')
-rep('.github/workflows/android.yml','- Personality and Aquarium Review','- Life Polish Review')
-rep('.github/workflows/android.yml','          V30 life review: enduring moods, natural eye-only behavior, fewer props, dry context-aware remarks, real fish-family milestones and visible growth, full-screen layered aquarium and cached species artwork. Includes prior camera responsiveness fixes, all enrollment and progress data preserved.','          V31 life polish: soft aquarium fish habits, feeding then rest, earlier family milestones with up to three family days per day, lazy fish art cache, two-cover peekaboo play, and earlier personality and camera review fixes. All enrollment and progress data preserved.')
-print('batch 3 patched')
+print('batch 3 code patched')
