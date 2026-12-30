@@ -1,7 +1,7 @@
 name: Deep Thought Android APK
 on:
   push:
-    branches: [main]
+    branches: [build/v30-personality-aquarium]
   workflow_dispatch:
 permissions:
   contents: write
@@ -59,12 +59,12 @@ jobs:
           $line = (Select-String -Path "app/build.gradle" -Pattern "versionName '([^']+)'").Line
           $version = [regex]::Match($line, "versionName '([^']+)'").Groups[1].Value
           if (-not $version) { throw "versionName not found in app/build.gradle" }
-          $tag = "g4-v$version-$($env:GITHUB_SHA.Substring(0,7))"
-          $apk = "DeepThought-G4-v$version.apk"
+          $tag = "g4-v$version-life-review-$($env:GITHUB_SHA.Substring(0,7))"
+          $apk = "DeepThought-G4-v$version-Personality-Aquarium-Review.apk"
           Copy-Item "app/build/outputs/apk/debug/app-debug.apk" $apk
           $notes = @"
           LG G4 companion-life update, built from commit $env:GITHUB_SHA.
-          V27 aquarium update: a richer tank with a sand bed, river stones, pebbles, layered plants, drifting light shafts, glints on the sand, rising bubbles and floating specks. The fish have finer artwork with moving fins and ringed eyes. The angelfish pair glides in slow arcs, the two neon tetras swim as a loose school, and the corydoras darts along the sand and rests. Includes V26 contextual dialogue and the V26.9 absence fixes.
+          V30 life review: enduring moods, natural eye-only behavior, fewer props, dry context-aware remarks, real fish-family milestones and visible growth, full-screen layered aquarium and cached species artwork. Includes prior camera responsiveness fixes, all enrollment and progress data preserved.
           Preserves the debug update signing key, Android 6.0 support, targetSdk 28, models, permissions, enrollment, aquarium and saved progress. Install as an update over the existing app.
           Automated checks do not prove the phone experience feels natural. Physical device testing is still required.
           "@
@@ -75,7 +75,7 @@ jobs:
             if (-not $release.isDraft -or $release.targetCommitish -ne $env:GITHUB_SHA) { throw "Refusing to change a published release or different build." }
             gh release upload $tag $apk --clobber --repo $env:GITHUB_REPOSITORY
           } else {
-            gh release create $tag $apk --draft --target $env:GITHUB_SHA --title "Deep Thought G4 v$version - companion life" --notes-file "draft-notes.txt" --repo $env:GITHUB_REPOSITORY
+            gh release create $tag $apk --draft --target $env:GITHUB_SHA --title "Deep Thought G4 v$version - Personality and Aquarium Review" --notes-file "draft-notes.txt" --repo $env:GITHUB_REPOSITORY
           }
           if ($LASTEXITCODE -ne 0) { throw "Draft APK attachment failed." }
           Get-FileHash $apk -Algorithm SHA256
