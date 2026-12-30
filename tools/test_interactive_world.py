@@ -41,7 +41,7 @@ public class WorldDrawingRegression {
   System.out.println("PASS actual Main queue method, all four Studio routes, delayed focus, visible action drawing and after-hours previews");
  }
  public static void main(String[] args)throws Exception{
-  WorldArt art=new WorldArt();for(int i=0;i<500&&WorldArt.atlas==null;i++)Thread.sleep(10);if(WorldArt.atlas==null)throw new AssertionError("atlas unavailable");int bitmaps=Bitmap.created;if(bitmaps!=4*WorldArt.TURNS*WorldArt.FIN_PHASES)throw new AssertionError("atlas size");LifeEngine life=new LifeEngine(0,new java.util.Random(1),"");AquariumLife tank=new AquariumLife(0,new java.util.Random(1));Canvas canvas=new Canvas();int frames=0;
+  WorldArt art=new WorldArt();if(WorldArt.atlas!=null)throw new AssertionError("atlas must start lazily");WorldArt.prepareAtlas();for(int i=0;i<500&&WorldArt.atlas==null;i++)Thread.sleep(10);if(WorldArt.atlas==null)throw new AssertionError("atlas unavailable");int bitmaps=Bitmap.created;if(bitmaps!=4*WorldArt.TURNS*WorldArt.FIN_PHASES)throw new AssertionError("atlas size");LifeEngine life=new LifeEngine(0,new java.util.Random(1),"");AquariumLife tank=new AquariumLife(0,new java.util.Random(1));Canvas canvas=new Canvas();int frames=0;
   for(int width:new int[]{960,1280,1920}){int height=width*9/16;tank.start(life,10000,1800000000000L,true,true);
    for(int tick=0;tick<300;tick++){long now=10000+tick*90;tank.tick(life,now,1800000000000L+tick*90,false);if(tick%19==0)tank.tap((tick%100)/100f,.4f,now);float fade=tank.fade(now);
     art.back(canvas,width,height,fade,.8f,-.6f,tick*.09f);art.front(canvas,width,height,now,tank,.8f,-.6f);

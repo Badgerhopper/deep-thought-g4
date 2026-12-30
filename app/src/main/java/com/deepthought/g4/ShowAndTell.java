@@ -7,27 +7,29 @@ final class ShowAndTell {
  static final int W=24,H=18;
  final int[] votes=new int[5];
  long lastSample=-10000,darkSince=-1,lastPeek=-30000,lastColorAt=-30000;
+ long coverStart=-1,firstCoverAt=-30000;int covers;
  boolean darkReady;int candidate=NONE,streak;
  static boolean isColor(int kind){return kind>=RED&&kind<=PURPLE;}
  static String colorName(int kind){return isColor(kind)?COLOR_NAMES[kind-RED]:"";}
  static int clamp(int v){return v<0?0:v>255?255:v;}
- void reset(){lastSample=-10000;darkSince=-1;darkReady=false;lastPeek=-30000;lastColorAt=-30000;candidate=NONE;streak=0;}
- void interrupt(){lastSample=-10000;darkSince=-1;darkReady=false;clearColor();}
+ void reset(){lastSample=-10000;darkSince=-1;darkReady=false;lastPeek=-30000;lastColorAt=-30000;candidate=NONE;streak=0;coverStart=-1;firstCoverAt=-30000;covers=0;}
+ void interrupt(){lastSample=-10000;darkSince=-1;darkReady=false;coverStart=-1;covers=0;clearColor();}
  void clearColor(){candidate=NONE;streak=0;}
  int sample(byte[] nv21,int w,int h,long now){
   if(nv21==null||w<8||h<8||nv21.length<w*h*3/2)return NONE;
   long gap=now-lastSample;
   if(gap>=0&&gap<350)return NONE;
-  if(gap<0||gap>8000){darkSince=-1;darkReady=false;clearColor();}
+  if(gap<0||gap>8000){darkSince=-1;darkReady=false;coverStart=-1;covers=0;clearColor();}
   lastSample=now;
   long sum=0;int count=0;
   for(int gy=0;gy<H;gy++)for(int gx=0;gx<W;gx++){int x=gx*w/W,y=gy*h/H;sum+=nv21[y*w+x]&255;count++;}
   float mean=sum/(float)count;
   if(mean<22f){
-   if(darkSince<0)darkSince=now;if(now-darkSince>=1500)darkReady=true;clearColor();return NONE;
+   if(darkSince<0){darkSince=now;if(now-firstCoverAt>30000)covers=0;}if(now-darkSince>=1500)darkReady=true;clearColor();return NONE;
   }
-  if(darkReady&&darkSince>=0&&now-darkSince<=9000&&now-lastPeek>12000){darkReady=false;darkSince=-1;lastPeek=now;clearColor();return PEEKABOO;}
-  // A short cover must not accumulate across separate bright intervals.
+  if(darkReady&&darkSince>=0&&now-darkSince<=9000&&now-lastPeek>12000){darkReady=false;darkSince=-1;lastPeek=now;covers=0;clearColor();return PEEKABOO;}
+  // A short cover must not accumulate across separate bright intervals. Two covers in a row can play peekaboo.
+  if(darkSince>=0){long held=now-darkSince;if(held>=400){if(now-firstCoverAt>30000){firstCoverAt=now;covers=1;}else covers++;if(covers>=2){covers=0;darkReady=false;darkSince=-1;if(now-lastPeek>12000){lastPeek=now;clearColor();return PEEKABOO;}}}}
   darkReady=false;darkSince=-1;
   for(int i=0;i<votes.length;i++)votes[i]=0;int valid=0;
   for(int gy=0;gy<9;gy++)for(int gx=0;gx<12;gx++){

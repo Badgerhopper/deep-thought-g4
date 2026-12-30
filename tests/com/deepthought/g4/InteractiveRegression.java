@@ -32,19 +32,20 @@ public final class InteractiveRegression {
  static long at(int offset,int hour,int minute){java.util.Calendar c=java.util.Calendar.getInstance();c.clear();c.set(2026,java.util.Calendar.DECEMBER,21+offset,hour,minute);return c.getTimeInMillis();}
  static void familyChecks(){
   LifeEngine family=new LifeEngine(0,new Random(1),"");AquariumFamily.observe(family,at(0,9,0),100000000);check(AquariumFamily.stage(family)==0,"offline gap cannot advance family");
-  for(int day=0;day<121;day++){
-   family.put("aquarium.family.day",SurpriseEngine.day(at(day,9,0)));family.put("aquarium.family.dayMs",20*LifeEngine.MIN-250);
-   AquariumFamily.observe(family,at(day,9,0),250);long count=family.num("aquarium.family.days",0);AquariumFamily.observe(family,at(day,10,0),250);check(count==day+1&&family.num("aquarium.family.days",0)==count,"one family day after actual use");
-   if(day==18)check(AquariumFamily.stage(family)==0,"no rushed pairing");if(day==19)check(AquariumFamily.stage(family)==1,"pairing after weeks");if(day==59)check(AquariumFamily.stage(family)==3,"eggs after months");if(day==67)check(AquariumFamily.stage(family)==5,"free swimming babies");if(day==89)check(AquariumFamily.stage(family)==6,"gradual juvenile growth");
-   family=new LifeEngine(0,new Random(1),family.save());check(AquariumFamily.stage(family)==AquariumFamily.stageFor(day+1),"family restores");
-  }check(AquariumFamily.stage(family)==7,"bounded grown family");AquariumFamily.observe(family,at(0,9,0),250);check(family.num("aquarium.family.days",0)==121,"clock rollback cannot fast forward family");
+  for(int day=0;day<36;day++){
+   family.put("aquarium.family.day",SurpriseEngine.day(at(day,9,0)));family.put("aquarium.family.dayMs",AquariumFamily.DAY_MS-250);
+   AquariumFamily.observe(family,at(day,9,0),250);long count=family.num("aquarium.family.days",0);AquariumFamily.observe(family,at(day,10,0),250);check(count==day*3+1&&family.num("aquarium.family.days",0)==count,"one family day after actual use");
+   family.put("aquarium.family.dayMs",AquariumFamily.DAY_MS-250);AquariumFamily.observe(family,at(day,11,0),250);family.put("aquarium.family.dayMs",AquariumFamily.DAY_MS-250);AquariumFamily.observe(family,at(day,12,0),250);family.put("aquarium.family.dayMs",AquariumFamily.DAY_MS-250);AquariumFamily.observe(family,at(day,13,0),250);check(family.num("aquarium.family.days",0)==day*3+3,"at most three family days per local day");
+   if(day==0)check(AquariumFamily.stage(family)==0,"no rushed pairing");if(day==1)check(AquariumFamily.stage(family)==1,"pairing after two active tank days");if(day==5)check(AquariumFamily.stage(family)==2,"leaf chosen at eighteen days");if(day==11)check(AquariumFamily.stage(family)==3,"eggs at thirty-six days");if(day==12)check(AquariumFamily.stage(family)==4,"hatch at thirty-nine days");if(day==14)check(AquariumFamily.stage(family)==5,"free swimming babies at forty-four days");if(day==21)check(AquariumFamily.stage(family)==6,"gradual juvenile growth");
+   family=new LifeEngine(0,new Random(1),family.save());check(AquariumFamily.stage(family)==AquariumFamily.stageFor((day+1)*3),"family restores");
+  }check(AquariumFamily.stage(family)==7,"bounded grown family");long total=family.num("aquarium.family.days",0);AquariumFamily.observe(family,at(0,9,0),250);check(family.num("aquarium.family.days",0)==total,"clock rollback cannot fast forward family");
   LifeEngine batched=new LifeEngine(0,new Random(2),"");AquariumLife tank=new AquariumLife(0,new Random(3));long w=at(0,9,0);
-  batched.put("aquarium.family.day",SurpriseEngine.day(w));batched.put("aquarium.family.dayMs",20*LifeEngine.MIN-1000);batched.put("aquarium.family.days",67);
-  tank.observe(batched,0,w,true);for(int i=1;i<=9;i++)tank.observe(batched,i*100,w+i*100,true);
-  check(batched.num("aquarium.family.days",0)==67,"no early day credit or per-frame writes");
-  tank.observe(batched,1000,w+1000,true);check(tank.familyStage==5&&tank.familyDays==68,"batched real frames hatch babies");
-  tank.observe(batched,2000000,w+2000000,true);tank.flush(batched);check(batched.num("aquarium.family.days",0)==68,"no long-gap growth");
-  float size=0;for(int day=68;day<=150;day++){float next=AquariumFamily.juvenileSize(day,AquariumFamily.stageFor(day));check(next>=size&&next<=.047f,"gradual bounded growth");size=next;}
+  batched.put("aquarium.family.day",SurpriseEngine.day(w));batched.put("aquarium.family.dayMs",AquariumFamily.DAY_MS-950);batched.put("aquarium.family.dayCount",2);batched.put("aquarium.family.days",43);
+  tank.observe(batched,0,w,true);for(int i=1;i<=8;i++)tank.observe(batched,i*100,w+i*100,true);
+  check(batched.num("aquarium.family.days",0)==43,"no early day credit or per-frame writes");
+  tank.observe(batched,1000,w+1000,true);check(tank.familyStage==5&&tank.familyDays==44,"batched real frames hatch babies");
+  tank.observe(batched,2000000,w+2000000,true);tank.flush(batched);check(batched.num("aquarium.family.days",0)==44,"no long-gap growth");
+  float size=0;for(int day=44;day<=150;day++){float next=AquariumFamily.juvenileSize(day,AquariumFamily.stageFor(day));check(next>=size&&next<=.047f,"gradual bounded growth");size=next;}
   System.out.println("PASS months-long family progression, observed-day gating, persistence and bounded population");
  }
  static void check(boolean value,String message){if(!value)throw new AssertionError(message);}

@@ -34,9 +34,11 @@ public class SensorRegression {
   byte[] dark=frame(10,128,128),light=frame(110,128,128);
   ShowAndTell s=new ShowAndTell();
   check(sample(s,dark,10000)==0,"dark entry");
-  check(sample(s,light,10400)==0,"short cover not peek");
-  check(sample(s,dark,11600)==0,"new cover independent");
-  check(sample(s,light,12000)==0,"second short cover not peek");
+  check(sample(s,light,10400)==0,"first short cover");
+  check(sample(s,dark,11600)==0,"new cover");
+  check(sample(s,light,12000)==ShowAndTell.PEEKABOO,"two short covers play peekaboo");
+  check(sample(s,light,12400)==0,"peekaboo once");
+  s.reset();
   check(sample(s,dark,13000)==0,"long cover begins");
   check(sample(s,dark,14550)==0,"long cover held");
   check(sample(s,light,14950)==ShowAndTell.PEEKABOO,"continuous darkness then light");

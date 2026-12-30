@@ -85,7 +85,7 @@ final class AquariumLife {
   if(!demoPlay&&!feeding&&now-started>=2000&&(manual||preview||now-started<=5000)&&((preview&&feedAt<0)||(!preview&&canFeed(life,wall)))){
    feeding=true;feedAt=now;
    if(!preview){int slot=slot(life,wall);long mask=fedMask(life,wall)|(1L<<slot);long day=SurpriseEngine.day(wall);life.put("aquarium.slotDay",day);life.put("aquarium.slotMask",mask);if(life.num("aquarium.feedDay",-1)!=day){life.put("aquarium.feedDay",day);life.put("aquarium.feedCount",0);}
-    life.put("aquarium.feedCount",life.num("aquarium.feedCount",0)+1);life.put("aquarium.lastFeed",wall);life.remember("Shared a quiet aquarium visit",wall);}
+    life.put("aquarium.feedCount",life.num("aquarium.feedCount",0)+1);life.put("aquarium.lastFeed",wall);life.remember("Shared a quiet aquarium visit",wall);life.memory.setProperty("aquarium.feedNote","The bold angelfish reached the food first");}
    return true;
   }
   return false;
@@ -103,8 +103,11 @@ final class AquariumLife {
    float x=.50f+.27f*(float)Math.sin(phase)+.05f*(float)Math.sin(t*.21f+i*1.3f);
    float y=.405f+(i==0?-.07f:.08f)+.04f*(float)Math.sin(t*.165f+i*1.2f)+.015f*(float)Math.sin(t*.43f+i);
    float facing=turn(vx,26f);
+   // The bold angelfish leads the pair and reaches food first; the shy one trails and holds back.
+   float lead=i==0?1.12f:.88f,reachHabit=i==0?1.12f:.70f;
+   x=.50f+(x-.50f)*lead;y=.405f+(y-.405f)*lead;
    if(familyStage>=2&&familyStage<=5){x=.20f+(i==0?-.055f:.075f)+.03f*(float)Math.sin(t*.22f+i);y=.52f+(i==0?-.09f:.08f);facing=familyStage>=2&&familyStage<=4?(i==0?1:-1):(float)Math.cos(t*.095f+i*.30f);if(familyStage==2)x+=(i==0?1:-1)*.025f*(.5f+.5f*(float)Math.sin(t*.45f));}
-   float approach=(familyStage==3||familyStage==4)&&i==0?0:attraction;out[0]=x+(targetX-x)*approach*.58f;out[1]=y+(targetY-y)*approach*.62f;out[2]=.65f+.14f*(float)Math.sin(t*.09f+i*.4f);out[3]=facing;
+   float approach=(familyStage==3||familyStage==4)&&i==0?0:Math.min(1f,attraction*reachHabit);out[0]=x+(targetX-x)*approach*.58f;out[1]=y+(targetY-y)*approach*.62f;out[2]=.65f+.14f*(float)Math.sin(t*.09f+i*.4f);out[3]=facing;
   }else if(i==4){
    // A corydoras makes short darts along the sand, then rests.
    float swing=(float)Math.sin(t*.043f),x=.50f+.33f*(float)Math.sin(t*.11f+.8f*swing)+.05f*(float)Math.sin(t*.31f+1.7f);

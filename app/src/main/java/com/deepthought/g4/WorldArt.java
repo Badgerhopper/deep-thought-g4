@@ -25,7 +25,7 @@ final class WorldArt {
  }
  void liveFish(Canvas c,float x,float y,float size,float facing,int kind,float t,float fade){
   Bitmap[][][] frames=atlas;
-  if(frames==null){species(freshwater,c,x,y,size,facing,kind,t,fade);return;}
+  if(frames==null){if(!atlasStarted)prepareAtlas();species(freshwater,c,x,y,size,facing,kind,t,fade);return;}
   int turn=Math.max(0,Math.min(TURNS-1,Math.round((facing+1)*.5f*(TURNS-1))));
   int phase=((int)(t*(kind<2?1.003f:kind==2?3.58f:2.20f)))%FIN_PHASES;if(phase<0)phase+=FIN_PHASES;
   float scale=size/UNIT[kind],rx=AW[kind]*scale*.5f,ry=AH[kind]*scale*.5f;
@@ -40,7 +40,6 @@ final class WorldArt {
  }
  final Shader[] fishShaders=new Shader[3];Shader water;int width,height;float followX=.5f,followY=.5f;long lastFrame=-1;
  WorldArt(){
-  prepareAtlas();
   int[][] colors={{0xffffd08c,0xffd67c43,0xff663c2c},{0xffb9edf1,0xff659cbd,0xff2a4c6e},{0xffe3c5ef,0xff9b78bd,0xff473951}};
   for(int i=0;i<3;i++)fishShaders[i]=new LinearGradient(-.3f,-.65f,.25f,.65f,colors[i],null,Shader.TileMode.CLAMP);
  }
@@ -89,8 +88,9 @@ final class WorldArt {
   float fade=tank.fade(now),t=(now-tank.started)/1000f,feed=tank.feed(now);
   float touch=HandMotion.ease((5000-(now-tank.lastContact))/1700f)*HandMotion.ease((now-tank.touchAt)/650f);
   float eating=feed>=3&&feed<12?HandMotion.ease((feed-3)/1.5f)*HandMotion.ease((12-feed)/2):0;
-  float dt=lastFrame<0?16:Math.max(1,Math.min(100,now-lastFrame));lastFrame=now;float ease=1-(float)Math.exp(-dt/450);followX+=(tank.touchX-followX)*ease;followY+=(tank.touchY-followY)*ease;float targetX=followX+(.48f-followX)*eating,targetY=followY+(.20f-followY)*eating;
-  for(int i=0;i<6;i++){tank.pose(t,i,Math.max(touch*.65f,eating),targetX,targetY,fishPose);tank.play.fish(i,now,fishPose);System.arraycopy(fishPose,0,fishFrames,i*4,4);order[i]=i;}
+  float dt=lastFrame<0?16:Math.max(1,Math.min(100,now-lastFrame));lastFrame=now;float ease=1-(float)Math.exp(-dt/450);followX+=(tank.touchX-followX)*ease;followY+=(tank.touchY-followY)*ease;float sated=feed>=12&&feed<900?HandMotion.ease((feed-12)/25f)*HandMotion.ease((900-feed)/90f):0;
+  float targetX=followX+(.48f-followX)*eating+(.50f-followX)*sated*.5f,targetY=followY+(.20f-followY)*eating+(.38f-followY)*sated*.7f;
+  for(int i=0;i<6;i++){tank.pose(t,i,Math.max(touch*.65f,Math.max(eating,sated*.16f)),targetX,targetY,fishPose);tank.play.fish(i,now,fishPose);System.arraycopy(fishPose,0,fishFrames,i*4,4);order[i]=i;}
   for(int i=1;i<6;i++){int id=order[i],j=i-1;while(j>=0&&fishFrames[order[j]*4+2]>fishFrames[id*4+2]){order[j+1]=order[j];j--;}order[j+1]=id;}
   freshwater.habitat(c,w,h,tank.familyStage,t,fade);
   for(int n=0;n<6;n++){int i=order[n];System.arraycopy(fishFrames,i*4,fishPose,0,4);
