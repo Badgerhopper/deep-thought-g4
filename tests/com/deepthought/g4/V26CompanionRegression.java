@@ -599,8 +599,27 @@ check(h.tone()==1,"a playful need keeps the playful tone");
   check(a.saidRecently("line 0")&&a.saidRecently("line 35"),"longer persistent anti-repetition memory");
   System.out.println("PASS 9-hour companion simulation: "+affects.size()+" moods, "+changes+" affect transitions, "+a.count+" intentions, "+visits+" casual visits, "+feeds+" meals, "+play+" eye-play moments, "+props+" props");
  }
+ static void refinement(){
+  LifeEngine l=life();ArtificialLife a=new ArtificialLife(l,0);
+  long w=wall(2026,Calendar.DECEMBER,21,7,0);a.clock(w);
+  a.update(1000,true,true,true,false,false,false,true,0,true,false,70);
+  check(a.ownerLiftAt<0,"owner eye lift requires stable detection");float before=a.morningResidue;
+  a.signal(ArtificialLife.WAVE,2000);float after=a.morningResidue;
+  check(after<before&&after>.55f,"one wave softens but does not erase morning mood");
+  a.signal(ArtificialLife.WAVE,2500);check(after==a.morningResidue,"rapid repeat does not reset mood");
+  a.signal(ArtificialLife.TOUCH,48000);check(a.morningResidue<after&&a.morningResidue>0,"later contact gradually softens mood");
+  a.update(2000,true,true,true,false,false,false,true,0,true,false,70);check(a.ownerLiftAt==2000,"stable owner acknowledged once");
+  long first=a.ownerLiftAt;
+  for(long t=2250;t<65000;t+=250){boolean known=t%3000<2500;a.update(t,true,known,known,false,false,false,true,0,true,false,70);}
+  check(a.ownerLiftAt==first,"tracking flicker does not replay owner greeting");
+  for(long t=65000;t<=97000;t+=250)a.update(t,true,false,false,false,false,false,true,0,true,false,70);
+  for(long t=97250;t<=98500;t+=250)a.update(t,true,true,true,false,false,false,true,0,true,false,70);
+  check(a.ownerLiftAt>97000,"a genuine return can be acknowledged");
+  a.save();ArtificialLife restored=new ArtificialLife(new LifeEngine(0,new Random(9),l.save()),0);check(Math.abs(restored.morningResidue-a.morningResidue)<.002f,"gentle mood progress persisted");
+  System.out.println("PASS gradual morning mood and stable owner return without tracking-flicker replay");
+ }
  public static void main(String[] args){
-  dialogue();workdayRhythm();repetition();migration();cameraAndEyes();innerVoice();clockContext();rebootAndStage();recall();longDays();quirkAndTemper();realWorld();aliveMore();enduringPersonality();
+  dialogue();workdayRhythm();repetition();migration();cameraAndEyes();innerVoice();clockContext();rebootAndStage();recall();longDays();quirkAndTemper();realWorld();aliveMore();enduringPersonality();refinement();
   System.out.println("PASS "+checks+" V26 companion checks");
  }
 }

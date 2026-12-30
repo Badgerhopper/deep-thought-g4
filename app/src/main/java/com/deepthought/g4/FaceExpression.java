@@ -6,7 +6,7 @@ final class FaceExpression {
  static final int[] PALETTE={0,0xff83ed99,0xffff776b,0xff79bdff,0xffffce78,0xffffa6c1,0xffc09aff,0xff789bbd,0xffffb367,0xff9af2c5,0xffd6b68b};
  static final String[] NAMES={"Base color","Owner / mint green","Annoyed / soft red","Curious / sky blue","Proud / gold","Affectionate / rose","Bashful / lavender","Disappointed / muted blue","Startled / amber","Happy / light mint","Unfamiliar / muted amber"};
  static final int[] DEMO={OWNER,ANNOYED,CURIOUS,PROUD,AFFECTION,BASHFUL,JOY,STARTLED};
- int state=BASE,shape=NONE,color=0xff76f5c7;float mouth,r,g,b;boolean initialized,ownerLatched,previewRequested,previewFinished;boolean steadyColors,companionPalette;int restShape=NONE;float restAmount;long nextAccent;int accent=BASE;
+ int state=BASE,shape=NONE,color=0xff76f5c7;float mouth,r,g,b;boolean initialized,ownerLatched,previewRequested,previewFinished;boolean steadyColors,companionPalette;int restShape=NONE,lastRestAffect=-1;long restCueAt=-1;float restAmount;long nextAccent;int accent=BASE;
  long last=-1,ownerSince=-1,lastOwner=-1,greetingAt=-30000,stateAt,visibleSince=-1,previewStart=-1;
  static float ease(float x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
  static float pulse(long age,int length){return ease(age/220f)*ease((length-age)/650f);}
@@ -19,12 +19,18 @@ final class FaceExpression {
  }
  static int mouthFor(int state){switch(state){case OWNER:case PROUD:case AFFECTION:return SMILE;case ANNOYED:case DISAPPOINTED:return FLAT;case CURIOUS:case STARTLED:return ROUND;case BASHFUL:return SMIRK;case JOY:return GRIN;default:return NONE;}}
  void observeOwner(boolean owner,boolean stranger,long now){
-  if(owner){if(ownerSince<0)ownerSince=now;lastOwner=now;if(!ownerLatched&&now-ownerSince>=900){ownerLatched=true;if(now-greetingAt>=15000)greetingAt=now;}}
-  else {ownerSince=-1;if(stranger||lastOwner<0||now-lastOwner>(steadyColors?8000:2500))ownerLatched=false;}
+  if(owner){if(ownerSince<0)ownerSince=now;lastOwner=now;if(!ownerLatched&&now-ownerSince>=900){ownerLatched=true;if(now-greetingAt>=(companionPalette?30000:15000))greetingAt=now;}}
+  else {ownerSince=-1;if(stranger||lastOwner<0||now-lastOwner>(companionPalette?30000:steadyColors?8000:2500))ownerLatched=false;}
  }
- void moodRest(int affect){
+ void moodRest(int affect,long now){
   restShape=NONE;restAmount=0;
-  switch(affect){case 1:restShape=SMIRK;restAmount=.20f;break;case 2:restShape=SMILE;restAmount=.24f;break;case 3:restShape=ROUND;restAmount=.18f;break;case 4:restShape=SMIRK;restAmount=.24f;break;case 5:restShape=FLAT;restAmount=.28f;break;case 6:restShape=FLAT;restAmount=.16f;break;}
+  if(affect<0)return;
+  if(affect!=lastRestAffect){lastRestAffect=affect;restCueAt=now;}
+  long age=now-restCueAt;if(age<0||age>=2900)return;
+  float envelope=pulse(age,2900);
+  // Let eye posture carry a lasting mood; the mouth is a fleeting expression.
+  switch(affect){case 1:restShape=SMIRK;restAmount=.45f;break;case 2:restShape=SMILE;restAmount=.40f;break;case 3:restShape=ROUND;restAmount=.32f;break;case 4:restShape=SMIRK;restAmount=.47f;break;case 5:restShape=FLAT;restAmount=.45f;break;case 6:restShape=SIGH;restAmount=.32f;break;}
+  restAmount*=envelope;
  }
  void update(long now,int base,int mood,boolean owner,boolean stranger,float irritation,int emotion,float emotionAge,boolean laughing,boolean resting,boolean suppressed,boolean mouthOn,boolean colorsOn,boolean visible){
   previewFinished=false;long delta=last<0?25:Math.max(0,now-last);last=now;float dt=Math.min(100,delta);
@@ -75,7 +81,7 @@ final class FaceExpression {
    if(state==JOY&&!laughing&&!demo)desired=SMILE;
    if(amount<=.001f)desired=NONE;
   }
-  if(desired==NONE&&!demo&&!suppressed&&!resting&&mouthOn&&(state==BASE||state==JOY||state==CURIOUS)&&restShape!=NONE){desired=restShape;amount=restAmount;}
+  if(desired==NONE&&!demo&&!suppressed&&!resting&&mouthOn&&(state==BASE||state==JOY||state==CURIOUS)&&restShape!=NONE&&restAmount>.001f){desired=restShape;amount=restAmount;}
   if(desired==NONE)amount=0;
   if(!mouthOn&&!demo||suppressed&&!demo){shape=NONE;mouth=0;}
   else if(desired!=shape){mouth+=(0-mouth)*(1-(float)Math.exp(-dt/85f));if(mouth<.035f){mouth=0;shape=desired;}}

@@ -47,6 +47,12 @@ public class SensorRegression {
   check(sample(s,light,22000)==0,"suspension invalidates cover");
   s.reset();sample(s,dark,30000);sample(s,dark,31600);
   check(sample(s,light,42000)==0,"stale cover expires");
+  s.reset();sample(s,dark,50000);sample(s,light,50400);sample(s,dark,62000);
+  check(sample(s,light,62400)==0,"unrelated covers more than ten seconds apart");
+  s.reset();sample(s,dark,70000);sample(s,light,70350);
+  sample(s,dark,71000);check(sample(s,light,71350)==0,"too-short fluctuations cannot make peekaboo");
+  s.reset();sample(s,dark,80000);sample(s,dark,81600);sample(s,dark,90000);
+  check(sample(s,light,90400)==0,"sustained dark room is not a game");
   check(!CameraBudget.recentOwner(1000,0),"startup isn't owner");
   check(CameraBudget.recentOwner(7000,1001),"recent owner");
   check(!CameraBudget.recentOwner(7000,1000),"expired owner");

@@ -32,21 +32,35 @@ public final class InteractiveRegression {
  static long at(int offset,int hour,int minute){java.util.Calendar c=java.util.Calendar.getInstance();c.clear();c.set(2026,java.util.Calendar.DECEMBER,21+offset,hour,minute);return c.getTimeInMillis();}
  static void familyChecks(){
   LifeEngine family=new LifeEngine(0,new Random(1),"");AquariumFamily.observe(family,at(0,9,0),100000000);check(AquariumFamily.stage(family)==0,"offline gap cannot advance family");
-  for(int day=0;day<36;day++){
-   family.put("aquarium.family.day",SurpriseEngine.day(at(day,9,0)));family.put("aquarium.family.dayMs",AquariumFamily.DAY_MS-250);
-   AquariumFamily.observe(family,at(day,9,0),250);long count=family.num("aquarium.family.days",0);AquariumFamily.observe(family,at(day,10,0),250);check(count==day*3+1&&family.num("aquarium.family.days",0)==count,"one family day after actual use");
-   family.put("aquarium.family.dayMs",AquariumFamily.DAY_MS-250);AquariumFamily.observe(family,at(day,11,0),250);family.put("aquarium.family.dayMs",AquariumFamily.DAY_MS-250);AquariumFamily.observe(family,at(day,12,0),250);family.put("aquarium.family.dayMs",AquariumFamily.DAY_MS-250);AquariumFamily.observe(family,at(day,13,0),250);check(family.num("aquarium.family.days",0)==day*3+3,"at most three family days per local day");
-   if(day==0)check(AquariumFamily.stage(family)==0,"no rushed pairing");if(day==1)check(AquariumFamily.stage(family)==1,"pairing after two active tank days");if(day==5)check(AquariumFamily.stage(family)==2,"leaf chosen at eighteen days");if(day==11)check(AquariumFamily.stage(family)==3,"eggs at thirty-six days");if(day==12)check(AquariumFamily.stage(family)==4,"hatch at thirty-nine days");if(day==14)check(AquariumFamily.stage(family)==5,"free swimming babies at forty-four days");if(day==21)check(AquariumFamily.stage(family)==6,"gradual juvenile growth");
-   family=new LifeEngine(0,new Random(1),family.save());check(AquariumFamily.stage(family)==AquariumFamily.stageFor((day+1)*3),"family restores");
-  }check(AquariumFamily.stage(family)==7,"bounded grown family");long total=family.num("aquarium.family.days",0);AquariumFamily.observe(family,at(0,9,0),250);check(family.num("aquarium.family.days",0)==total,"clock rollback cannot fast forward family");
-  LifeEngine batched=new LifeEngine(0,new Random(2),"");AquariumLife tank=new AquariumLife(0,new Random(3));long w=at(0,9,0);
-  batched.put("aquarium.family.day",SurpriseEngine.day(w));batched.put("aquarium.family.dayMs",AquariumFamily.DAY_MS-950);batched.put("aquarium.family.dayCount",2);batched.put("aquarium.family.days",43);
+  int[] days={0,20,45,60,63,68,90,120};
+  for(int day=0;day<150;day++){
+   long wall=at(day,9,0);
+   family.put("aquarium.family.day",family.localDay(wall));family.put("aquarium.family.dayMs",AquariumFamily.DAY_MS-250);
+   AquariumFamily.observe(family,wall,250);
+   check(AquariumFamily.days(family)==day+1,"one credit per active day");
+   family.put("aquarium.family.dayMs",AquariumFamily.DAY_MS-250);AquariumFamily.observe(family,wall+3600000,250);
+   check(AquariumFamily.days(family)==day+1,"no second daily credit");
+   int expected=0;for(int i=1;i<days.length;i++)if(day+1>=days[i])expected=i;
+   family=new LifeEngine(0,new Random(1),family.save());check(AquariumFamily.stage(family)==expected,"stage timing survives restart");
+  }
+  check(AquariumFamily.stage(family)==7,"bounded grown family");AquariumFamily.observe(family,at(0,9,0),250);check(AquariumFamily.days(family)==150,"clock rollback cannot fast forward family");
+  int[] fast={0,5,18,36,39,44,66,96};
+  for(int old=0;old<150;old++){
+   LifeEngine prior=new LifeEngine(0,new Random(2),"");prior.put("aquarium.family.days",old);prior.put("aquarium.family.dayCount",2);
+   int expected=0;for(int i=1;i<fast.length;i++)if(old>=fast[i])expected=i;
+   check(AquariumFamily.stage(prior)==expected,"V31 upgrade preserves visible family stage");
+   long migrated=AquariumFamily.days(prior);prior=new LifeEngine(0,new Random(2),prior.save());check(AquariumFamily.days(prior)==migrated,"upgrade is idempotent");
+  }
+  LifeEngine legacy=new LifeEngine(0,new Random(2),"");legacy.put("aquarium.family.days",60);check(AquariumFamily.days(legacy)==60&&AquariumFamily.stage(legacy)==3,"original slow timeline unchanged");
+  LifeEngine sameDay=new LifeEngine(0,new Random(2),"");long w=at(0,9,0);sameDay.put("aquarium.family.day",sameDay.localDay(w));sameDay.put("aquarium.family.lastDay",sameDay.localDay(w));sameDay.put("aquarium.family.dayCount",2);sameDay.put("aquarium.family.days",44);AquariumFamily.observe(sameDay,w,250);check(AquariumFamily.days(sameDay)==68,"upgrade cannot grant duplicate day");
+  LifeEngine batched=new LifeEngine(0,new Random(2),"");AquariumLife tank=new AquariumLife(0,new Random(3));
+  batched.put("aquarium.family.day",batched.localDay(w));batched.put("aquarium.family.dayMs",AquariumFamily.DAY_MS-950);batched.put("aquarium.family.days",67);
   tank.observe(batched,0,w,true);for(int i=1;i<=8;i++)tank.observe(batched,i*100,w+i*100,true);
-  check(batched.num("aquarium.family.days",0)==43,"no early day credit or per-frame writes");
-  tank.observe(batched,1000,w+1000,true);check(tank.familyStage==5&&tank.familyDays==44,"batched real frames hatch babies");
-  tank.observe(batched,2000000,w+2000000,true);tank.flush(batched);check(batched.num("aquarium.family.days",0)==44,"no long-gap growth");
-  float size=0;for(int day=44;day<=150;day++){float next=AquariumFamily.juvenileSize(day,AquariumFamily.stageFor(day));check(next>=size&&next<=.047f,"gradual bounded growth");size=next;}
-  System.out.println("PASS months-long family progression, observed-day gating, persistence and bounded population");
+  check(AquariumFamily.days(batched)==67,"no early day credit or per-frame writes");
+  tank.observe(batched,1000,w+1000,true);check(tank.familyStage==5&&tank.familyDays==68,"batched real frames hatch babies");
+  tank.observe(batched,2000000,w+2000000,true);tank.flush(batched);check(AquariumFamily.days(batched)==68,"no long-gap growth");
+  float size=0;for(int day=68;day<=150;day++){float next=AquariumFamily.juvenileSize(day,AquariumFamily.stageFor(day));check(next>=size&&next<=.047f,"gradual bounded growth");size=next;}
+  System.out.println("PASS slow family progression, migration of every V31 stage, one-credit daily cap and bounded growth");
  }
  static void check(boolean value,String message){if(!value)throw new AssertionError(message);}
  public static void main(String[] args){
@@ -59,7 +73,9 @@ public final class InteractiveRegression {
   check(tank.shouldVisit(life,0,wall,false,false,false),"scheduled feeding independent of casual visit timer and owner certainty");
   check(!tank.shouldVisit(life,0,wall,true,true,false),"feeding waits for idle");
   tank.start(life,0,wall,false,false);check(!tank.tick(life,1000,wall+1000,false),"feeding anticipation");check(tank.tick(life,2000,wall+2000,false),"morning feeding starts");
-  check(life.num("aquarium.feedCount",0)==1&&!tank.tick(life,2100,wall+2100,false),"feed reserved once");tank.tick(life,20000,wall+20000,false);check(tank.started<0,"automatic visit stays short");
+  check(life.num("aquarium.feedCount",0)==1&&!tank.tick(life,2100,wall+2100,false),"feed reserved once");tank.tick(life,20000,wall+20000,false);check(tank.started>=0&&tank.sated(20000)>0,"meal visit continues into rest");tank.tick(life,36000,wall+36000,false);check(tank.started<0,"feeding visit stays bounded");
+  LifeEngine meals=new LifeEngine(0,new Random(1),life.save());AquariumLife rested=new AquariumLife(0,new Random(1));rested.start(meals,0,wall+120000,true,false);check(rested.sated(0)>.9f,"fish rest survives a restart and new visit");check(rested.sated(15*LifeEngine.MIN)==0,"rest expires");
+  check(AquariumLife.appetite(4.5f,0)>AquariumLife.appetite(4.5f,1),"shy fish approaches later");float[] active=new float[4],settled=new float[4];rested.pose(8,4,0,.5f,.5f,active);rested.pose(8,4,0,.5f,.5f,1,settled);check(Math.abs(settled[0]-.68f)<Math.abs(active[0]-.68f),"cory returns to resting zone");
   life=new LifeEngine(0,new Random(1),life.save());tank=new AquariumLife(0,new Random(1));check(!tank.canFeed(life,at(0,11,30)),"same morning slot survives restart");
   check(tank.canFeed(life,at(0,13,0)),"afternoon schedule");tank.start(life,30000,at(0,13,0),false,false);check(tank.tick(life,32000,at(0,13,0)+2000,false),"afternoon feeding starts");
   check(life.num("aquarium.feedCount",0)==2&&!tank.canFeed(life,at(0,15,30)),"two workday feeds maximum");

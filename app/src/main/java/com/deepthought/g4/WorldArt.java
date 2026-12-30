@@ -12,6 +12,7 @@ final class WorldArt {
   Thread worker=new Thread(()->{try{atlas=makeAtlas();}catch(OutOfMemoryError|RuntimeException ignored){/* Species vector fallback remains available. */}},"fish-atlas");
   worker.setPriority(Thread.MIN_PRIORITY);worker.start();
  }
+ static void prewarm(boolean eligible){if(eligible&&!atlasStarted)prepareAtlas();}
  static Bitmap[][][] makeAtlas(){
   Bitmap[][][] frames=new Bitmap[4][TURNS][FIN_PHASES];FreshwaterFish art=new FreshwaterFish();
   for(int kind=0;kind<4;kind++)for(int turn=0;turn<TURNS;turn++)for(int phase=0;phase<FIN_PHASES;phase++){
@@ -25,7 +26,7 @@ final class WorldArt {
  }
  void liveFish(Canvas c,float x,float y,float size,float facing,int kind,float t,float fade){
   Bitmap[][][] frames=atlas;
-  if(frames==null){if(!atlasStarted)prepareAtlas();species(freshwater,c,x,y,size,facing,kind,t,fade);return;}
+  if(frames==null){species(freshwater,c,x,y,size,facing,kind,t,fade);return;}
   int turn=Math.max(0,Math.min(TURNS-1,Math.round((facing+1)*.5f*(TURNS-1))));
   int phase=((int)(t*(kind<2?1.003f:kind==2?3.58f:2.20f)))%FIN_PHASES;if(phase<0)phase+=FIN_PHASES;
   float scale=size/UNIT[kind],rx=AW[kind]*scale*.5f,ry=AH[kind]*scale*.5f;
@@ -85,12 +86,13 @@ final class WorldArt {
   p.setAlpha(255);p.setShader(null);p.setStyle(Paint.Style.FILL);
  }
  void front(Canvas c,float w,float h,long now,AquariumLife tank,float tiltX,float tiltY){
-  float fade=tank.fade(now),t=(now-tank.started)/1000f,feed=tank.feed(now);
+  float fade=tank.fade(now),t=(now-tank.started)/1000f,feed=tank.feed(now),swim=tank.swimTime(now);
   float touch=HandMotion.ease((5000-(now-tank.lastContact))/1700f)*HandMotion.ease((now-tank.touchAt)/650f);
-  float eating=feed>=3&&feed<12?HandMotion.ease((feed-3)/1.5f)*HandMotion.ease((12-feed)/2):0;
-  float dt=lastFrame<0?16:Math.max(1,Math.min(100,now-lastFrame));lastFrame=now;float ease=1-(float)Math.exp(-dt/450);followX+=(tank.touchX-followX)*ease;followY+=(tank.touchY-followY)*ease;float sated=feed>=12&&feed<900?HandMotion.ease((feed-12)/25f)*HandMotion.ease((900-feed)/90f):0;
-  float targetX=followX+(.48f-followX)*eating+(.50f-followX)*sated*.5f,targetY=followY+(.20f-followY)*eating+(.38f-followY)*sated*.7f;
-  for(int i=0;i<6;i++){tank.pose(t,i,Math.max(touch*.65f,Math.max(eating,sated*.16f)),targetX,targetY,fishPose);tank.play.fish(i,now,fishPose);System.arraycopy(fishPose,0,fishFrames,i*4,4);order[i]=i;}
+  float dt=lastFrame<0?16:Math.max(1,Math.min(100,now-lastFrame));lastFrame=now;float ease=1-(float)Math.exp(-dt/450);followX+=(tank.touchX-followX)*ease;followY+=(tank.touchY-followY)*ease;float sated=tank.sated(now);
+  for(int i=0;i<6;i++){
+   float eating=AquariumLife.appetite(feed,i);
+   float targetX=followX+(.48f-followX)*eating,targetY=followY+(.20f-followY)*eating;
+   tank.pose(swim,i,Math.max(touch*.65f,eating),targetX,targetY,sated,fishPose);tank.play.fish(i,now,fishPose);System.arraycopy(fishPose,0,fishFrames,i*4,4);order[i]=i;}
   for(int i=1;i<6;i++){int id=order[i],j=i-1;while(j>=0&&fishFrames[order[j]*4+2]>fishFrames[id*4+2]){order[j+1]=order[j];j--;}order[j+1]=id;}
   freshwater.habitat(c,w,h,tank.familyStage,t,fade);
   for(int n=0;n<6;n++){int i=order[n];System.arraycopy(fishFrames,i*4,fishPose,0,4);
@@ -98,9 +100,9 @@ final class WorldArt {
    if(i==4){float low=Math.max(0,Math.min(1,(fishPose[1]-.62f)/.20f));tint(0x02080b,a255(fade*42*low));c.drawOval(x-h*.052f,h*.900f-h*.007f,x+h*.052f,h*.900f+h*.007f,p);}
    int kind=i<2?i:i==4?3:2;
    float body=size*(kind<2?.88f:kind==3?.73f:.61f);
-   liveFish(c,x,y,body,fishPose[3],kind,t+i*.19f,fade);
+   liveFish(c,x,y,body,fishPose[3],kind,swim+i*.19f,fade);
   }
-  young(c,w,h,tank,t,fade);
+  young(c,w,h,tank,swim,fade);
   if(feed>=0&&feed<14){
    float reach=HandMotion.ease(feed/1.8f)*HandMotion.ease((11-feed)/2),jarX=w*.57f,jarY=h*(.43f-.27f*reach),pinchX=w*(.38f+.10f*reach+.008f*(float)Math.sin(feed*2)),pinchY=h*(.43f-.27f*reach);
    if(reach>0){tank.studioPreview.recordAction();color(0xffb5a074);p.setAlpha(Math.round(fade*255));c.drawRect(jarX-h*.044f,jarY-h*.052f,jarX+h*.044f,jarY+h*.052f,p);color(0xff6b8a82);p.setAlpha(Math.round(fade*255));c.drawRect(jarX-h*.050f,jarY-h*.066f,jarX+h*.050f,jarY-h*.048f,p);color(0xffe4d5a5);p.setAlpha(Math.round(fade*255));c.drawCircle(jarX,jarY,h*.012f,p);

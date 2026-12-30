@@ -24,6 +24,13 @@ public class FaceExpressionRegression {
   check(f.ownerLatched&&f.state==FaceExpression.BASE&&f.mouth<.03f,"owner does not force happiness in living companion");
   f.update(10025,BASE,CompanionState.ANNOYED,true,false,0,-1,0,false,false,false,true,true,true);
   check(f.state==FaceExpression.ANNOYED,"enduring mood takes priority over owner");
+  f=new FaceExpression();f.companionPalette=true;f.steadyColors=true;
+  for(long t=0;t<=1000;t+=25){f.moodRest(1,t);frame(f,t,false,false,0,-1,0,false,false,false,true,true,true);}
+  check(f.mouth>.1f&&f.shape==FaceExpression.SMIRK,"dry mood has brief smirk");
+  for(long t=1025;t<=10000;t+=25){f.moodRest(1,t);frame(f,t,false,false,0,-1,0,false,false,false,true,true,true);}
+  check(f.mouth<.03f,"resting mood does not hold a permanent mouth");
+  f.moodRest(-1,10100);f.moodRest(1,10200);check(f.restAmount==0,"return from scene does not replay same mood expression");
+  f.moodRest(2,10300);f.moodRest(2,11300);check(f.restAmount>.1f,"new mood can express itself");
   System.out.println("PASS "+checks+" expressive-face checks: stable owner color, flicker, emotion priorities, short mouth envelopes, settings, smooth transitions, rest and preview timing");
  }
 }

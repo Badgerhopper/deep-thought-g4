@@ -10,7 +10,8 @@ final class AquariumLife {
  boolean greet(float x,float y,long now){if(studioPreview.pending()||studioPreview.running())return false;boolean accepted=play.respond(x,y,now,feedAt>=0&&now-feedAt<16000);if(accepted)manual=true;return accepted;}
 
  long activeMs,lastTick=-1,nextVisit,started=-1,feedAt=-1,rippleAt=-10000;boolean manual,feeding,preview;
- boolean familyLoaded;int familyStage;long familyDays, familyWall=-1, familyDay=-1, familyPending;float touchX=.5f,touchY=.5f;long touchAt=-10000,lastContact=-10000;
+ static final long NO_MEAL=Long.MIN_VALUE,REST_MS=15*LifeEngine.MIN;
+ long lastMealUptime=NO_MEAL;float swimOffset;boolean familyLoaded;int familyStage;long familyDays, familyWall=-1, familyDay=-1, familyPending;float touchX=.5f,touchY=.5f;long touchAt=-10000,lastContact=-10000;
  AquariumLife(long now,Random r){nextVisit=now+(12+r.nextInt(9))*LifeEngine.MIN;}
  void observe(LifeEngine life,long now,boolean running){
   if(running&&lastTick>=0){long dt=now-lastTick;if(dt>0&&dt<=250)activeMs+=dt;}
@@ -18,14 +19,14 @@ final class AquariumLife {
  }
  void observe(LifeEngine life,long now,long wall,boolean running){
   long delta=running&&lastTick>=0?now-lastTick:0;observe(life,now,running);
-  if(!familyLoaded){familyLoaded=true;familyDays=life.num("aquarium.family.days",0);familyStage=AquariumFamily.stageFor(familyDays);}
+  if(!familyLoaded){familyLoaded=true;familyDays=AquariumFamily.days(life);familyStage=AquariumFamily.stageFor(familyDays);}
   long day=life.localDay(wall);if(familyWall>=0&&(day!=familyDay||!running))flushFamily(life);familyDay=day;
   if(running&&delta>0&&delta<=250){
    familyWall=wall;familyPending+=delta;
    if(familyPending>=1000)flushFamily(life);
   }
  }
- void flushFamily(LifeEngine life){if(familyPending>0){AquariumFamily.credit(life,familyWall,familyPending);familyPending=0;familyDays=life.num("aquarium.family.days",0);familyStage=AquariumFamily.stageFor(familyDays);}}
+ void flushFamily(LifeEngine life){if(familyPending>0){AquariumFamily.credit(life,familyWall,familyPending);familyPending=0;familyDays=AquariumFamily.days(life);familyStage=AquariumFamily.stageFor(familyDays);}}
  int slot(LifeEngine life,long wall){
   if(life.num("aquarium.feedingEnabled",1)==0)return -1;Calendar c=Calendar.getInstance();c.setTimeInMillis(wall);int weekday=c.get(Calendar.DAY_OF_WEEK)-1,minute=c.get(Calendar.HOUR_OF_DAY)*60+c.get(Calendar.MINUTE);
   if((life.num("aquarium.workDays",62)&(1L<<weekday))==0||minute<life.num("aquarium.workStart",420)||minute>=life.num("aquarium.workEnd",960))return -1;
@@ -74,18 +75,23 @@ final class AquariumLife {
 
  boolean due(long now,boolean busy,boolean owner){return started<0&&!busy&&owner&&now>=nextVisit;}
  void start(LifeEngine life,long now,long wall,boolean manual,boolean preview){
-  studioPreview.reset();play.enter(now);demoPlay=false;familyLoaded=true;familyDays=life.num("aquarium.family.days",0);familyStage=AquariumFamily.stageFor(familyDays);this.manual=manual;this.preview=preview;started=now;feedAt=-1;feeding=false;nextVisit=now+(long)Math.max(20*LifeEngine.MIN,Math.min(90*LifeEngine.MIN,35*LifeEngine.MIN/life.behaviorWeight(109)));
+  studioPreview.reset();play.enter(now);demoPlay=false;familyLoaded=true;familyDays=AquariumFamily.days(life);familyStage=AquariumFamily.stageFor(familyDays);this.manual=manual;this.preview=preview;started=now;feedAt=-1;feeding=false;
+  // Scene age controls animation choreography; wall time gives a different swimming phase
+  // on subsequent visits without depending on a continually running simulation.
+  swimOffset=((wall%86400000L+86400000L)%86400000L)/1000f;
+  long meal=life.num("aquarium.lastFeed",0),age=wall-meal;
+  lastMealUptime=meal>0&&age>=0&&age<REST_MS?now-age:NO_MEAL;nextVisit=now+(long)Math.max(20*LifeEngine.MIN,Math.min(90*LifeEngine.MIN,35*LifeEngine.MIN/life.behaviorWeight(109)));
   if(!preview){life.beginBehavior(109,wall);life.put("aquarium.visits",life.num("aquarium.visits",0)+1);}
  }
  boolean tick(LifeEngine life,long now,long wall,boolean paused){
   if(started<0)return false;
   if(paused){stop(life,now);return false;}
-  if(!manual&&now-started>=20000){stop(life,now);return false;}
+  if(!manual&&now-started>=sceneMillis()){stop(life,now);return false;}
   if(feeding&&now-feedAt>=12000)feeding=false;
   if(!demoPlay&&!feeding&&now-started>=2000&&(manual||preview||now-started<=5000)&&((preview&&feedAt<0)||(!preview&&canFeed(life,wall)))){
    feeding=true;feedAt=now;
    if(!preview){int slot=slot(life,wall);long mask=fedMask(life,wall)|(1L<<slot);long day=SurpriseEngine.day(wall);life.put("aquarium.slotDay",day);life.put("aquarium.slotMask",mask);if(life.num("aquarium.feedDay",-1)!=day){life.put("aquarium.feedDay",day);life.put("aquarium.feedCount",0);}
-    life.put("aquarium.feedCount",life.num("aquarium.feedCount",0)+1);life.put("aquarium.lastFeed",wall);life.remember("Shared a quiet aquarium visit",wall);life.memory.setProperty("aquarium.feedNote","The bold angelfish reached the food first");}
+    life.put("aquarium.feedCount",life.num("aquarium.feedCount",0)+1);life.put("aquarium.lastFeed",wall);lastMealUptime=now;life.remember("Shared a quiet aquarium visit",wall);life.memory.remove("aquarium.feedNote");}
    return true;
   }
   return false;
@@ -94,7 +100,8 @@ final class AquariumLife {
  void flush(LifeEngine life){flushFamily(life);life.put("aquarium.activeMs",life.num("aquarium.activeMs",0)+activeMs);activeMs=0;}
  void tap(float x,float y,long now){touchX=Math.max(.05f,Math.min(.95f,x));touchY=Math.max(.08f,Math.min(.9f,y));if(now-lastContact>700)touchAt=now;lastContact=rippleAt=now;}
  static float turn(float velocity,float gain){return Math.max(-1f,Math.min(1f,velocity*gain));}
- void pose(float t,int i,float attraction,float targetX,float targetY,float[] out){
+ void pose(float t,int i,float attraction,float targetX,float targetY,float[] out){pose(t,i,attraction,targetX,targetY,0,out);}
+ void pose(float t,int i,float attraction,float targetX,float targetY,float rest,float[] out){
   fish(t,i,attraction,targetX,targetY,out);
   if(i<2){
    // A slow angelfish pair glides in soft arcs and small linked turns.
@@ -114,8 +121,30 @@ final class AquariumLife {
    float vx=.33f*(.11f+.8f*.043f*(float)Math.cos(t*.043f))*(float)Math.cos(t*.11f+.8f*swing)+.05f*.31f*(float)Math.cos(t*.31f+1.7f);
    out[0]=x+(targetX-x)*attraction*.45f;out[1]=.835f+.02f*(float)Math.sin(t*.33f+.3f)+.012f*(float)Math.sin(t*.31f+.7f)+(targetY-.835f)*attraction*.5f;out[2]=.72f+.09f*(float)Math.sin(t*.07f+1.1f);out[3]=turn(vx,15f);
   }
+  // After a real meal, each species rests in its own preferred zone. Guarding
+  // parents stay by the leaf. A tap can still attract them.
+  float settle=Math.max(0,Math.min(1,rest))*(1-Math.min(1,attraction));
+  if(settle>0){
+   boolean guarding=i<2&&familyStage>=2&&familyStage<=5;
+   float strength=settle*(i==4?.82f:i<2?.57f:.23f);
+   float rx=guarding?(.20f+(i==0?-.055f:.075f)):i==0?.43f:i==1?.61f:i==4?.68f:.50f+(i-3)*.05f;
+   float ry=guarding?(i==0?.43f:.60f):i==0?.49f:i==1?.57f:i==4?.85f:.52f;
+   out[0]+=(rx-out[0])*strength;out[1]+=(ry-out[1])*strength;
+  }
  }
- float fade(long now){if(started<0)return 0;return HandMotion.ease((now-started)/1400f)*(manual?1:HandMotion.ease((20000-(now-started))/1800f));}
+ long sceneMillis(){return feedAt>=0&&!preview?36000:20000;}
+ float swimTime(long now){return swimOffset+Math.max(0,now-started)/1000f;}
+ float sated(long now){
+  if(lastMealUptime==NO_MEAL)return 0;long age=now-lastMealUptime;
+  if(age<12000||age>=REST_MS)return 0;
+  return HandMotion.ease((age-12000)/10000f)*HandMotion.ease((REST_MS-age)/90000f);
+ }
+ static float appetite(float feedSeconds,int fish){
+  // The bold fish leads; the shy fish approaches the same meal a little later.
+  float delay=fish==1?2f:fish==4?1.2f:0;
+  return feedSeconds>=3+delay&&feedSeconds<12?HandMotion.ease((feedSeconds-3-delay)/1.5f)*HandMotion.ease((12-feedSeconds)/2):0;
+ }
+ float fade(long now){if(started<0)return 0;return HandMotion.ease((now-started)/1400f)*(manual?1:HandMotion.ease((sceneMillis()-(now-started))/1800f));}
  float feed(long now){return feedAt<0?-1:(now-feedAt)/1000f;}
  static void fish(float t,int i,float attraction,float targetX,float targetY,float[] out){
   float x,y,z,facing;

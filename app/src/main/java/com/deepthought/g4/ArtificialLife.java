@@ -18,15 +18,19 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
  // A mood is an enduring affect, separate from the current intention or who is looking at him.
  static final int EVEN=0,DRY=1,CONTENTED=2,INQUISITIVE=3,MISCHIEVOUS=4,IRRITABLE=5,WEARY=6;
  static final String[] MOODS={"Even","Dry","Contented","Inquisitive","Mischievous","Irritable","Weary"};
+ // Each line expresses an attitude, not its diagnostic name. Quiet, affectionate
+ // and thoughtful lines remain alongside the dry humour.
  static final String[][] MOOD_VOICE={
-  {"Even. All is proceeding exactly as expected.","An even mood. No strong opinions. For now."},
-  {"Dry. The desk remains deeply unimpressive.","A dry mood. My enthusiasm is taking a short break."},
-  {"Contented. This is all rather pleasant.","A good mood. I shall keep it quiet. Probably."},
-  {"Inquisitive. Something here deserves a closer look.","Curious again. It comes and goes."},
-  {"Mischievous. I am considering a small scheme.","A playful mood. The desk should be careful."},
-  {"Irritable. I am not cross. I am precise.","The current mood is best described as grumpy."},
-  {"Weary. Even my thoughts are sitting down.","Tired. I shall think slowly and with dignity."}};
- int affect=DRY;long affectSince;float morningResidue;long lastMorningDay=-1;long ownerLiftAt=-1,lastTypingAt=-1;float mirror;final long[] replyAt=new long[32];
+  {"Nothing urgent, for once.","We can leave things as they are.","A perfectly acceptable stretch of silence.","No objection from this corner."},
+  {"Well. That was an interesting use of time.","I shall give that the consideration it deserves.","A small pause in proceedings. An improvement.","I have no notes. That is unusual.","The desk seems determined to remain a desk.","Perhaps that was the intention. One hopes."},
+  {"This will do rather nicely.","Not every moment needs improving.","There is something to be said for good company.","I could stay like this for a while.","The quiet is rather pleasant, actually.","We seem to be doing all right."},
+  {"There is more to that than meets the eye.","I might have been looking at that all wrong.","Something about this merits a second look.","I wonder what I have overlooked.","A thought has occurred. I shall investigate.","The ordinary things are usually the interesting ones."},
+  {"I have an idea. Do not look so concerned.","No, absolutely nothing is being planned.","I shall behave impeccably. For the time being.","Let us see if you are paying attention.","A very small experiment. Probably harmless.","There is no reason to suspect me. Yet."},
+  {"I preferred the previous arrangement.","I was having a perfectly adequate morning.","I shall reserve judgement. With some effort.","I had almost attained a state of peace.","I am exercising considerable restraint.","If we could all be a little less necessary.","A moment's peace would be quite extravagant."},
+  {"Even my thoughts are sitting down.","I shall return to the matter in due course.","The world can manage without me for a moment.","I think that is quite enough exertion.","A brief pause seems entirely defensible.","My ambitions are having a little lie down."}};
+ int affect=DRY;long affectSince;float morningResidue;long lastMorningDay=-1;
+ long ownerLiftAt=-1,ownerStableSince=-1,lastTypingAt=-1,lastGentleMoodAt=-600000L;
+ boolean ownerLiftArmed=true;float mirror;final long[] replyAt=new long[32];
  float temper;int bit=-1;long bitDay=-1;java.util.Random quirk=new java.util.Random(1);
  // V28 personality core: lasting traits, slow bond, unfinished work.
  float curiosity=-1,sociability=-1,playfulness=-1,calm=-1,bond;
@@ -248,13 +252,13 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
  void record(String msg){
   long n=life.num("alive24.logCount",0);life.memory.setProperty("alive24.log"+(n%12),msg);life.put("alive24.logCount",n+1);dirty=true;
  }
- void pause(){ownerLiftAt=-1;mirror=0;poseFree=false;playVisible=0;wasOwner=false;ownerSeenFrom=-1;last=-1;captionAt=-1;caption="";event=NONE;eventDue=-1;lastReactAt=-10000;ticAt=-1;fixAt=-1;soundLook=-1;rhythmAt=-1;knockAt=-1;fishViewAt=-1;payoffAt=-1;setupIndex=-1;projectMutterNext=-1;eligible=eligibleCare=false;lastNotice=-1;returnGap=0;}
+ void pause(){ownerLiftAt=-1;ownerStableSince=-1;ownerLiftArmed=lastOwner<0;mirror=0;poseFree=false;playVisible=0;wasOwner=false;ownerSeenFrom=-1;last=-1;captionAt=-1;caption="";event=NONE;eventDue=-1;lastReactAt=-10000;ticAt=-1;fixAt=-1;soundLook=-1;rhythmAt=-1;knockAt=-1;fishViewAt=-1;payoffAt=-1;setupIndex=-1;projectMutterNext=-1;eligible=eligibleCare=false;lastNotice=-1;returnGap=0;}
  void nightRest(){pause();lastOwner=-1;firstAwake=true;fatigue=.15f;frustration*=.20f;noise=0;focus=.70f;rested=true;goal=REST;goalAge=0;phase=0;issued=false;action=0;actionSeen=false;depth=1;temper=approach(temper,.52f,.55f);save();}
  void invite(long now){inviteAt=now;signal(TOUCH,now);play=Math.max(.78f,clamp(play+.22f));playAfter=Math.min(playAfter,now+500);}
  void signal(int kind,long now){
   ensureTraits(now);
   if(kind==NOISE){startleAt=now;frustration=clamp(frustration+.12f*res(calm));noise=clamp(noise+.14f*res(calm));lastSound=now;focus=clamp(focus-.12f*res(calm));lastLoudAt=now;tRough++;lastCue=kind;lastCueAt=now;}
-  else if(kind==WAVE||kind==TOUCH){if(kind==WAVE)lastWave=now;lastContact=now;if(morningResidue>0){morningResidue=0;dirty=true;}lastNotice=now;connection=clamp(connection-.22f*tf(sociability));warmth=clamp(warmth+.09f*tf(sociability));frustration=clamp(frustration-.08f*tf(calm));play=clamp(play+.10f*tf(playfulness));bond=clamp(bond+.0015f*tf(sociability));tGentle++;lastCue=kind;lastCueAt=now;}
+  else if(kind==WAVE||kind==TOUCH){if(kind==WAVE)lastWave=now;lastContact=now;if(morningResidue>0&&now-lastGentleMoodAt>=45000){morningResidue=Math.max(0,morningResidue-(kind==WAVE?.08f:.13f));lastGentleMoodAt=now;dirty=true;}lastNotice=now;connection=clamp(connection-.22f*tf(sociability));warmth=clamp(warmth+.09f*tf(sociability));frustration=clamp(frustration-.08f*tf(calm));play=clamp(play+.10f*tf(playfulness));bond=clamp(bond+.0015f*tf(sociability));tGentle++;lastCue=kind;lastCueAt=now;}
   else if(kind==POKE){startleAt=now;frustration=clamp(frustration+(.15f+.14f*(float)(1-life.patience))*res(calm));warmth=clamp(warmth-.04f);lastContact=now;lastNotice=now;tRough++;lastCue=kind;lastCueAt=now;}
   else if(kind==TYPING){lastTypingAt=now;boredom=clamp(boredom+.045f*res(playfulness));interest=clamp(interest+.025f*tf(curiosity));}
   else if(kind==CUP||kind==PHONE||kind==LIGHT){interest=clamp(interest+.12f*tf(curiosity));novelty=clamp(novelty+.10f*tf(curiosity));lastNotice=now;lastSeenAt=now;lastCue=kind;lastCueAt=now;}
@@ -297,7 +301,7 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
  }
  String familyThought(){
   if(!tankOn||goal==REST||goal==WITHDRAW)return null;
-  long days=life.num("aquarium.family.days",0);int stage=days>=120?7:days>=90?6:days>=68?5:days>=63?4:days>=60?3:days>=45?2:days>=20?1:0;
+  int stage=AquariumFamily.stage(life);
   if(stage<=life.num("alive31.familyMention",0))return null;
   String[] lines={"","The angelfish have become rather inseparable.","They have chosen a leaf. Apparently it meets specifications.","Eggs. On the leaf. I shall be insufferably vigilant.","The eggs have hatched. I am trying not to hover.","Two little angelfish. I am now outnumbered.","The little ones are growing their fins. Rather splendid.","Four angelfish. This has become quite an enterprise."};
   life.put("alive31.familyMention",stage);dirty=true;return lines[stage];
@@ -339,17 +343,20 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   owner=known;person=present;social=present&&!stranger&&(known||lastOwner>=0&&now-lastOwner<25000);eligibleCare=visible&&!quiet;eligible=eligibleCare&&!stranger;
   if(last>=0&&now-last<250&&eligible)return;
   float dt=last<0?0:Math.max(0,Math.min(1000,now-last))/1000f;last=now;tankOn=tankEnabled;ensureTraits(now);
-  if(!eligible){captionAt=-1;blocked="Quiet, hidden, or unfamiliar";poseFree=false;if((!visible||quiet)&&goal==PLAY&&phase<3&&action==0){goal=COMPANY;goalAge=0;phase=0;playVisible=playWaiting=0;playAfter=Math.max(playAfter,now+120000);why=reason(COMPANY,false);}return;}
+  if(!eligible){ownerStableSince=-1;captionAt=-1;blocked="Quiet, hidden, or unfamiliar";poseFree=false;if((!visible||quiet)&&goal==PLAY&&phase<3&&action==0){goal=COMPANY;goalAge=0;phase=0;playVisible=playWaiting=0;playAfter=Math.max(playAfter,now+120000);why=reason(COMPANY,false);}return;}
   if(firstAwake){firstAwake=false;if(morning){fatigue=Math.max(fatigue,.48f);frustration=Math.max(frustration,.12f+.22f*(float)(1-life.patience));}}
   long localDay=wallClock>0?life.localDay(wallClock):now/86400000L;
   if(!morning&&lastMorningDay!=localDay)morningResidue=0;
-  if(morning&&lastMorningDay!=localDay){lastMorningDay=localDay;morningResidue=.82f;dirty=true;}
+  if(morning&&lastMorningDay!=localDay){lastMorningDay=localDay;morningResidue=.82f;lastGentleMoodAt=-600000L;dirty=true;}
   morningResidue=Math.max(0,morningResidue-dt/(30*60f));
   if(rested){rested=false;goal=REFLECT;goalAge=0;fatigue=Math.max(fatigue,morning?.55f:.25f);record("Woke from overnight rest; regaining focus");}
   if(known){
-   if(!wasOwner){ownerLiftAt=now;ownerSeenFrom=now;if(lastOwner>=0&&now-lastOwner>=3*LifeEngine.MIN){long gap=now-lastOwner;signal(RETURN,now);returnGap=gap;nextRemark=Math.max(nextRemark,now+20000+quirk.nextInt(10000));}}
+   if(lastOwner<0||now-lastOwner>=30000)ownerLiftArmed=true;
+   if(ownerStableSince<0)ownerStableSince=now;
+   if(ownerLiftArmed&&now-ownerStableSince>=900){ownerLiftAt=now;ownerLiftArmed=false;}
+   if(!wasOwner){ownerSeenFrom=now;if(lastOwner>=0&&now-lastOwner>=3*LifeEngine.MIN){long gap=now-lastOwner;signal(RETURN,now);returnGap=gap;nextRemark=Math.max(nextRemark,now+20000+quirk.nextInt(10000));}}
    lastOwner=now;
-  }
+  }else{ownerStableSince=-1;if(lastOwner<0||now-lastOwner>=30000)ownerLiftArmed=true;}
   if(cameraUp&&!known&&lastOwner>0&&!wasOwner&&now-lastOwner>=2*LifeEngine.MIN&&ownerSeenFrom>0&&lastOwner-ownerSeenFrom>=20000&&now-lastLeave>180000&&(event==NONE||now-eventAt>12000)){missAt=now;lastLeave=now;ownerSeenFrom=-1;}
   wasOwner=known;
 boolean visitor=present&&stranger;
@@ -358,7 +365,7 @@ strangerNow=visitor;wasStranger=visitor;
   if(eventAt>=0&&now-eventAt>40000){event=NONE;eventDue=-1;}
   if(!occupied&&action==0)goalAge+=(long)(dt*1000);
   if(goal==PLAY&&poseFree&&!occupied)playVisible+=(long)(dt*1000);
-   boolean deskBusy=occupied||(known&&lastTypingAt>0&&now-lastTypingAt<45000);mirror=approach(mirror,deskBusy&&known&&!stranger&&affect!=IRRITABLE?1f:0f,dt/5f);
+   boolean deskBusy=known&&lastTypingAt>=0&&now-lastTypingAt<45000;mirror=approach(mirror,deskBusy&&known&&!stranger&&affect!=IRRITABLE?1f:0f,dt/5f);
   if((social||inviteAt>=0&&now-inviteAt<10000)&&now>=playAfter&&play>.68f&&goal!=PLAY&&!occupied&&fatigue<.76f&&frustration<.40f)playWaiting=Math.min(30000,playWaiting+(long)(dt*1000));else if(play<.55f||frustration>.55f||now<playAfter)playWaiting=0;
   noise=approach(noise,pressure,dt/4);
 if(pressure-prevPressure>.28f&&pressure>.42f&&now-lastLoudAt>4000){lastLoudAt=now;startleAt=now;frustration=clamp(frustration+.05f);if(event==NONE){event=NOISE;eventAt=now;eventGoal=goal;eventAction=action;}}
@@ -614,24 +621,38 @@ return 0;
   return null;
  }
  String moodVoice(long now){
-  if(affect==EVEN)return null;
-  if(quirk.nextInt(100)>=34)return null;
-  return pickVoice(MOOD_VOICE[affect],"mood"+affect);
+  if(quirk.nextInt(100)>=(affect==EVEN?14:30))return null;
+  return pickVoice(MOOD_VOICE[affect],"moodRefine"+affect);
  }
- /** One longer thought a day, built only from real stored events. */
+ /** An occasional reflection, grounded in a recent real experience, not a daily report. */
  String longThought(long now){
-  if(wallClock<=0||goal!=COMPANY&&goal!=REFLECT)return null;
+  if(wallClock<=0||(goal!=COMPANY&&goal!=REFLECT))return null;
   long day=life.localDay(wallClock);
   if(day<=life.num("alive31.longDay",-1L))return null;
   int stage=AquariumFamily.stage(life);String did=life.memory.getProperty("alive26.did","");
-  if(stage<1&&did.isEmpty())return null;
-  String line;
-  if(!did.isEmpty()){
-   line="Long thought: I "+did+".";
-   String fam=" Angelfish days: "+life.num("aquarium.family.days",0)+".";
-   if(stage>=1&&line.length()+fam.length()<=72)line=line+fam;
-  }else line="Long thought: angelfish days "+life.num("aquarium.family.days",0)+" shared with me.";
-  if(line.length()>72)line=line.substring(0,71)+".";
+  String line=null;boolean recalls=false;
+  if(!did.isEmpty()&&didFresh(now,45*LifeEngine.MIN)&&life.num("alive26.didTold",-1)!=didStamp()){
+   // Retain the truthful recall, with a short natural observation rather than a label.
+   String first="I "+did+".";
+   String second=affect==IRRITABLE?" At least that is settled.":affect==CONTENTED?" Not a bad use of one’s time.":" Quite satisfactory, on reflection.";
+   line=first.length()+second.length()<=72?first+second:first;
+   if(line.length()>72)line=null;else recalls=true;
+  }else{
+   long visit=life.num("alive24.tankAt",0);
+   if(!tankOn||visit<=0||wallClock<visit||wallClock-visit>35*LifeEngine.MIN)return null;
+   String[] reflections={
+    "Watching the fish makes the desk feel a little less small.",
+    "Those two have grown rather fond of one another.",
+    "Of all the leaves, they have become devoted to that one.",
+    "I find myself checking that leaf rather more often.",
+    "Such tiny things, requiring such a great deal of attention.",
+    "The little swimmers have made the tank feel rather different.",
+    "They are growing. I had not expected to be quite so invested.",
+    "The tank feels quite like a little household now."};
+   line=reflections[stage];
+  }
+  if(line==null||saidRecently(line)||line.equals(life.memory.getProperty("alive25.lastRemark","")))return null;
+  if(recalls)life.put("alive26.didTold",didStamp());
   life.put("alive31.longDay",day);dirty=true;return line;
  }
  /** A quiet thought that follows from what he is doing, remembers, or left unfinished. */
