@@ -60,9 +60,9 @@ final class WorldArt {
   for(int n=0;n<6;n++){int i=order[n];System.arraycopy(fishFrames,i*4,fishPose,0,4);
    float z=fishPose[2],size=h*(.030f+.045f*z),x=w*fishPose[0]+tiltX*w*.025f*z,y=h*fishPose[1]+tiltY*h*.022f*z;
    if(i==4){float low=Math.max(0,Math.min(1,(fishPose[1]-.62f)/.20f));tint(0x02080b,a255(fade*42*low));c.drawOval(x-h*.052f,h*.900f-h*.007f,x+h*.052f,h*.900f+h*.007f,p);}
-   if(i<2)freshwater.angel(c,x,y,size,fishPose[3],t,fade,i);else if(i==2||i==3)freshwater.tetra(c,x,y,size*.78f,fishPose[3],t,fade);else if(i==4)freshwater.cory(c,x,y,size*.85f,fishPose[3],t,fade);else drawFish(c,x,y,size,fishPose[3],i%3,t,fade);
+   smallFish(c,x,y,size*1.35f,fishPose[3],i%3,t,fade);
   }
-  freshwater.offspring(c,w,h,tank.familyStage,t,fade);
+  
   if(feed>=0&&feed<14){
    float reach=HandMotion.ease(feed/1.8f)*HandMotion.ease((11-feed)/2),jarX=w*.57f,jarY=h*(.43f-.27f*reach),pinchX=w*(.38f+.10f*reach+.008f*(float)Math.sin(feed*2)),pinchY=h*(.43f-.27f*reach);
    if(reach>0){tank.studioPreview.recordAction();color(0xffb5a074);p.setAlpha(Math.round(fade*255));c.drawRect(jarX-h*.044f,jarY-h*.052f,jarX+h*.044f,jarY+h*.052f,p);color(0xff6b8a82);p.setAlpha(Math.round(fade*255));c.drawRect(jarX-h*.050f,jarY-h*.066f,jarX+h*.050f,jarY-h*.048f,p);color(0xffe4d5a5);p.setAlpha(Math.round(fade*255));c.drawCircle(jarX,jarY,h*.012f,p);
@@ -70,13 +70,11 @@ final class WorldArt {
    for(int i=0;i<10;i++){float age=feed-3.2f-i*.17f;if(age>=0&&age<5){float yy=h*(.17f+age*.075f),xx=w*(.48f+(i%3-1)*.012f+.009f*(float)Math.sin(age+i));color(0xffd9bd83);p.setAlpha(Math.round(fade*240*HandMotion.ease((5-age)/1.5f)));c.drawOval(xx-h*.002f,yy-h*.003f,xx+h*.002f,yy+h*.003f,p);}}
   }
   playArt(c,w,h,now,tank);
-  // Rising bubbles with a bright glint.
-  path.reset();pixelPath.reset();
-  for(int i=0;i<5;i++){float rise=(t*(.041f+.013f*(i%3))+i*.21f)%1f;if(rise<0)rise+=1;float bx=w*(.09f+i*.20f)+tiltX*w*.018f+w*.011f*(float)Math.sin(rise*12f+i*1.9f+t*.6f),by=h*(.985f-rise*.90f),br=h*(.0036f+.0015f*(i%3));ovalInto(path,bx,by,br,br);ovalInto(pixelPath,bx-br*.34f,by-br*.34f,br*.32f,br*.32f);}
-  tint(0xa8dcea,a255(fade*70));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*.0011f));c.drawPath(path,p);p.setStyle(Paint.Style.FILL);tint(0xe4f7fb,a255(fade*105));c.drawPath(pixelPath,p);
-  // Slow drifting specks.
-  path.reset();for(int i=0;i<6;i++){float fx=w*((i*.167f+t*.009f*(1+(i%3)*.35f))%1f),fy=h*(.14f+.74f*(.5f+.5f*(float)Math.sin(t*.09f+i*1.31f)));float rr=h*(.0013f+.0005f*(i%2));ovalInto(path,fx+tiltX*w*.012f,fy,rr,rr);}tint(0xc4e9f1,a255(fade*26));c.drawPath(path,p);
-  if(now-tank.rippleAt<1200)ripple(c,w*tank.touchX,h*tank.touchY,h*.10f,(now-tank.rippleAt)/1200f,fade);
+  // A few simple bubbles.
+   tint(0xa8dcea,a255(fade*70));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,h*.0011f));
+   for(int i=0;i<3;i++){float rise=(t*(.05f+.02f*(i%2))+i*.33f)%1f;if(rise<0)rise+=1;float bx=w*(.14f+i*.30f)+tiltX*w*.018f+w*.011f*(float)Math.sin(rise*12f+i*1.9f+t*.6f),by=h*(.985f-rise*.90f);c.drawCircle(bx,by,h*(.0042f+.0015f*(i%2)),p);}
+   p.setStyle(Paint.Style.FILL);
+   if(now-tank.rippleAt<1200)ripple(c,w*tank.touchX,h*tank.touchY,h*.10f,(now-tank.rippleAt)/1200f,fade);
   p.setAlpha(255);p.setShader(null);p.setStyle(Paint.Style.FILL);
   if(tank.manual){color(0x779bb7bf);p.setStrokeWidth(h*.003f);c.drawLine(w-h*.075f,h*.035f,w-h*.035f,h*.075f,p);c.drawLine(w-h*.035f,h*.035f,w-h*.075f,h*.075f,p);}
  }
@@ -98,7 +96,14 @@ final class WorldArt {
   p.setAlpha(255);p.setShader(null);p.setStyle(Paint.Style.FILL);
  }
  // Only scene entry/exit changes opacity. Distance is conveyed by size and layering.
- void glass(Canvas c,float w,float h,float fade){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(0xffa5cbd3);p.setAlpha(Math.round(12*fade));path.reset();path.moveTo(w*.13f,0);path.lineTo(w*.20f,0);path.lineTo(w*.39f,h);path.lineTo(w*.32f,h);path.close();path.moveTo(w*.70f,0);path.lineTo(w*.72f,0);path.lineTo(w*.91f,h);path.lineTo(w*.89f,h);path.close();c.drawPath(path,p);p.setAlpha(255);}
+ void smallFish(Canvas c,float x,float y,float size,float facing,int kind,float t,float fade){
+  int a=a255(fade*255),body=kind==0?0xffc47a45:kind==1?0xff5a93ad:0xff8a6c9f,tail=kind==0?0xff9c5b33:kind==1?0xff3d7188:0xff6a5280;
+  float dir=facing>=0?1f:-1f,wob=.35f*(float)Math.sin(t*4.5f+kind);
+  tint(body,a);c.drawOval(x-size*.72f,y-size*.40f,x+size*.72f,y+size*.40f,p);
+  path.reset();path.moveTo(x-dir*size*.55f,y);path.lineTo(x-dir*size*1.25f,y-size*.42f+wob*size*.3f);path.lineTo(x-dir*size*1.25f,y+size*.42f+wob*size*.3f);path.close();tint(tail,a);c.drawPath(path,p);
+  tint(0xff10212a,a);c.drawCircle(x+dir*size*.42f,y-size*.08f,Math.max(1,size*.07f),p);
+ }
+ void glass(Canvas c,float w,float h,float fade){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(0xffa5cbd3);p.setAlpha(Math.round(12*fade));c.drawRect(w*.13f,0,w*.20f,h,p);c.drawRect(w*.70f,0,w*.72f,h,p);p.setAlpha(255);}
  void drawFish(Canvas c,float x,float y,float size,float facing,int kind,float t,float fade){
   float turn=Math.max(-1,Math.min(1,facing)),side=(float)Math.sqrt(turn*turn+.025f),dir=turn/side;
   float breadth=.52f+.48f*Math.abs(turn),left=-breadth*(.88f-.18f*dir),right=breadth*(.88f+.18f*dir);
