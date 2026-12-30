@@ -19,6 +19,11 @@ public class FaceExpressionRegression {
   f.preview(110000);f.cancelPreview();check(!f.previewing(),"preview cancellation");
   f=new FaceExpression();int previous=BASE;for(long t=0;t<6000;t+=25){frame(f,t,t<3000,false,t>3000?.6f:0,-1,0,false,false,false,true,true,true);check(distance(previous,f.color)<90,"no instantaneous color flash");check(f.mouth>=0&&f.mouth<=1,"mouth bounded");previous=f.color;}
   check(FaceExpression.emotionState(90,6)==0&&FaceExpression.emotionState(90,-1)==0,"expired expressions do not linger");
+  f=new FaceExpression();f.companionPalette=true;f.steadyColors=true;
+  for(long t=0;t<10000;t+=25)frame(f,t,true,false,0,-1,0,false,false,false,true,true,true);
+  check(f.ownerLatched&&f.state==FaceExpression.BASE&&f.mouth<.03f,"owner does not force happiness in living companion");
+  f.update(10025,BASE,CompanionState.ANNOYED,true,false,0,-1,0,false,false,false,true,true,true);
+  check(f.state==FaceExpression.ANNOYED,"enduring mood takes priority over owner");
   System.out.println("PASS "+checks+" expressive-face checks: stable owner color, flicker, emotion priorities, short mouth envelopes, settings, smooth transitions, rest and preview timing");
  }
 }

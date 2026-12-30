@@ -3,6 +3,7 @@ import android.graphics.*;
 /** Distinct freshwater silhouettes; every path is transformed to pixels before drawing (Android 6). */
 final class FreshwaterFish {
  final Paint p=new Paint(3);final Path path=new Path(),pixels=new Path();final Matrix matrix=new Matrix();
+ final Shader pearl=new LinearGradient(-.45f,-1,.5f,1,new int[]{0xfff3e4b1,0xffc2bd9e,0xff687b81},null,Shader.TileMode.CLAMP);
  final Shader silver=new LinearGradient(-.45f,-1,.5f,1,new int[]{0xfff1f1db,0xffa8bdc4,0xff526878},null,Shader.TileMode.CLAMP);
  float size;int alpha;
  void color(int c){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(c);p.setAlpha(alpha);} void oval(Path q,float x,float y,float rx,float ry){float kx=rx*.55228475f,ky=ry*.55228475f;q.moveTo(x+rx,y);q.cubicTo(x+rx,y+ky,x+kx,y+ry,x,y+ry);q.cubicTo(x-kx,y+ry,x-rx,y+ky,x-rx,y);q.cubicTo(x-rx,y-ky,x-kx,y-ry,x,y-ry);q.cubicTo(x+kx,y-ry,x+rx,y-ky,x+rx,y);q.close();}
@@ -10,11 +11,11 @@ final class FreshwaterFish {
  void emit(Canvas c){path.transform(matrix,pixels);c.drawPath(pixels,p);}
  void begin(Canvas c,float x,float y,float size,float fade){this.size=size;alpha=Math.round(Math.max(0,Math.min(1,fade))*255);matrix.setScale(size,size);c.save();c.translate(x,y);}
  void end(Canvas c){silver.setLocalMatrix(null);p.setShader(null);p.setStyle(Paint.Style.FILL);p.setAlpha(255);c.restore();}
- void angel(Canvas c,float x,float y,float size,float facing,float t,float fade,int member){begin(c,x,y,size,fade);float dir=facing/(float)Math.sqrt(facing*facing+.025f),bw=.42f+.58f*Math.abs(facing),hd=(dir<0?-1f:1f)*bw,wave=.09f*(float)Math.sin(t*2.1f+member*1.2f),flutter=.06f*(float)Math.sin(t*3.3f+member);angelFins(c,hd,bw,wave,flutter,member);angelMarks(c,hd,bw);angelEye(c,hd);end(c);}
+ void angel(Canvas c,float x,float y,float size,float facing,float t,float fade,int member){begin(c,x,y,size,fade);float dir=facing/(float)Math.sqrt(facing*facing+.025f),bw=.42f+.58f*Math.abs(facing),hd=(dir<0?-1f:1f)*bw,wave=.09f*(float)Math.sin(t*2.1f+member*1.2f),flutter=.06f*(float)Math.sin(t*3.3f+member);angelFins(c,hd,bw,wave,flutter,member);if(Math.abs(facing)<.13f){color(0xffb4c5c6);path.reset();oval(path,0,0,.20f,.66f);emit(c);color(0xff455662);c.drawCircle(-.12f*size,-.12f*size,.048f*size,p);c.drawCircle(.12f*size,-.12f*size,.048f*size,p);}else{angelMarks(c,hd,bw,member);angelEye(c,hd);}end(c);}
  void tetra(Canvas c,float x,float y,float size,float facing,float t,float fade){
  begin(c,x,y,size,fade);float dir=facing/(float)Math.sqrt(facing*facing+.025f),w=.35f+.65f*Math.abs(facing),tail=.10f*(float)Math.sin(t*7.5f);
  shade(0xff8aa6b2,.78f);path.reset();path.moveTo(-dir*w*.92f,0);path.lineTo(-dir*w*1.58f,-.44f+tail);path.quadTo(-dir*w*1.34f,tail*.35f,-dir*w*1.60f,.42f+tail);path.quadTo(-dir*w*1.22f,.08f,-dir*w*.92f,0);path.close();path.moveTo(-dir*w*.04f,-.28f);path.quadTo(dir*w*.14f,-.62f,dir*w*.34f,-.50f);path.quadTo(dir*w*.22f,-.30f,dir*w*.30f,-.16f);path.close();path.moveTo(-dir*w*.10f,.26f);path.quadTo(-dir*w*.20f,.58f+tail*.4f,dir*w*.06f,.46f);path.quadTo(dir*w*.04f,.30f,dir*w*.06f,.20f);path.close();emit(c);
- shade(0xff8fa9ab,.95f);path.reset();path.moveTo(-w*1.15f,0);path.cubicTo(-w*.8f,-.38f,w*.8f,-.35f,w*1.18f,0);path.cubicTo(w*.8f,.30f,-w*.8f,.32f,-w*1.15f,0);path.close();emit(c);
+ shade(0xff8fa9ab,1f);path.reset();path.moveTo(-w*1.15f,0);path.cubicTo(-w*.8f,-.38f,w*.8f,-.35f,w*1.18f,0);path.cubicTo(w*.8f,.30f,-w*.8f,.32f,-w*1.15f,0);path.close();emit(c);
  shade(0xff67eef7,.92f);path.reset();path.moveTo(-w*.93f,-.11f);path.quadTo(0,-.15f,w*.94f,-.09f);path.lineTo(w*.94f,-.01f);path.quadTo(0,-.05f,-w*.93f,.00f);path.close();emit(c);
  shade(0xffd95c54,.94f);path.reset();path.moveTo(-dir*w*.86f,.05f);path.lineTo(dir*w*.06f,.04f);path.lineTo(dir*w*.06f,.23f);path.lineTo(-dir*w*.80f,.18f);path.close();emit(c);
  float eyeX=dir*w*.90f;color(0xffd7eef0);c.drawCircle(eyeX*size,-.07f*size,.092f*size,p);color(0xff0f222c);c.drawCircle(eyeX*size,-.07f*size,.062f*size,p);end(c);
@@ -40,8 +41,8 @@ void angelFins(Canvas c,float hd,float bw,float wave,float flutter,int member){
  for(int i=0;i<2;i++){float vx=hd*(.26f-i*.07f),tx=hd*(-.02f-i*.08f)+flutter,ey=1.92f+(member==1?.18f:0);path.moveTo(vx,.50f);path.quadTo(vx-hd*.06f+wave,1.15f,tx,ey);path.lineTo(tx+hd*.025f,ey);path.quadTo(vx-hd*.06f+wave+hd*.03f,1.15f,vx+hd*.035f,.50f);path.close();}
  emit(c);
 }
-void angelMarks(Canvas c,float hd,float bw){
- color(0xffffffff);silver.setLocalMatrix(matrix);p.setShader(silver);path.reset();path.moveTo(-hd*.52f,.02f);path.cubicTo(-hd*.42f,-.80f,hd*.12f,-1.04f,hd*.58f,-.18f);path.cubicTo(hd*.72f,.10f,hd*.34f,.92f,-hd*.44f,.58f);path.close();emit(c);silver.setLocalMatrix(null);
+void angelMarks(Canvas c,float hd,float bw,int member){
+ color(0xffffffff);Shader body=member==1?pearl:silver;body.setLocalMatrix(matrix);p.setShader(body);path.reset();path.moveTo(-hd*.52f,.02f);path.cubicTo(-hd*.42f,-.80f,hd*.12f,-1.04f,hd*.58f,-.18f);path.cubicTo(hd*.72f,.10f,hd*.34f,.92f,-hd*.44f,.58f);path.close();emit(c);body.setLocalMatrix(null);
  color(0xff314650);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,size*.032f));path.reset();path.moveTo(-hd*.52f,.02f);path.cubicTo(-hd*.42f,-.80f,hd*.12f,-1.04f,hd*.58f,-.18f);path.cubicTo(hd*.72f,.10f,hd*.34f,.92f,-hd*.44f,.58f);path.close();path.moveTo(hd*.34f,-.28f);path.quadTo(hd*.20f,0,hd*.32f,.28f);emit(c);p.setStyle(Paint.Style.FILL);
  color(0xff314650);path.reset();for(int i=0;i<3;i++){float bx=(-.34f+i*.28f)*bw;path.moveTo(bx-bw*.05f,-.52f);path.quadTo(bx+bw*.07f,0,bx-bw*.015f,.54f);path.lineTo(bx+bw*.07f,.48f);path.quadTo(bx+bw*.15f,0,bx+bw*.05f,-.56f);path.close();}emit(c);
 }

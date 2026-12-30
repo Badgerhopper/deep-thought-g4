@@ -571,8 +571,36 @@ check(h.tone()==1,"a playful need keeps the playful tone");
   ArtificialLife unf=new ArtificialLife(life(),0);unf.beginAction(23,0,wall);unf.observeAction(2000,false);String uw=null;for(int i=0;i<200&&uw==null;i++)uw=unf.unfinishedVoice(2000+5*60000L);check(uw!=null&&inPool(ArtificialLife.UNFINISHED_LINES,uw),"unfinished project returns to mind: "+uw);
   ArtificialLife md=new ArtificialLife(life(),0);md.temper=.08f;md.frustration=.75f;EyeAct e1=new EyeAct();md.pose(e1,1000,500,true,true);check(Float.isFinite(e1.dx)&&Float.isFinite(e1.dy)&&e1.left>0&&e1.right>0&&md.depth>=.10f&&md.depth<=1.25f,"annoyed body language is bounded");md.temper=.90f;md.frustration=0f;md.warmth=.8f;EyeAct e2=new EyeAct();md.pose(e2,2000,500,true,true);check(Float.isFinite(e2.dx)&&Float.isFinite(e2.dy)&&e2.left>0&&e2.right>0,"warm body language is bounded");
  }
+ static void enduringPersonality(){
+  LifeEngine l=life();ArtificialLife a=new ArtificialLife(l,0);long base=wall(2026,Calendar.DECEMBER,21,7,0),t=0;
+  for(int i=0;i<180;i++){t+=1000;a.clock(base+t);a.update(t,true,true,true,false,false,false,true,0,true,false,70);}
+  check(a.affect==ArtificialLife.IRRITABLE&&a.surfaceMood()==CompanionState.ANNOYED,"morning mood lasts minutes even with owner present");
+  a.save();ArtificialLife restored=new ArtificialLife(new LifeEngine(0,new Random(9),l.save()),0);
+  check(restored.affect==a.affect&&Math.abs(restored.morningResidue-a.morningResidue)<.002,"mood and morning inertia survive reinstall-compatible state");
+  Set<Integer> affects=new HashSet<Integer>();int changes=0,visits=0,feeds=0,props=0,play=0,previous=a.affect;boolean am=false,pm=false;long actionEnd=0;int action=0;
+  for(int i=180;i<9*3600;i++){t+=1000;long wall=base+t;a.clock(wall);boolean owner=i%420<405;
+   boolean feeding=t>=2*3600000L&&!am||t>=6*3600000L&&!pm;
+   float pressure=i%2700>=2520?.65f:0;
+   if(action!=0&&t>=actionEnd){a.observeAction(t,false);action=0;}
+   a.update(t,true,owner,owner,false,action!=0,feeding,true,pressure,i<3600,false,70);
+   a.pose(new EyeAct(),t,1000,action==0,owner);
+   if(a.affect!=previous){changes++;previous=a.affect;}affects.add(a.affect);
+   if(a.laughAt==t)play++;
+   if(action==0){int request=a.request(t,wall,false,feeding,true);if(request!=0){
+    if(request==ArtificialLife.FEED){feeds++;if(t<6*3600000L)am=true;else pm=true;}else if(request==ArtificialLife.VISIT)visits++;else props++;
+    a.beginAction(request,t,wall);a.observeAction(t,true);action=request;actionEnd=t+21000;
+   }}
+  }
+  check(affects.size()>=4&&changes>4&&changes<350,"multiple persistent affective states, not a rapid playlist: "+affects+", "+changes);
+  check(feeds==2&&visits>=1&&visits<=9&&props==0&&play>=4,"care, no default props, meaningful eye-only play: "+feeds+"/"+visits+"/"+props+"/"+play);
+  l.put("aquarium.family.days",68);a.goal=ArtificialLife.COMPANY;a.tankOn=true;
+  check(a.familyThought().contains("Two little angelfish")&&a.familyThought()==null,"real family milestones mentioned once");
+  for(int i=0;i<36;i++)a.rememberSaid("line "+i);
+  check(a.saidRecently("line 0")&&a.saidRecently("line 35"),"longer persistent anti-repetition memory");
+  System.out.println("PASS 9-hour companion simulation: "+affects.size()+" moods, "+changes+" affect transitions, "+a.count+" intentions, "+visits+" casual visits, "+feeds+" meals, "+play+" eye-play moments, "+props+" props");
+ }
  public static void main(String[] args){
-  dialogue();workdayRhythm();repetition();migration();cameraAndEyes();innerVoice();clockContext();rebootAndStage();recall();longDays();quirkAndTemper();realWorld();aliveMore();
+  dialogue();workdayRhythm();repetition();migration();cameraAndEyes();innerVoice();clockContext();rebootAndStage();recall();longDays();quirkAndTemper();realWorld();aliveMore();enduringPersonality();
   System.out.println("PASS "+checks+" V26 companion checks");
  }
 }

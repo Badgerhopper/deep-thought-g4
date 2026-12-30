@@ -39,7 +39,13 @@ final class FaceExpression {
    else if(irritation>=.34f||state==ANNOYED&&irritation>.18f||explicit==ANNOYED)wanted=ANNOYED;
    else if(explicit!=BASE)wanted=explicit;
    else if(stranger)wanted=WARY;
-   else if(!steadyColors&&mood==CompanionState.CURIOUS)wanted=CURIOUS;
+   else if(companionPalette){
+    // Familiarity is not happiness. The companion can acknowledge you without smiling.
+    if(mood==CompanionState.ANNOYED)wanted=ANNOYED;
+    else if(mood==CompanionState.WARY)wanted=WARY;
+    else if(mood==CompanionState.CURIOUS)wanted=CURIOUS;
+    else if(mood==CompanionState.CONTENT)wanted=JOY;
+   }else if(!steadyColors&&mood==CompanionState.CURIOUS)wanted=CURIOUS;
    else if(ownerLatched)wanted=OWNER;
    else if(!steadyColors&&mood==CompanionState.CONTENT)wanted=JOY;
   }
