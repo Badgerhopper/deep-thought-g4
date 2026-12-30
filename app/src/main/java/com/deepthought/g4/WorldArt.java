@@ -3,8 +3,44 @@ import android.graphics.*;
 /** Reused paths and shaders; no mesh sorting or bitmap capture on the draw thread. */
 final class WorldArt {
  final FreshwaterFish freshwater=new FreshwaterFish();final Paint p=new Paint(3);final Path path=new Path(),pixelPath=new Path();final Matrix fishMatrix=new Matrix();final float[] fishPose=new float[4],fishFrames=new float[24];final int[] order=new int[6];
+ // All species share a bounded, pre-rendered atlas. No per-frame image creation.
+ static final int TURNS=9,FIN_PHASES=3;static final int[] AW={112,112,128,112},AH={184,184,56,76},UNIT={40,40,36,34};
+ static volatile Bitmap[][][] atlas;static volatile boolean atlasStarted;
+ final RectF fishDst=new RectF();final Paint spritePaint=new Paint(3);
+ static synchronized void prepareAtlas(){
+  if(atlasStarted)return;atlasStarted=true;
+  Thread worker=new Thread(()->{try{atlas=makeAtlas();}catch(OutOfMemoryError|RuntimeException ignored){/* Species vector fallback remains available. */}},"fish-atlas");
+  worker.setPriority(Thread.MIN_PRIORITY);worker.start();
+ }
+ static Bitmap[][][] makeAtlas(){
+  Bitmap[][][] frames=new Bitmap[4][TURNS][FIN_PHASES];FreshwaterFish art=new FreshwaterFish();
+  for(int kind=0;kind<4;kind++)for(int turn=0;turn<TURNS;turn++)for(int phase=0;phase<FIN_PHASES;phase++){
+   Bitmap b=Bitmap.createBitmap(AW[kind],AH[kind],Bitmap.Config.ARGB_8888);Canvas c=new Canvas(b);
+   float facing=turn*2f/(TURNS-1)-1,t=phase*2.094395f/(kind<2?2.1f:kind==2?7.5f:4.6f);
+   species(art,c,AW[kind]*.5f,AH[kind]*.5f,UNIT[kind],facing,kind,t,1);frames[kind][turn][phase]=b;
+  }return frames;
+ }
+ static void species(FreshwaterFish art,Canvas c,float x,float y,float size,float facing,int kind,float t,float fade){
+  if(kind<2)art.angel(c,x,y,size,facing,t,fade,kind);else if(kind==2)art.tetra(c,x,y,size,facing,t,fade);else art.cory(c,x,y,size,facing,t,fade);
+ }
+ void liveFish(Canvas c,float x,float y,float size,float facing,int kind,float t,float fade){
+  Bitmap[][][] frames=atlas;
+  if(frames==null){species(freshwater,c,x,y,size,facing,kind,t,fade);return;}
+  int turn=Math.max(0,Math.min(TURNS-1,Math.round((facing+1)*.5f*(TURNS-1))));
+  int phase=((int)(t*(kind<2?1.003f:kind==2?3.58f:2.20f)))%FIN_PHASES;if(phase<0)phase+=FIN_PHASES;
+  float scale=size/UNIT[kind],rx=AW[kind]*scale*.5f,ry=AH[kind]*scale*.5f;
+  fishDst.set(x-rx,y-ry,x+rx,y+ry);spritePaint.setAlpha(a255(fade*255));c.drawBitmap(frames[kind][turn][phase],null,fishDst,spritePaint);
+ }
+ void young(Canvas c,float w,float h,AquariumLife tank,float t,float fade){
+  if(tank.familyStage<5)return;float size=h*AquariumFamily.juvenileSize(tank.familyDays,tank.familyStage);
+  float grown=Math.max(0,Math.min(1,(size/h-.007f)/.039f));
+  for(int i=0;i<2;i++){float phase=t*.23f+i*2,base=.20f+.30f*grown,range=.035f+.215f*grown;
+   liveFish(c,w*(base+range*(float)Math.sin(phase)),h*(.63f+.05f*(float)Math.sin(t*.3f+i)),size,(float)Math.cos(phase),i,t,fade);
+  }
+ }
  final Shader[] fishShaders=new Shader[3];Shader water;int width,height;float followX=.5f,followY=.5f;long lastFrame=-1;
  WorldArt(){
+  prepareAtlas();
   int[][] colors={{0xffffd08c,0xffd67c43,0xff663c2c},{0xffb9edf1,0xff659cbd,0xff2a4c6e},{0xffe3c5ef,0xff9b78bd,0xff473951}};
   for(int i=0;i<3;i++)fishShaders[i]=new LinearGradient(-.3f,-.65f,.25f,.65f,colors[i],null,Shader.TileMode.CLAMP);
  }
@@ -60,9 +96,11 @@ final class WorldArt {
   for(int n=0;n<6;n++){int i=order[n];System.arraycopy(fishFrames,i*4,fishPose,0,4);
    float z=fishPose[2],size=h*(.030f+.045f*z),x=w*fishPose[0]+tiltX*w*.025f*z,y=h*fishPose[1]+tiltY*h*.022f*z;
    if(i==4){float low=Math.max(0,Math.min(1,(fishPose[1]-.62f)/.20f));tint(0x02080b,a255(fade*42*low));c.drawOval(x-h*.052f,h*.900f-h*.007f,x+h*.052f,h*.900f+h*.007f,p);}
-   smallFish(c,x,y,size*1.35f,fishPose[3],i%3,t,fade);
+   int kind=i<2?i:i==4?3:2;
+   float body=size*(kind<2?.88f:kind==3?.73f:.61f);
+   liveFish(c,x,y,body,fishPose[3],kind,t+i*.19f,fade);
   }
-  
+  young(c,w,h,tank,t,fade);
   if(feed>=0&&feed<14){
    float reach=HandMotion.ease(feed/1.8f)*HandMotion.ease((11-feed)/2),jarX=w*.57f,jarY=h*(.43f-.27f*reach),pinchX=w*(.38f+.10f*reach+.008f*(float)Math.sin(feed*2)),pinchY=h*(.43f-.27f*reach);
    if(reach>0){tank.studioPreview.recordAction();color(0xffb5a074);p.setAlpha(Math.round(fade*255));c.drawRect(jarX-h*.044f,jarY-h*.052f,jarX+h*.044f,jarY+h*.052f,p);color(0xff6b8a82);p.setAlpha(Math.round(fade*255));c.drawRect(jarX-h*.050f,jarY-h*.066f,jarX+h*.050f,jarY-h*.048f,p);color(0xffe4d5a5);p.setAlpha(Math.round(fade*255));c.drawCircle(jarX,jarY,h*.012f,p);
@@ -103,7 +141,8 @@ final class WorldArt {
   path.reset();path.moveTo(x-dir*size*.55f,y);path.lineTo(x-dir*size*1.25f,y-size*.42f+wob*size*.3f);path.lineTo(x-dir*size*1.25f,y+size*.42f+wob*size*.3f);path.close();tint(tail,a);c.drawPath(path,p);
   tint(0xff10212a,a);c.drawCircle(x+dir*size*.42f,y-size*.08f,Math.max(1,size*.07f),p);
  }
- void glass(Canvas c,float w,float h,float fade){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(0xffa5cbd3);p.setAlpha(Math.round(12*fade));c.drawRect(w*.13f,0,w*.20f,h,p);c.drawRect(w*.70f,0,w*.72f,h,p);p.setAlpha(255);}
+ void glass(Canvas c,float w,float h,float fade){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(0xffa5cbd3);p.setAlpha(Math.round(15*fade));c.drawRect(w*.13f,0,w*.20f,h,p);c.drawRect(w*.70f,0,w*.72f,h,p);p.setAlpha(255);}
+ void waterLight(Canvas c,float w,float h,float t,float fade){float x=w*(.48f+.10f*(float)Math.sin(t*.22f));tint(0xb9f3fa,a255(16*fade));c.drawOval(x-w*.22f,h*.018f,x+w*.22f,h*.052f,p);tint(0xb9f3fa,a255(10*fade));c.drawOval(x-w*.14f,h*.905f,x+w*.02f,h*.915f,p);p.setAlpha(255);}
  void drawFish(Canvas c,float x,float y,float size,float facing,int kind,float t,float fade){
   float turn=Math.max(-1,Math.min(1,facing)),side=(float)Math.sqrt(turn*turn+.025f),dir=turn/side;
   float breadth=.52f+.48f*Math.abs(turn),left=-breadth*(.88f-.18f*dir),right=breadth*(.88f+.18f*dir);

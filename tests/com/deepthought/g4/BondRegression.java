@@ -3,7 +3,7 @@ public final class BondRegression {
  static void check(boolean ok,String message){if(!ok)throw new AssertionError(message);}
  static void fill(byte[] frame,int w,int h,int y,int u,int v){
   for(int i=0;i<w*h;i++)frame[i]=(byte)y;
-  for(int i=w*h;i<frame.length;i+=2){frame[i]=(byte)u;frame[i+1]=(byte)v;}
+  for(int i=w*h;i<frame.length;i+=2){frame[i]=(byte)v;frame[i+1]=(byte)u;} // NV21 interleaves V then U.
  }
  public static void main(String[] args){
   TouchPlay touch=new TouchPlay();touch.down(.2f,.3f,0);check(touch.up(560,false)==TouchPlay.HOLD,"hold gesture");

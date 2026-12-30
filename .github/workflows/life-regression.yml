@@ -101,3 +101,6 @@ jobs:
         run: |
           javac --release 8 -d /tmp/life-tests app/src/main/java/com/deepthought/g4/SurpriseEngine.java app/src/main/java/com/deepthought/g4/SurprisePose.java app/src/main/java/com/deepthought/g4/EmotionStories.java app/src/main/java/com/deepthought/g4/Core.java app/src/main/java/com/deepthought/g4/HandMotion.java app/src/main/java/com/deepthought/g4/TouchPlay.java app/src/main/java/com/deepthought/g4/ShowAndTell.java app/src/main/java/com/deepthought/g4/EyeAct.java app/src/main/java/com/deepthought/g4/LifeEngine.java app/src/main/java/com/deepthought/g4/BondAwareness.java tests/com/deepthought/g4/BondRegression.java
           java -cp /tmp/life-tests com.deepthought.g4.BondRegression
+
+      - name: Check V30 sensor integration and camera budgets
+        run: python3 tools/test_v30_sensor_regression.py

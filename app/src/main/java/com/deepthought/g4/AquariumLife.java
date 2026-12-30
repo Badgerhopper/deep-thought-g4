@@ -10,13 +10,22 @@ final class AquariumLife {
  boolean greet(float x,float y,long now){if(studioPreview.pending()||studioPreview.running())return false;boolean accepted=play.respond(x,y,now,feedAt>=0&&now-feedAt<16000);if(accepted)manual=true;return accepted;}
 
  long activeMs,lastTick=-1,nextVisit,started=-1,feedAt=-1,rippleAt=-10000;boolean manual,feeding,preview;
- int familyStage;float touchX=.5f,touchY=.5f;long touchAt=-10000,lastContact=-10000;
+ boolean familyLoaded;int familyStage;long familyDays, familyWall=-1, familyDay=-1, familyPending;float touchX=.5f,touchY=.5f;long touchAt=-10000,lastContact=-10000;
  AquariumLife(long now,Random r){nextVisit=now+(12+r.nextInt(9))*LifeEngine.MIN;}
  void observe(LifeEngine life,long now,boolean running){
   if(running&&lastTick>=0){long dt=now-lastTick;if(dt>0&&dt<=250)activeMs+=dt;}
   lastTick=running?now:-1;
  }
- void observe(LifeEngine life,long now,long wall,boolean running){long delta=running&&lastTick>=0?now-lastTick:0;observe(life,now,running);if(running)AquariumFamily.observe(life,wall,delta);familyStage=AquariumFamily.stage(life);}
+ void observe(LifeEngine life,long now,long wall,boolean running){
+  long delta=running&&lastTick>=0?now-lastTick:0;observe(life,now,running);
+  if(!familyLoaded){familyLoaded=true;familyDays=life.num("aquarium.family.days",0);familyStage=AquariumFamily.stageFor(familyDays);}
+  long day=life.localDay(wall);if(familyWall>=0&&(day!=familyDay||!running))flushFamily(life);familyDay=day;
+  if(running&&delta>0&&delta<=250){
+   familyWall=wall;familyPending+=delta;
+   if(familyPending>=1000)flushFamily(life);
+  }
+ }
+ void flushFamily(LifeEngine life){if(familyPending>0){AquariumFamily.credit(life,familyWall,familyPending);familyPending=0;familyDays=life.num("aquarium.family.days",0);familyStage=AquariumFamily.stageFor(familyDays);}}
  int slot(LifeEngine life,long wall){
   if(life.num("aquarium.feedingEnabled",1)==0)return -1;Calendar c=Calendar.getInstance();c.setTimeInMillis(wall);int weekday=c.get(Calendar.DAY_OF_WEEK)-1,minute=c.get(Calendar.HOUR_OF_DAY)*60+c.get(Calendar.MINUTE);
   if((life.num("aquarium.workDays",62)&(1L<<weekday))==0||minute<life.num("aquarium.workStart",420)||minute>=life.num("aquarium.workEnd",960))return -1;
@@ -65,7 +74,7 @@ final class AquariumLife {
 
  boolean due(long now,boolean busy,boolean owner){return started<0&&!busy&&owner&&now>=nextVisit;}
  void start(LifeEngine life,long now,long wall,boolean manual,boolean preview){
-  studioPreview.reset();play.enter(now);demoPlay=false;familyStage=AquariumFamily.stage(life);this.manual=manual;this.preview=preview;started=now;feedAt=-1;feeding=false;nextVisit=now+(long)Math.max(20*LifeEngine.MIN,Math.min(90*LifeEngine.MIN,35*LifeEngine.MIN/life.behaviorWeight(109)));
+  studioPreview.reset();play.enter(now);demoPlay=false;familyLoaded=true;familyDays=life.num("aquarium.family.days",0);familyStage=AquariumFamily.stageFor(familyDays);this.manual=manual;this.preview=preview;started=now;feedAt=-1;feeding=false;nextVisit=now+(long)Math.max(20*LifeEngine.MIN,Math.min(90*LifeEngine.MIN,35*LifeEngine.MIN/life.behaviorWeight(109)));
   if(!preview){life.beginBehavior(109,wall);life.put("aquarium.visits",life.num("aquarium.visits",0)+1);}
  }
  boolean tick(LifeEngine life,long now,long wall,boolean paused){
@@ -82,7 +91,7 @@ final class AquariumLife {
   return false;
  }
  void stop(LifeEngine life,long now){studioPreview.cancel(now,"tank closed");if(studioPreview.last!=0)life.memory.setProperty("aquarium.preview.last",studioPreview.summary(now));play.cancel();demoPlay=false;if(started>=0){started=-1;feeding=false;nextVisit=Math.max(nextVisit,now+20*LifeEngine.MIN);}flush(life);touchAt=lastContact=-10000;}
- void flush(LifeEngine life){life.put("aquarium.activeMs",life.num("aquarium.activeMs",0)+activeMs);activeMs=0;}
+ void flush(LifeEngine life){flushFamily(life);life.put("aquarium.activeMs",life.num("aquarium.activeMs",0)+activeMs);activeMs=0;}
  void tap(float x,float y,long now){touchX=Math.max(.05f,Math.min(.95f,x));touchY=Math.max(.08f,Math.min(.9f,y));if(now-lastContact>700)touchAt=now;lastContact=rippleAt=now;}
  static float turn(float velocity,float gain){return Math.max(-1f,Math.min(1f,velocity*gain));}
  void pose(float t,int i,float attraction,float targetX,float targetY,float[] out){
