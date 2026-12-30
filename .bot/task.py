@@ -46,7 +46,12 @@ rep(src+'AquariumLife.java','''   float facing=turn(vx,26f);
 rep(src+'WorldArt.java',' WorldArt(){\n  prepareAtlas();\n  int[][] colors=',' WorldArt(){\n  int[][] colors=')
 rep(src+'WorldArt.java','if(frames==null){species(freshwater,c,x,y,size,facing,kind,t,fade);return;}','if(frames==null){if(!atlasStarted)prepareAtlas();species(freshwater,c,x,y,size,facing,kind,t,fade);return;}')
 rep(src+'WorldArt.java','float targetX=followX+(.48f-followX)*eating,targetY=followY+(.20f-followY)*eating;','float sated=feed>=12&&feed<900?HandMotion.ease((feed-12)/25f)*HandMotion.ease((900-feed)/90f):0;\n  float targetX=followX+(.48f-followX)*eating+(.50f-followX)*sated*.5f,targetY=followY+(.20f-followY)*eating+(.38f-followY)*sated*.7f;')
-rep(src+'WorldArt.java','tank.pose(t,i,Math.max(touch*.65f,eating),targetX,targetY,fishPos);','tank.pose(t,i,Math.max(touch*.65f,Math.max(eating,sated*.16f)),targetX,targetY,fishPos);')
+s=open(src+'WorldArt.java').read()
+i=s.index('tank.pose(t,i,');j=s.find(',targetX,targetY,fishPos);',i)
+if j<0:j=s.find(',targetX,targetY,fishPose);',i)
+assert j>i,('pose call',i)
+s=s[:i]+'tank.pose(t,i,Math.max(touch*.65f,Math.max(eating,sated*.16f))'+s[j:]
+open(src+'WorldArt.java','w').write(s)
 
 rep(src+'ShowAndTell.java',' long lastSample=-10000,darkSince=-1,lastPeek=-30000,lastColorAt=-30000;\n boolean darkReady;int candidate=NONE,streak;',' long lastSample=-10000,darkSince=-1,lastPeek=-30000,lastColorAt=-30000;\n long coverStart=-1,firstCoverAt=-30000;int covers;\n boolean darkReady;int candidate=NONE,streak;')
 rep(src+'ShowAndTell.java','void reset(){lastSample=-10000;darkSince=-1;darkReady=false;lastPeek=-30000;lastColorAt=-30000;candidate=NONE;streak=0;}','void reset(){lastSample=-10000;darkSince=-1;darkReady=false;lastPeek=-30000;lastColorAt=-30000;candidate=NONE;streak=0;coverStart=-1;firstCoverAt=-30000;covers=0;}')
