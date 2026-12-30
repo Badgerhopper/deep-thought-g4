@@ -346,13 +346,13 @@ if(laughing&&!lastLaughing&&now-lastComedyCue>20000&&!quiet){lastComedyCue=now;f
  fingerX=e.getX();fingerY=e.getY();return true;
  }
 
- void tankFrame(Canvas c,float w,float h,long now){
-  float fade=aquarium.fade(now);boolean motionOn=getPreferences(0).getBoolean("motionPlay",true);float tx=motionOn?motion.tiltX:0,ty=motionOn?motion.tiltY:0;float tw=w*.66f;
-  c.save();c.clipRect(w-tw,0,w,h);c.translate(w-tw,0);
-  if(fade<.999f){worldArt.glass(c,tw,h,fade);worldArt.front(c,tw,h,now,aquarium,tx,ty);c.restore();return;}
-  int cw=Math.max(1,(int)(tw*.5f)),ch=Math.max(1,(int)(h*.5f));
-  if(tankBack==null||tankW!=cw||tankH!=ch||tankStage!=aquarium.familyStage){tankW=cw;tankH=ch;tankStage=aquarium.familyStage;tankBack=Bitmap.createBitmap(cw,ch,Bitmap.Config.ARGB_8888);tankBackCanvas=new Canvas(tankBack);tankBackCanvas.scale(cw/tw,ch/h);worldArt.back(tankBackCanvas,tw,h,1f,0f,0f,0f);}
-  tankDst.set(0,0,Math.round(tw),Math.round(h));c.drawBitmap(tankBack,null,tankDst,tankPaint);worldArt.glass(c,tw,h,1f);worldArt.front(c,tw,h,now,aquarium,tx,ty);
+ void tankFrame(Canvas c,float fw,float fh,long now){
+  float fade=aquarium.fade(now);boolean motionOn=getPreferences(0).getBoolean("motionPlay",true);float tx=motionOn?motion.tiltX:0,ty=motionOn?motion.tiltY:0;float w=fw*.66f,h=fh;
+  c.save();c.clipRect(fw-w,0,fw,h);c.translate(fw-w,0);
+  if(fade<.999f){worldArt.glass(c,w,h,fade);worldArt.front(c,w,h,now,aquarium,tx,ty);c.restore();return;}
+  int cw=Math.max(1,(int)(w*.5f)),ch=Math.max(1,(int)(h*.5f));
+  if(tankBack==null||tankW!=cw||tankH!=ch||tankStage!=aquarium.familyStage){tankW=cw;tankH=ch;tankStage=aquarium.familyStage;tankBack=Bitmap.createBitmap(cw,ch,Bitmap.Config.ARGB_8888);tankBackCanvas=new Canvas(tankBack);tankBackCanvas.scale(cw/w,ch/h);worldArt.back(tankBackCanvas,w,h,1f,0f,0f,0f);}
+  tankDst.set(0,0,Math.round(w),Math.round(h));c.drawBitmap(tankBack,null,tankDst,tankPaint);worldArt.glass(c,w,h,1f);worldArt.front(c,w,h,now,aquarium,tx,ty);
   c.restore();
  }
  }
