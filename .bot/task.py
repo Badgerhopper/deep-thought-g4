@@ -1,20 +1,27 @@
-import re
-def show(path, pat, ctx=3):
-    print('===== ' + path + ' pat=' + pat)
-    try:
-        lines = open(path, encoding='utf-8').read().splitlines()
-    except Exception as e:
-        print('ERR', e); return
-    hit = [i for i, l in enumerate(lines) if re.search(pat, l)]
-    seen = set()
-    for i in hit:
-        for j in range(max(0, i - ctx), min(len(lines), i + ctx + 1)):
-            if j not in seen:
-                seen.add(j); print('%d: %s' % (j + 1, lines[j]))
-        print('--')
 A = 'app/src/main/java/com/deepthought/g4/ArtificialLife.java'
 M = 'app/src/main/java/com/deepthought/g4/MainActivity.java'
-show(A, 'morningResidue|updateAffect|surfaceMood|affectSince|yawn', 4)
-show(M, 'blink|faceExpression|yawn|moodRest', 3)
-show(M, 'mouth|shape', 2)
+def lines(p):
+    return open(p, encoding='utf-8').read().splitlines()
+def region(p, a, b):
+    print('===== REGION ' + p + ' ' + str(a) + '-' + str(b))
+    ls = lines(p)
+    for i in range(a - 1, min(b, len(ls))):
+        print('%d: %s' % (i + 1, ls[i]))
+region(A, 526, 550)
+region(A, 343, 349)
+print('===== A pose mood')
+ls = lines(A)
+for i, l in enumerate(ls):
+    if 'WEARY' in l or 'IRRITABLE' in l:
+        if 1150 < i < 1300:
+            print('%d: %s' % (i + 1, l))
+print('===== M blink/face')
+ls = lines(M)
+for i, l in enumerate(ls):
+    if any(k in l for k in ('blink', 'faceExpression', 'moodRest', 'yawn', 'Yawn')):
+        print('%d: %s' % (i + 1, l[:240]))
+print('===== M mouth draw')
+for i, l in enumerate(ls):
+    if any(k in l for k in ('SIGH', 'GRIN', 'ROUND', 'FLAT', 'SMIRK', 'mouthOn')):
+        print('%d: %s' % (i + 1, l[:240]))
 raise SystemExit(1)
