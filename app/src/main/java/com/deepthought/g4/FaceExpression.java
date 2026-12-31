@@ -6,7 +6,7 @@ final class FaceExpression {
  static final int[] PALETTE={0,0xff83ed99,0xffff776b,0xff79bdff,0xffffce78,0xffffa6c1,0xffc09aff,0xff789bbd,0xffffb367,0xff9af2c5,0xffd6b68b};
  static final String[] NAMES={"Base color","Owner / mint green","Annoyed / soft red","Curious / sky blue","Proud / gold","Affectionate / rose","Bashful / lavender","Disappointed / muted blue","Startled / amber","Happy / light mint","Unfamiliar / muted amber"};
  static final int[] DEMO={OWNER,ANNOYED,CURIOUS,PROUD,AFFECTION,BASHFUL,JOY,STARTLED};
- int state=BASE,shape=NONE,color=0xff76f5c7;float mouth,r,g,b;boolean initialized,ownerLatched,previewRequested,previewFinished;boolean steadyColors,companionPalette;int restShape=NONE;float restAmount;long yawnAt=-1,yawnUntil=-1;long nextAccent;int accent=BASE;
+ int state=BASE,shape=NONE,color=0xff76f5c7;float mouth,r,g,b;boolean initialized,ownerLatched,previewRequested,previewFinished;boolean steadyColors,companionPalette;int restShape=NONE;float restAmount;int yawnKind;long yawnAt=-1,yawnUntil=-1;long nextAccent;int accent=BASE;
  long last=-1,ownerSince=-1,lastOwner=-1,greetingAt=-30000,stateAt,visibleSince=-1,previewStart=-1;
  static float ease(float x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
  static float pulse(long age,int length){return ease(age/220f)*ease((length-age)/650f);}
@@ -26,8 +26,9 @@ final class FaceExpression {
   restShape=NONE;restAmount=0;
   switch(affect){case 1:restShape=SMIRK;restAmount=.20f;break;case 2:restShape=SMILE;restAmount=.24f;break;case 3:restShape=ROUND;restAmount=.18f;break;case 4:restShape=SMIRK;restAmount=.24f;break;case 5:restShape=FLAT;restAmount=.28f;break;case 6:restShape=FLAT;restAmount=.16f;break;}
  }
- void yawn(long at){
-  if(at>=0&&at!=yawnAt){yawnAt=at;yawnUntil=at+1700;}
+ void yawn(long at){yawn(at,0);}
+ void yawn(long at,int kind){
+  if(at>=0&&at!=yawnAt){yawnKind=Math.max(0,Math.min(2,kind));long dur=yawnKind==2?3400L:yawnKind==1?3000L:2200L;yawnAt=at;yawnUntil=at+dur;}
  }
  void update(long now,int base,int mood,boolean owner,boolean stranger,float irritation,int emotion,float emotionAge,boolean laughing,boolean resting,boolean suppressed,boolean mouthOn,boolean colorsOn,boolean visible){
   previewFinished=false;long delta=last<0?25:Math.max(0,now-last);last=now;float dt=Math.min(100,delta);
@@ -79,8 +80,8 @@ final class FaceExpression {
    if(amount<=.001f)desired=NONE;
   }
   if(desired==NONE&&!demo&&!suppressed&&!resting&&mouthOn&&(state==BASE||state==JOY||state==CURIOUS)&&restShape!=NONE){desired=restShape;amount=restAmount;}
-  long yLeft=yawnUntil-now;
-  if(yawnUntil>0&&yLeft>0&&!demo&&!suppressed&&!resting&&mouthOn&&(state==BASE||state==JOY||state==CURIOUS)){desired=YAWN;amount=ease((1700-yLeft)/220f)*ease(yLeft/480f);}
+  long yLeft=yawnUntil-now;long yDur=yawnUntil-yawnAt;
+  if(yawnUntil>0&&yLeft>0&&!demo&&!suppressed&&mouthOn){desired=YAWN;amount=ease((yDur-yLeft)/260f)*ease(yLeft/560f);}
   if(desired==NONE)amount=0;
   if(!mouthOn&&!demo||suppressed&&!demo){shape=NONE;mouth=0;}
   else if(desired!=shape){mouth+=(0-mouth)*(1-(float)Math.exp(-dt/85f));if(mouth<.035f){mouth=0;shape=desired;}}

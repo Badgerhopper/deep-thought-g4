@@ -15,9 +15,9 @@ final class VirtualMouth {
   else if(face.shape==FaceExpression.FLAT){path.moveTo(cx-rx*.65f,cy);path.cubicTo(cx-rx*.2f,cy+ry*.12f,cx+rx*.2f,cy+ry*.12f,cx+rx*.65f,cy);}
   else if(face.shape==FaceExpression.GRIN){float bounce=.82f+.12f*(float)Math.sin(now*.016);ry*=bounce;path.moveTo(cx-rx,cy-ry*.35f);path.cubicTo(cx-rx*.4f,cy-ry*.1f,cx+rx*.4f,cy-ry*.1f,cx+rx,cy-ry*.35f);path.cubicTo(cx+rx*.6f,cy+ry*1.3f,cx-rx*.6f,cy+ry*1.3f,cx-rx,cy-ry*.35f);path.close();}
   p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeWidth(stroke*3);p.setColor(((int)(opacity*24)<<24)|rgb);
-  if(round){float ox=ry*(yawn?.62f:.8f),oy=ry*(yawn?2.05f:1);c.drawOval(cx-ox,cy-oy,cx+ox,cy+oy,p);}else c.drawPath(path,p);
-  p.setStrokeWidth(stroke);p.setColor(((int)(opacity*205)<<24)|rgb);
-  if(round){float ox=ry*(yawn?.62f:.8f),oy=ry*(yawn?2.05f:1);c.drawOval(cx-ox,cy-oy,cx+ox,cy+oy,p);}else c.drawPath(path,p);
+  if(round){float k=yawn?(face.yawnKind==2?1.45f:face.yawnKind==1?1.25f:1f):1f;float ox=ry*(yawn?.62f*k:.8f),oy=ry*(yawn?2.05f*k:1);if(yawn){p.setStyle(Paint.Style.FILL);p.setColor(((int)(opacity*150)<<24)|0x000000);c.drawOval(cx-ox,cy-oy,cx+ox,cy+oy,p);p.setStyle(Paint.Style.STROKE);p.setColor(((int)(opacity*24)<<24)|rgb);}c.drawOval(cx-ox,cy-oy,cx+ox,cy+oy,p);}else c.drawPath(path,p);
+  p.setStrokeWidth(stroke*1.3f);p.setColor(((int)(opacity*235)<<24)|rgb);
+  if(round){float k=yawn?(face.yawnKind==2?1.45f:face.yawnKind==1?1.25f:1f):1f;float ox=ry*(yawn?.62f*k:.8f),oy=ry*(yawn?2.05f*k:1);c.drawOval(cx-ox,cy-oy,cx+ox,cy+oy,p);}else c.drawPath(path,p);
   p.setStyle(Paint.Style.FILL);p.setAlpha(255);p.setShader(null);
  }
 }

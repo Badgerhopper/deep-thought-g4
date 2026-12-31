@@ -26,7 +26,7 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   {"Mischievous. I am considering a small scheme.","A playful mood. The desk should be careful."},
   {"Irritable. I am not cross. I am precise.","The current mood is best described as grumpy."},
   {"Weary. Even my thoughts are sitting down.","Tired. I shall think slowly and with dignity.","Still waking up. Give me a moment.","Long day. I shall sit quietly."}};
- int affect=DRY;long affectSince;float morningResidue;long lastMorningDay=-1;long ownerLiftAt=-1,lastTypingAt=-1;float mirror;long yawnAt=-1,nextYawn=-1,yawnReplyDue=-1,calmAfterAt=-1,workSince=-1;final long[] replyAt=new long[32];
+ int affect=DRY;long affectSince;float morningResidue;long lastMorningDay=-1;long ownerLiftAt=-1,lastTypingAt=-1;float mirror;long yawnAt=-1,nextYawn=-1,yawnReplyDue=-1,calmAfterAt=-1,workSince=-1;final long[] replyAt=new long[32];int yawnKind;long calmAt=-1,calmUntil=-1,nextCalm=-1;
  float temper;int bit=-1;long bitDay=-1;java.util.Random quirk=new java.util.Random(1);
  // V28 personality core: lasting traits, slow bond, unfinished work.
  float curiosity=-1,sociability=-1,playfulness=-1,calm=-1,bond;
@@ -201,7 +201,7 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   connection=load("connection",.36f);frustration=load("frustration",.05f);warmth=load("warmth",.48f);
   play=load("play",.40f);novelty=load("novelty",.35f);focus=load("focus",.48f);
   projectUrge=load("projectUrge",.62f);tankUrge=load("tankUrge",.22f);goal=(int)Math.max(0,Math.min(7,l.num("alive24.goal",COMPANY)));goalAge=Math.max(0,Math.min(60000,l.num("alive24.goalAge",0)));corner=(int)Math.max(0,Math.min(3,l.num("alive24.corner",0)));for(int i=0;i<4;i++)cornerVisits[i]=(int)Math.max(0,Math.min(1000,l.num("alive24.corner"+i,0)));goal=COMPANY;goalAge=0;lastPlayStyle=(int)l.num("alive25.lastPlayStyle",-1);sessionStart=now;playAfter=now+18000;why=reason(goal,false);last=now;lastChoice=now;nextRemark=now+15000L;lastProject=(int)l.num("alive24.lastProject",-1);temper=load("temper",.52f);bit=(int)l.num("alive26.bit",-1);bitDay=l.num("alive26.bitDay",-1L);refreshBit(now);nextTic=now+24000+quirk.nextInt(30000);
-  nextFix=now+16000+fixRng.nextInt(22000);nextSetupAt=now+45000;affect=(int)Math.max(0,Math.min(MOODS.length-1,l.num("alive31.affect",DRY)));affectSince=now-90000;morningResidue=clamp(l.num("alive31.morning",0)/1000f);lastMorningDay=l.num("alive31.morningDay",-1);java.util.Arrays.fill(replyAt,-600000L);nextYawn=now+90000L+quirk.nextInt(300000);
+  nextFix=now+16000+fixRng.nextInt(22000);nextSetupAt=now+45000;affect=(int)Math.max(0,Math.min(MOODS.length-1,l.num("alive31.affect",DRY)));affectSince=now-90000;morningResidue=clamp(l.num("alive31.morning",0)/1000f);lastMorningDay=l.num("alive31.morningDay",-1);java.util.Arrays.fill(replyAt,-600000L);nextYawn=now+90000L+quirk.nextInt(300000);nextCalm=now+180000L+quirk.nextInt(240000);
   actionDay=(int)life.num("alive26.actionDay",-1);wavesToday=(int)life.num("alive26.waves",0);pokesToday=(int)life.num("alive26.pokes",0);noisesToday=(int)life.num("alive26.noises",0);lastWaveWall=life.num("alive26.waveWall",0);lastPokeWall=life.num("alive26.pokeWall",0);lastNoiseWall=life.num("alive26.noiseWall",0);
   curiosity=load27("curiosity",-1);sociability=load27("sociability",-1);playfulness=load27("playfulness",-1);calm=load27("calm",-1);bond=load27("bond",(float)life.familiarity);traitDay=life.num("alive27.traitDay",-1);unfinishedId=(int)life.num("alive26.unfinishedId",-1);createDoneAt=life.num("alive27.createDoneAt",-1);
   traitsReady=curiosity>=0&&sociability>=0&&playfulness>=0&&calm>=0;
@@ -248,14 +248,14 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
  void record(String msg){
   long n=life.num("alive24.logCount",0);life.memory.setProperty("alive24.log"+(n%12),msg);life.put("alive24.logCount",n+1);dirty=true;
  }
- void pause(){ownerLiftAt=-1;yawnAt=-1;yawnReplyDue=-1;workSince=-1;mirror=0;poseFree=false;playVisible=0;wasOwner=false;ownerSeenFrom=-1;last=-1;captionAt=-1;caption="";event=NONE;eventDue=-1;lastReactAt=-10000;ticAt=-1;fixAt=-1;soundLook=-1;rhythmAt=-1;knockAt=-1;fishViewAt=-1;payoffAt=-1;setupIndex=-1;projectMutterNext=-1;eligible=eligibleCare=false;lastNotice=-1;returnGap=0;}
+ void pause(){ownerLiftAt=-1;yawnAt=-1;yawnKind=0;yawnReplyDue=-1;workSince=-1;calmAt=-1;calmUntil=-1;mirror=0;poseFree=false;playVisible=0;wasOwner=false;ownerSeenFrom=-1;last=-1;captionAt=-1;caption="";event=NONE;eventDue=-1;lastReactAt=-10000;ticAt=-1;fixAt=-1;soundLook=-1;rhythmAt=-1;knockAt=-1;fishViewAt=-1;payoffAt=-1;setupIndex=-1;projectMutterNext=-1;eligible=eligibleCare=false;lastNotice=-1;returnGap=0;}
  void nightRest(){pause();lastOwner=-1;firstAwake=true;fatigue=.15f;frustration*=.20f;noise=0;focus=.70f;rested=true;goal=REST;goalAge=0;phase=0;issued=false;action=0;actionSeen=false;depth=1;temper=approach(temper,.52f,.55f);save();}
  void invite(long now){inviteAt=now;signal(TOUCH,now);play=Math.max(.78f,clamp(play+.22f));playAfter=Math.min(playAfter,now+500);}
  void signal(int kind,long now){
   ensureTraits(now);
-  if(kind==NOISE){startleAt=now;frustration=clamp(frustration+.12f*res(calm));noise=clamp(noise+.14f*res(calm));lastSound=now;focus=clamp(focus-.12f*res(calm));lastLoudAt=now;tRough++;lastCue=kind;lastCueAt=now;}
+  if(kind==NOISE){startleAt=now;frustration=clamp(frustration+.12f*res(calm));noise=clamp(noise+.14f*res(calm));lastSound=now;focus=clamp(focus-.12f*res(calm));lastLoudAt=now;tRough++;lastCue=kind;lastCueAt=now;calmAt=-1;calmUntil=-1;}
   else if(kind==WAVE||kind==TOUCH){if(kind==WAVE)lastWave=now;lastContact=now;if(morningResidue>0){morningResidue=0;if(affect==WEARY){affect=EVEN;affectSince=now;}yawnAt=-1;yawnReplyDue=-1;dirty=true;}lastNotice=now;connection=clamp(connection-.22f*tf(sociability));warmth=clamp(warmth+.09f*tf(sociability));frustration=clamp(frustration-.08f*tf(calm));play=clamp(play+.10f*tf(playfulness));bond=clamp(bond+.0015f*tf(sociability));tGentle++;lastCue=kind;lastCueAt=now;}
-  else if(kind==POKE){startleAt=now;frustration=clamp(frustration+(.15f+.14f*(float)(1-life.patience))*res(calm));warmth=clamp(warmth-.04f);lastContact=now;lastNotice=now;tRough++;lastCue=kind;lastCueAt=now;}
+  else if(kind==POKE){startleAt=now;frustration=clamp(frustration+(.15f+.14f*(float)(1-life.patience))*res(calm));warmth=clamp(warmth-.04f);lastContact=now;lastNotice=now;tRough++;lastCue=kind;lastCueAt=now;calmAt=-1;calmUntil=-1;}
   else if(kind==TYPING){lastTypingAt=now;boredom=clamp(boredom+.045f*res(playfulness));interest=clamp(interest+.025f*tf(curiosity));}
   else if(kind==CUP||kind==PHONE||kind==LIGHT){interest=clamp(interest+.12f*tf(curiosity));novelty=clamp(novelty+.10f*tf(curiosity));lastNotice=now;lastSeenAt=now;lastCue=kind;lastCueAt=now;}
   else if(kind==RETURN){lastNotice=now;connection=clamp(connection+.16f*tf(sociability));warmth=clamp(warmth+.05f*tf(sociability));helloAt=now;bond=clamp(bond+.003f);tGentle++;lastCue=kind;lastCueAt=now;}
@@ -352,6 +352,8 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   else if(affect==WEARY&&nextYawn>now+110000L)nextYawn=now+45000L+quirk.nextInt(45000);
   if(workSince>0&&now-workSince>15*LifeEngine.MIN){startYawn(now);workSince=now;nextYawn=now+120000L+quirk.nextInt(420000);}
   if(rested){rested=false;goal=REFLECT;goalAge=0;fatigue=Math.max(fatigue,morning?.55f:.25f);record("Woke from overnight rest; regaining focus");startYawn(now);nextYawn=now+90000L+quirk.nextInt(180000);}
+   if(calmAt>=0&&(now>=calmUntil||occupied||action!=0||event!=NONE||frustration>.38f||noise>.40f||(goal!=REFLECT&&goal!=COMPANY))){calmAt=-1;calmUntil=-1;nextCalm=now+8*LifeEngine.MIN+quirk.nextInt((int)(8*LifeEngine.MIN));}
+   if(calmAt<0&&now>=nextCalm&&known&&!occupied&&action==0&&event==NONE&&(goal==REFLECT||goal==COMPANY)&&fatigue<.72f&&frustration<.25f&&noise<.38f){calmAt=now;calmUntil=now+45000L+quirk.nextInt(35000);nextCalm=calmUntil+8*LifeEngine.MIN+quirk.nextInt((int)(8*LifeEngine.MIN));record("Took a quiet moment");}
   if(known){
    if(!wasOwner){ownerLiftAt=now;ownerSeenFrom=now;if(lastOwner>=0&&now-lastOwner>=3*LifeEngine.MIN){long gap=now-lastOwner;signal(RETURN,now);returnGap=gap;nextRemark=Math.max(nextRemark,now+20000+quirk.nextInt(10000));}}
    lastOwner=now;
@@ -547,8 +549,13 @@ lastChoice=now;score=utilities[best];
    affect=wished;affectSince=now;dirty=true;
   }
  }
- void startYawn(long now){yawnAt=now;if(quirk.nextInt(100)<50)yawnReplyDue=now+1700L+quirk.nextInt(2800);}
- boolean yawning(long now){return yawnAt>=0&&now-yawnAt<1700;}
+ static final String[] QUIET_LINES={"Quiet company is good company.","No need to talk. I will just sit here for a while.","Let us breathe slowly and watch the glass.","A small rest for the mind. Nothing more.","Sitting quietly. The fish seem to agree."};
+ void startYawn(long now){int r=quirk.nextInt(100);yawnKind=r<30?0:r<70?1:2;yawnAt=now;if(quirk.nextInt(100)<60)yawnReplyDue=now+yawnDuration()+quirk.nextInt(3600);}
+ long yawnDuration(){return yawnKind==2?3400L:yawnKind==1?3000L:2200L;}
+ boolean yawning(long now){return yawnAt>=0&&now-yawnAt<yawnDuration();}
+ boolean quietCompany(long now){return calmAt>=0&&now>=calmAt&&now<calmUntil;}
+ float calmLevel(long now){if(!quietCompany(now))return 0;long t=now-calmAt,d=calmUntil-calmAt;float a=Math.min(1,t/3000f);float b=Math.min(1,(d-t)/3500f);return Math.min(a,b);}
+ String quietVoice(long now){if(!quietCompany(now))return null;return pickVoice(QUIET_LINES,"quiet");}
  String yawnReply(long now){if(yawnReplyDue<=0||now<yawnReplyDue)return null;if(now-yawnReplyDue>90000L){yawnReplyDue=-1;return null;}String s=pickVoice(YAWN_LINES,"yawnreply");if(s!=null)yawnReplyDue=-1;return s;}
  String calmAfterVoice(long now){if(calmAfterAt<0||now<calmAfterAt)return null;if(now-calmAfterAt>10*LifeEngine.MIN){calmAfterAt=-1;return null;}if(frustration>=.30f||noise>=.45f)return null;String s=pickVoice(CALM_AFTER_LINES,"calmafter");if(s!=null)calmAfterAt=-1;return s;}
  int tone(){
@@ -1218,7 +1225,7 @@ case RHYTHM:spoken=pickVoice(RHYTHM_LINES,"rrhythm");if(spoken==null)spoken="Was
    if(captionAt>=0&&now-captionAt<11500)return;
    spoken=clockLine();
    if(spoken==null){
-    spoken=familyThought();boolean familyNews=spoken!=null;if(!familyNews)spoken=longThought(now);if(spoken!=null)familyNews=true;if(!familyNews)spoken=innerVoice(now);if(!familyNews&&spoken==null)spoken=yawnReply(now);if(!familyNews&&spoken==null)spoken=calmAfterVoice(now);
+    spoken=familyThought();boolean familyNews=spoken!=null;if(!familyNews)spoken=longThought(now);if(spoken!=null)familyNews=true;if(!familyNews)spoken=innerVoice(now);if(!familyNews&&spoken==null)spoken=quietVoice(now);if(!familyNews&&spoken==null)spoken=yawnReply(now);if(!familyNews&&spoken==null)spoken=calmAfterVoice(now);
     if(!familyNews&&spoken!=null&&setupIndex<0&&now>=nextSetupAt&&fixRng.nextInt(100)<16){int pick=fixRng.nextInt(SETUP_LINES.length);if(pick==lastSetup)pick=(pick+1)%SETUP_LINES.length;lastSetup=pick;spoken=SETUP_LINES[pick];setupIndex=pick;payoffAt=now+20000+fixRng.nextInt(13000);nextSetupAt=now+25*LifeEngine.MIN;}
    }
    if(spoken==null){nextRemark=now+15000+quirk.nextInt(16000);return;}
