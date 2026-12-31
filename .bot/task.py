@@ -20,7 +20,6 @@ patch(A, [
  ('  morningResidue=Math.max(0,morningResidue-dt/(30*60f));', '  morningResidue=Math.max(0,morningResidue-dt/(30*60f));\n  if(nextYawn<0)nextYawn=now+90000L+quirk.nextInt(300000);\n  if(now>=nextYawn){yawnAt=now;nextYawn=now+(affect==WEARY?45000L+quirk.nextInt(45000):120000L+quirk.nextInt(420000));}\n  else if(affect==WEARY&&nextYawn>now+110000L)nextYawn=now+45000L+quirk.nextInt(45000);', 1),
  ('  if(frustration>.43f||noise>.58f||morningResidue>.55f)wished=IRRITABLE;\n  else if(fatigue>.70f)wished=WEARY;', '  if(frustration>.43f||noise>.58f)wished=IRRITABLE;\n  else if(fatigue>.70f||morningResidue>.35f)wished=WEARY;', 1),
  ('  boolean urgent=wished==IRRITABLE&&(frustration>.48f||noise>.64f||morningResidue>.55f);', '  boolean urgent=(wished==IRRITABLE&&(frustration>.48f||noise>.64f))||(wished==WEARY&&morningResidue>.55f);', 1),
- ('  boolean urgent=(wished==IRRITABLE&&(frustration>.48f||noise>.64f))||(wished==WEARY&&morningResidue>.55f);\n  if(wished!=affect&&(urgent||held>=150000)){', '  boolean urgent=(wished==IRRITABLE&&(frustration>.48f||noise>.64f))||(wished==WEARY&&morningResidue>.55f);\n  if(wished!=affect&&(urgent||held>=150000)){', 1),
  ('case WEARY:l*=.72f;r*=.78f;py+=.022f;break;', 'case WEARY:l*=.64f;r*=.70f;py+=.030f;break;', 1),
  ('\n int tone(){', '\n boolean yawning(long now){return yawnAt>=0&&now-yawnAt<1700;}\n int tone(){', 1),
 ])
@@ -41,7 +40,7 @@ patch(M, [
  ('faceExpression.moodRest(intentionFree?director.affect:-1);faceExpression.update(', 'faceExpression.moodRest(intentionFree?director.affect:-1);faceExpression.yawn(intentionFree?director.yawnAt:-1);faceExpression.update(', 1),
 ])
 patch(TA, [
- ('   check(a.affect==ArtificialLife.IRRITABLE&&a.surfaceMood()==CompanionState.ANNOYED,"morning mood lasts minutes even with owner present");', '   check(a.affect==ArtificialLife.WEARY&&a.surfaceMood()!=CompanionState.ANNOYED&&a.yawnAt>=0,"morning mood is tired, not angry, and lasts minutes with owner present");', 1),
+ ('  check(a.affect==ArtificialLife.IRRITABLE&&a.surfaceMood()==CompanionState.ANNOYED,"morning mood lasts minutes even with owner present");', '  check(a.affect==ArtificialLife.WEARY&&a.surfaceMood()!=CompanionState.ANNOYED&&a.yawnAt>=0,"morning mood is tired, not angry, and lasts minutes with owner present");', 1),
 ])
 patch(TF, [
  ('for(int shape=1;shape<=6;shape++)', 'for(int shape=1;shape<=7;shape++)', 1),
