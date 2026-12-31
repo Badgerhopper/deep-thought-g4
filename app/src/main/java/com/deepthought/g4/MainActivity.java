@@ -270,7 +270,7 @@ float q=(now-quirkStart)/1000f;if(quirk==2&&!quiet){int beat=q>=4?3:q>=3.1f?2:q>
     else{x=y=0;if(safeScene){act.dx+=presence.x*.012f;act.dy+=presence.y*.008f;}}
    }
    presence.pose(act,director,now,dt,intentionFree,safeScene,personalityVisible,stranger);
-    if(intentionFree&&director.yawning(now)){float yt=(now-director.yawnAt)/1700f;float yg=Core.ease(yt*5)*Core.ease((1-yt)*4);act.left*=1-.58f*yg;act.right*=1-.58f*yg;act.dy+=.020f*yg;}
+    if(intentionFree&&director.yawning(now)){float yt=(now-director.yawnAt)/1700f;float yg=Core.ease(yt*5)*Core.ease((1-yt)*4);act.left*=1-.58f*yg;act.right*=1-.58f*yg;act.dy+=.040f*yg;act.scale*=1-.018f*yg;}
   }
   if(!living&&(stories.active()||habitat.active())){x=y=filteredX=filteredY=0;}
  if(homeMode&&!busy)act.dy+=.0025f*(float)Math.sin(now*.0013);
