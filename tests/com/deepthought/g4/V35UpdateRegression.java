@@ -13,8 +13,8 @@ public class V35UpdateRegression {
   for(int i=0;i<300;i++){long n=1000+i*5000;y.startYawn(n);kinds.add(y.yawnKind);long d=y.yawnDuration();check(d==(y.yawnKind==2?3400L:y.yawnKind==1?3000L:2200L),"yawn duration by kind");check(y.yawning(n)&&y.yawning(n+d-1)&&!y.yawning(n+d),"yawn envelope bounds");}
   check(kinds.size()==3,"all three yawn styles occur");
   // Mouth shape opens and closes over the yawn envelope instead of fading a static shape.
-  FaceExpression f=new FaceExpression();f.yawn(0,2);long yd=3400;float peak=0,prev=0;int rising=0,falling=0;
-  for(long t=0;t<yd;t+=50){frame(f,t);float m=f.mouth;if(m>peak)peak=m;if(m>prev)rising++;if(m<prev)falling++;prev=m;}
+  FaceExpression f=new FaceExpression();f.yawn(0,2);long yd=3400;float peak=0,prevM=0;int rising=0,falling=0;
+  for(long t=0;t<yd;t+=50){frame(f,t);float m=f.mouth;if(m>peak)peak=m;if(m>prevM)rising++;if(m<prevM)falling++;prevM=m;}
   check(peak>.5f&&rising>3&&falling>3,"yawn mouth opens and closes over time");
   f=new FaceExpression();f.yawn(0,2);frame(f,600);check(f.shape==FaceExpression.YAWN&&f.mouth>.1f,"yawn shape during yawn");frame(f,4200);check(f.shape!=FaceExpression.YAWN||f.mouth<.03f,"yawn releases after end");
   // Napping: starts when tired at rest, cancels on a gentle wave, ends with wake stretch and yawn.
