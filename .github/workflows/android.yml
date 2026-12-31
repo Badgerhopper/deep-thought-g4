@@ -59,12 +59,12 @@ jobs:
           $line = (Select-String -Path "app/build.gradle" -Pattern "versionName '([^']+)'").Line
           $version = [regex]::Match($line, "versionName '([^']+)'").Groups[1].Value
           if (-not $version) { throw "versionName not found in app/build.gradle" }
-          $tag = "g4-v$version-life-refinement-$($env:GITHUB_SHA.Substring(0,7))"
-          $apk = "DeepThought-G4-v$version-V31-Life-Refinement-Family.apk"
+          $tag = "g4-v$version-v35-life-$($env:GITHUB_SHA.Substring(0,7))"
+          $apk = "DeepThought-G4-v$version-V35-Consolidated-Life.apk"
           Copy-Item "app/build/outputs/apk/debug/app-debug.apk" $apk
           $notes = @"
           LG G4 companion-life update, built from commit $env:GITHUB_SHA.
-          V31 life refinement: natural mood voice, gradual morning mood and stable owner greetings; moderate angelfish timeline (pair day 7, eggs day 25, fry day 33, maturity days 75-90) with protected fry and migration of existing family stages; persistent fish feeding and rest; cool-idle art cache; corrected peekaboo and blink timing. Enrollment, settings and visible aquarium stage preserved.
+          V35 Consolidated Life Update: ChatGPT refinement foundation with Freebuff V32-V34 integrated. Natural yawn mouth opening/closing, fixed largest-yawn eye height, gesture conflict gating, varied idle routines, persistent moods and gradual morning warmth retained, stable recognition before greeting, 90-day angelfish timeline (pair 7, leaf 15, eggs 25, hatch 28, free-swim 33, juveniles 50, maturity 75-90) with migration from all earlier timelines.
           Preserves the debug update signing key, Android 6.0 support, targetSdk 28, models, permissions, enrollment, aquarium and saved progress. Install as an update over the existing app.
           Automated checks do not prove the phone experience feels natural. Physical device testing is still required.
           "@
@@ -75,7 +75,7 @@ jobs:
             if (-not $release.isDraft -or $release.targetCommitish -ne $env:GITHUB_SHA) { throw "Refusing to change a published release or different build." }
             gh release upload $tag $apk --clobber --repo $env:GITHUB_REPOSITORY
           } else {
-            gh release create $tag $apk --draft --target $env:GITHUB_SHA --title "Deep Thought G4 v$version - V31 Life Refinement (Family Pace)" --notes-file "draft-notes.txt" --repo $env:GITHUB_REPOSITORY
+            gh release create $tag $apk --draft --target $env:GITHUB_SHA --title "Deep Thought G4 v$version - V35 Consolidated Life Update" --notes-file "draft-notes.txt" --repo $env:GITHUB_REPOSITORY
           }
           if ($LASTEXITCODE -ne 0) { throw "Draft APK attachment failed." }
           Get-FileHash $apk -Algorithm SHA256
