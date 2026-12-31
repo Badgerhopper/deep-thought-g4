@@ -34,7 +34,8 @@ final class FaceExpression {
  }
  void yawn(long at){yawn(at,0);}
  void yawn(long at,int kind){
-  if(at>=0&&at!=yawnAt){yawnKind=Math.max(0,Math.min(2,kind));long dur=yawnKind==2?3400L:yawnKind==1?3000L:2200L;yawnAt=at;yawnUntil=at+dur;}
+  if(at<0){yawnAt=yawnUntil=-1;return;}
+  if(at!=yawnAt){yawnKind=Math.max(0,Math.min(2,kind));long dur=yawnKind==2?3400L:yawnKind==1?3000L:2200L;yawnAt=at;yawnUntil=at+dur;}
  }
  void update(long now,int base,int mood,boolean owner,boolean stranger,float irritation,int emotion,float emotionAge,boolean laughing,boolean resting,boolean suppressed,boolean mouthOn,boolean colorsOn,boolean visible){
   previewFinished=false;long delta=last<0?25:Math.max(0,now-last);last=now;float dt=Math.min(100,delta);
@@ -87,7 +88,7 @@ final class FaceExpression {
   }
   if(desired==NONE&&!demo&&!suppressed&&!resting&&mouthOn&&(state==BASE||state==JOY||state==CURIOUS)&&restShape!=NONE&&restAmount>.001f){desired=restShape;amount=restAmount;}
   long yLeft=yawnUntil-now;long yDur=yawnUntil-yawnAt;
-  if(yawnUntil>0&&yLeft>0&&!demo&&!suppressed&&mouthOn){desired=YAWN;amount=ease((yDur-yLeft)/260f)*ease(yLeft/560f);}
+  if(yawnUntil>0&&yLeft>0&&!demo&&!suppressed&&mouthOn){desired=YAWN;amount=ease((yDur-yLeft)/(yDur*.38f))*ease(yLeft/(yDur*.45f));}
   if(desired==NONE)amount=0;
   if(!mouthOn&&!demo||suppressed&&!demo){shape=NONE;mouth=0;}
   else if(desired!=shape){mouth+=(0-mouth)*(1-(float)Math.exp(-dt/85f));if(mouth<.035f){mouth=0;shape=desired;}}

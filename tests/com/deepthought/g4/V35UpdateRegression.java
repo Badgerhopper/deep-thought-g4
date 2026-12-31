@@ -35,7 +35,7 @@ public class V35UpdateRegression {
   check(m.morningResidue<r1,"gentle interactions over time improve mood");
   // Idle movements vary and never repeat the same gesture twice in a row.
   ArtificialLife d=fresh();long dt=100000;int prevIdle=-1;Set<Integer> idles=new HashSet<>();int idleHits=0;
-  for(int i=0;i<80;i++){dt+=700;d.action=0;d.event=ArtificialLife.NONE;d.goal=ArtificialLife.REFLECT;d.goalAge=600000;d.calmAt=-1;d.napAt=-1;d.routineAt=-1;d.touchAt=-1;d.wakeAt=-1;d.softHelloAt=-1;d.softByeAt=-1;d.frustration=0;d.noise=0;d.fatigue=.2f;d.nextIdle=dt;d.nextCalm=Long.MAX_VALUE/4;tick(d,dt,true,false,0);if(d.idleAt==dt){idleHits++;if(prevIdle>=0)check(d.idleKind!=prevIdle,"idle gesture does not repeat consecutively");prevIdle=d.idleKind;idles.add(d.idleKind);}}
+  for(int i=0;i<80;i++){dt+=5500;d.action=0;d.event=ArtificialLife.NONE;d.goal=ArtificialLife.REFLECT;d.goalAge=600000;d.calmAt=-1;d.napAt=-1;d.routineAt=-1;d.touchAt=-1;d.wakeAt=-1;d.softHelloAt=-1;d.softByeAt=-1;d.frustration=0;d.noise=0;d.fatigue=.2f;d.nextIdle=dt;d.nextYawn=Long.MAX_VALUE/4;d.nextCalm=Long.MAX_VALUE/4;tick(d,dt,true,false,0);if(d.idleAt==dt){idleHits++;if(prevIdle>=0)check(d.idleKind!=prevIdle,"idle gesture does not repeat consecutively");prevIdle=d.idleKind;idles.add(d.idleKind);}}
   check(idleHits>40&&idles.size()>=3,"idle movements are varied, not a fixed routine ("+idleHits+"/"+idles.size()+")");
   // Memories stay grounded: calm memories require a real quiet moment and a recorded event.
   ArtificialLife g=fresh();check(g.calmMemoryVoice(1000)==null&&g.life.num("alive32.calmCount",0)==0,"no fabricated calm memory before any quiet moment");

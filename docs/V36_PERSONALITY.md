@@ -1,0 +1,9 @@
+# V36 — Independent personality
+Based on the exact V35 consolidated commit, not a replacement or reset.
+- Goal, affect, familiarity and real experience choose what is expressed. The new short desk thoughts can appear even when the camera cannot confirm the owner, but do not identify or remember strangers or claim unobserved events.
+- The same current-session caption and gesture priority prevents overlap. Real memory, clock context, family developments and real input reactions remain. Quiet moments no longer claim off-screen fish observations.
+- Longer, more perceptible eye-only expressions, with mood-weighted selection and immediate anti-repeat. Yawns are less dominant and cannot start over most other gestures/scenes; suppressed mouth yawns cancel. The vertical puckered yawn and pink inner detail have been replaced by a wide stylized jaw opening in the current eye color, with a gentle rising stretch and slower open/close. Long greetings rearm on actual absence and require stable recognition.
+- Mornings have a persistent daily profile; warmth still changes gradually with gentle interactions. The new diagnostics count actual rendered gesture starts and types of thoughts.
+- No new camera processing, models, bitmap assets, props, or aquarium render work. Existing 90-day aquarium family timeline and enrollment, preferences and shared life memory are retained. 
+- Android 6 support and app ID remain unchanged; version code 54 and version name 0.36.0. Future upgrades must use a higher code. Existing permanent signing key is used by CI.
+- Desk simulation covers 2 hours of confirmed owner, intermittent recognition while continuously present, no recognition, and unfamiliar visitor, plus existing multi-day tests. Actual LG G4 smoothness and personality feel still require physical testing.

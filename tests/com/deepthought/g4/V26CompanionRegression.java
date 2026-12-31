@@ -175,7 +175,8 @@ public class V26CompanionRegression {
   v+=500;e.update(v,true,true,true,false,false,false,true,0f,false,false,70);
   String back=e.caption(v);
   check(back.isEmpty(),"return is quiet: "+back);
-  check(e.helloAt==v,"return sets a silent eye-wave hello");
+  for(int i=0;i<3;i++){v+=500;e.update(v,true,true,true,false,false,false,true,0f,false,false,70);}
+  check(e.helloAt>=v-1000,"return sets a silent eye-wave hello after stable recognition");
   check(l5.num("alive26.didTold",-1)!=l5.num("alive26.didAt",0),"return does not tell the activity");
 
   // The current need sets the tone, reaches the daily mood while fresh, and fades when stale.
@@ -346,7 +347,8 @@ public class V26CompanionRegression {
   b.pause();bt=240000;
   b.update(bt,true,true,true,false,false,false,true,0f,false,false,70);
   check(b.caption(bt).isEmpty(),"returning after a break is quiet: "+b.caption(bt));
-  check(b.helloAt==bt,"returning after a break starts the silent eye wave");
+  for(int i=0;i<3;i++){bt+=500;b.update(bt,true,true,true,false,false,false,true,0f,false,false,70);}
+  check(b.helloAt>=bt-1000,"returning after a break starts a silent eye wave after stable recognition");
   check(back.num("alive26.didTold",-1)!=back.num("alive26.didAt",0),"return does not mark the activity as told");
   check(back.num("alive26.didTold",-1)!=back.num("alive26.didAt",0),"return memory does not mark the activity as told");
   b.pause();bt=540000;
@@ -572,7 +574,7 @@ check(h.tone()==1,"a playful need keeps the playful tone");
   ArtificialLife md=new ArtificialLife(life(),0);md.temper=.08f;md.frustration=.75f;EyeAct e1=new EyeAct();md.pose(e1,1000,500,true,true);check(Float.isFinite(e1.dx)&&Float.isFinite(e1.dy)&&e1.left>0&&e1.right>0&&md.depth>=.10f&&md.depth<=1.25f,"annoyed body language is bounded");md.temper=.90f;md.frustration=0f;md.warmth=.8f;EyeAct e2=new EyeAct();md.pose(e2,2000,500,true,true);check(Float.isFinite(e2.dx)&&Float.isFinite(e2.dy)&&e2.left>0&&e2.right>0,"warm body language is bounded");
  }
  static void enduringPersonality(){
-  LifeEngine l=life();ArtificialLife a=new ArtificialLife(l,0);long base=wall(2026,Calendar.DECEMBER,21,7,0),t=0;
+  LifeEngine l=life();ArtificialLife a=new ArtificialLife(l,0);long base=wall(2026,Calendar.DECEMBER,21,7,0),t=0;while(ArtificialLife.morningForDay(l.localDay(base))!=ArtificialLife.WEARY)base+=86400000L;
   for(int i=0;i<180;i++){t+=1000;a.clock(base+t);a.update(t,true,true,true,false,false,false,true,0,true,false,70);}
   check(a.affect==ArtificialLife.WEARY&&a.surfaceMood()!=CompanionState.ANNOYED&&a.yawnAt>=0,"morning mood is tired, not angry, and lasts minutes with owner present");
   a.save();ArtificialLife restored=new ArtificialLife(new LifeEngine(0,new Random(9),l.save()),0);
@@ -601,7 +603,7 @@ check(h.tone()==1,"a playful need keeps the playful tone");
  }
  static void refinement(){
   LifeEngine l=life();ArtificialLife a=new ArtificialLife(l,0);
-  long w=wall(2026,Calendar.DECEMBER,21,7,0);a.clock(w);
+  long w=wall(2026,Calendar.DECEMBER,21,7,0);while(ArtificialLife.morningForDay(l.localDay(w))!=ArtificialLife.WEARY)w+=86400000L;a.clock(w);
   a.update(1000,true,true,true,false,false,false,true,0,true,false,70);
   check(a.ownerLiftAt<0,"owner eye lift requires stable detection");float before=a.morningResidue;
   a.signal(ArtificialLife.WAVE,2000);float after=a.morningResidue;

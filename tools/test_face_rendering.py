@@ -46,6 +46,15 @@ public class FaceRenderingRegression {
   for(int shape=1;shape<=7;shape++)for(float depth:new float[]{.1f,.2f,.5f,1,1.4f}){face.shape=shape;face.mouth=.8f;face.color=0xff83ed99;int before=canvas.draws;mouth.draw(canvas,face,240,190,480,270,depth,1,1000,0);if(depth<.16f)check(canvas.draws==before,"far tiny mouth hidden");mouth.draw(canvas,face,240,190,480,270,depth,1,1000,1);check(mouth.p.alpha==255&&mouth.p.style==Paint.Style.FILL&&canvas.stack.isEmpty(),"mouth draw state");}
   for(float eyeH:new float[]{.06f,.16f,.26f})for(float op:new float[]{.1f,.85f,1.2f})for(float lid:new float[]{.2f,1,1.4f})check(VirtualMouth.offset(540,1,1,eyeH,op,1,lid)>540*eyeH*op*Math.max(1,lid),"mouth stays below custom-height eyes");
   check(Bitmap.created==buffers&&Shader.created==shaders,"mouth uses no bitmap or shader allocation");
+  Canvas.raster=true;
+  for(int kind=0;kind<3;kind++)for(float opening:new float[]{.35f,.7f,1f}){
+   Bitmap yawn=Bitmap.createBitmap(480,270,Bitmap.Config.ARGB_8888);Canvas yc=new Canvas(yawn);yc.g.setColor(new java.awt.Color(0x080d10));yc.g.fillRect(0,0,480,270);
+   face.shape=FaceExpression.YAWN;face.color=0xff83ed99;face.mouth=opening;face.yawnKind=kind;mouth.draw(yc,face,240,190,480,270,1,1,1000,0);
+   int x0=480,y0=270,x1=0,y1=0,pixels=0;
+   for(int y=150;y<230;y++)for(int x=190;x<290;x++){int color=yawn.image.getRGB(x,y);if((color>>>8&255)>30){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);pixels++;check((color>>>8&255)>(color>>>16&255),"yawn uses eye-color only");}}
+   check(pixels>10&&(x1-x0)>1.45f*(y1-y0),"yawn aperture is broad, not a vertical oval");
+  }
+
   Canvas.raster=true;canvas.g.setColor(new java.awt.Color(0x080d10));canvas.g.fillRect(0,0,960,1080);
   for(int k=0;k<FaceExpression.DEMO.length;k++){int id=FaceExpression.DEMO[k],ox=k%2*480,oy=k/2*270;face.state=id;face.shape=FaceExpression.mouthFor(id);face.mouth=.90f;face.color=FaceExpression.PALETTE[id];face.previewStart=0;EyeAct act=new EyeAct();face.applyPreview(act,1200);
    float x=ox+240+act.dx*480,y=oy+127+act.dy*270;surface.distance=1;surface.draw(canvas,x-72,y,48,43*act.left,24,face.color,1200,0);surface.draw(canvas,x+72,y,48,43*act.right,24,face.color,1200,1);mouth.draw(canvas,face,x,y+270*.22f,480,270,1,act.scale,1200,0);
@@ -55,7 +64,7 @@ public class FaceRenderingRegression {
   if(args.length>0)javax.imageio.ImageIO.write(output.image,"png",new java.io.File(args[0]));
   surface.dynamicTint=false;surface.draw(canvas,240,127,48,40,24,0xffff9ed7,0,0);int oldModeBuffers=Bitmap.created;for(int i=0;i<100;i++)surface.draw(canvas,240,127,48,40,24,0xffff9ed7,i,0);check(Bitmap.created==oldModeBuffers,"base color mode also reuses its texture");
   check(surface.paint.filter==null&&surface.paint.shader==null&&surface.paint.style==Paint.Style.FILL,"surface tint never leaks into highlights or next draws");
-  System.out.println("PASS actual EyeSurface and VirtualMouth: 2000 tint frames without texture rebuild, six mouth curves, depth/water drawing contracts, readable owner/red colors and base-color fallback (desktop raster, not Android GPU validation)");
+  System.out.println("PASS actual EyeSurface and VirtualMouth: 2000 tint frames without texture rebuild, seven mouth curves, wide eye-color yawn raster, depth/water drawing contracts, readable owner/red colors and base-color fallback (desktop raster, not Android GPU validation)");
  }
 }'''
 main=(root/'app/src/main/java/com/deepthought/g4/MainActivity.java').read_text()
@@ -66,7 +75,8 @@ for guard in ['if(intentionFree&&director.yawning(now))','float shut=director.ya
  assert guard in main,guard
 vm=(root/'app/src/main/java/com/deepthought/g4/VirtualMouth.java').read_text()
 assert 'float open=Math.max(0f,Math.min(1f,face.mouth));' in vm,'yawn mouth open/close envelope'
-assert 'oy=ry*2.85f*k*(.16f+.84f*open)' in vm,'yawn oval grows and shrinks'
+assert 'oy=Math.min(ox*.57f,ry*1.75f*k)*open' in vm,'wide stylized yawn opens and closes'
+assert '0x9d4b5a' not in vm and '0x211016' not in vm,'no flesh-toned tongue or lip detail'
 assert main.index('float shut=director.yawnEyeShut')<main.index('if(director.calmLevel(now)>0)'),'yawn has priority over other face poses'
 with tempfile.TemporaryDirectory() as directory:
  work=Path(directory);graphics=work/'android/graphics';graphics.mkdir(parents=True);files=[]
