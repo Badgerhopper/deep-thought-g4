@@ -113,5 +113,11 @@ jobs:
           javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests tests/com/deepthought/g4/V36PersonalityRegression.java
           java -cp /tmp/life-tests com.deepthought.g4.V36PersonalityRegression
 
+      - name: Check V37 reported repetition under camera motion
+        run: |
+          javac --release 8 -cp /tmp/life-tests -d /tmp/life-tests tests/com/deepthought/g4/V37PersonalityRegression.java
+          java -cp /tmp/life-tests com.deepthought.g4.V37PersonalityRegression
+          python3 tools/test_v37_feedback.py
+
       - name: Check V30 sensor integration and camera budgets
         run: python3 tools/test_v30_sensor_regression.py

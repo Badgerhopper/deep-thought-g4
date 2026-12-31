@@ -12,7 +12,7 @@ for f in ['character.choose(', 'stories.choose(', 'habitat.choose(', 'littleWorl
  assert f not in branch and f in legacy, f
 assert 'if(!living&&!busy&&now-smallStart>=15000&&now>nextRetreat)' in s
 assert 'if(living)director.pose(' in s and 'intentionFree?director.depth:1' in s
-assert 'face.director.signal(ArtificialLife.WAVE,now)' in s and 'face.director.signal(ArtificialLife.NOISE,now)' in s
+assert 'face.director.observeWaveLikeMotion(now,side)' in s and 'face.director.signal(ArtificialLife.NOISE,now)' in s
 assert 'director.nightRest()' in s and 'director.save()' in s
 print('PASS V24 runtime integration: one default autonomous selector, procedural body, observation-driven inputs, preserved legacy and studio')
 

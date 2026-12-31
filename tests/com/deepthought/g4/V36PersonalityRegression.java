@@ -4,7 +4,7 @@ public class V36PersonalityRegression {
  static int checks; static void check(boolean ok,String message){checks++;if(!ok)throw new AssertionError(message);}
  static ArtificialLife fresh(){return new ArtificialLife(new LifeEngine(0,new Random(11),""),0);}
  static long wall(){Calendar c=Calendar.getInstance();c.clear();c.set(2026,Calendar.DECEMBER,21,7,0);return c.getTimeInMillis();}
- static boolean inDesk(String line){for(String[] p:ArtificialLife.DESK_VOICE)for(String l:p)if(l.equals(line))return true;for(String l:ArtificialLife.SOLO_NEUTRAL)if(l.equals(line))return true;return false;}
+ static boolean inDesk(String line){if(ArtificialLife.composedLine(line))return true;for(String[] p:ArtificialLife.DESK_VOICE)for(String l:p)if(l.equals(line))return true;for(String l:ArtificialLife.SOLO_NEUTRAL)if(l.equals(line))return true;return false;}
  static void run(int profile){
   ArtificialLife a=fresh();a.cameraUp=true;long lastCaption=-1,lastIdle=-1,lastHello=-1,lastYawn=-1;int lines=0,fresh=0,idles=0,hellos=0,yawns=0;long previous=0,maxGap=0,actionEnds=0;Set<String> unique=new HashSet<>();Set<Integer> styles=new HashSet<>();
   for(long now=250;now<=7200000;now+=250){

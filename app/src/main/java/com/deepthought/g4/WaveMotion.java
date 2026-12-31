@@ -4,7 +4,7 @@ final class WaveMotion {
  static final int W=64,H=48;
  final int[] mass=new int[2];final float[] sum=new float[2];
  final short[] previous=new short[W*H];final float[] lastX=new float[2],low=new float[2],high=new float[2];final int[] direction=new int[2],turns=new int[2],samples=new int[2];final long[] began={-1,-1};
- long last=-1,lastEvent=-20000,stableSince=-1;int generation=-1,rotation=-1,side;boolean ready;float faceX,faceY,faceW;volatile String status="Waiting for owner";
+ long last=-1,lastEvent=-60000,stableSince=-1;int generation=-1,rotation=-1,side;boolean ready;float faceX,faceY,faceW;volatile String status="Waiting for owner";
  void clearMotion(){for(int i=0;i<2;i++){began[i]=-1;direction[i]=turns[i]=samples[i]=0;}}
  void reset(String why){ready=false;last=stableSince=-1;clearMotion();status=why;}
  boolean sample(int[] pixels,int width,int height,float left,float top,float right,float bottom,long now,boolean owner,int gen,int angle){
@@ -26,7 +26,7 @@ final class WaveMotion {
   ready=true;last=now;faceX=cx;faceY=cy;faceW=fw;
   if(!compare){clearMotion();stableSince=now;status=moved?"Hold head still while waving":gap?"Camera frames too far apart":"Watching beside your face";return false;}
   if(Math.abs(signed/(float)(W*H))>10||outside>Math.max(30,outsideCells*.16f)){clearMotion();stableSince=now;status="Ignoring room or lighting motion";return false;}
-  if(now-stableSince<350||now-lastEvent<10000)return false;
+  if(now-stableSince<550||now-lastEvent<45000)return false;
   for(int k=0;k<2;k++){
    int count=mass[k];if(count<5||count>W*H*.16f){if(began[k]>=0&&now-began[k]>2400){began[k]=-1;samples[k]=turns[k]=direction[k]=0;}continue;}
    float x=sum[k]/count;if(began[k]<0||now-began[k]>2400){began[k]=now;lastX[k]=low[k]=high[k]=x;turns[k]=direction[k]=samples[k]=0;}
@@ -35,7 +35,7 @@ final class WaveMotion {
    if(direction[k]==0){if(Math.abs(dx)>=excursion){direction[k]=dx>0?1:-1;lastX[k]=x;}}
    else if(direction[k]>0){if(x>lastX[k])lastX[k]=x;else if(lastX[k]-x>=excursion){turns[k]++;direction[k]=-1;lastX[k]=x;}}
    else {if(x<lastX[k])lastX[k]=x;else if(x-lastX[k]>=excursion){turns[k]++;direction[k]=1;lastX[k]=x;}}
-   if(samples[k]>=4&&turns[k]>=2&&high[k]-low[k]>=Math.max(.045f,fw*.28f)&&now-began[k]>=300){lastEvent=now;side=k==0?-1:1;clearMotion();status="Wave-like motion beside owner";return true;}
+   if(samples[k]>=5&&turns[k]>=2&&high[k]-low[k]>=Math.max(.045f,fw*.28f)&&now-began[k]>=450){lastEvent=now;side=k==0?-1:1;clearMotion();status="Wave-like motion beside owner";return true;}
   }status="Watching beside your face";return false;
  }
 }
