@@ -630,7 +630,7 @@ return 0;
   if(affect==EVEN)return null;
   if(quirk.nextInt(100)>=34)return null;
   String line=pickVoice(MOOD_VOICE[affect],"mood"+affect);
-  if(line!=null&&affect==IRRITABLE)calmAfterAt=now+3*LifeEngine.MIN+quirk.nextInt(3*LifeEngine.MIN);
+  if(line!=null&&affect==IRRITABLE)calmAfterAt=now+3*LifeEngine.MIN+quirk.nextInt((int)(3*LifeEngine.MIN));
   return line;
  }
  /** One longer thought a day, built only from real stored events. */
