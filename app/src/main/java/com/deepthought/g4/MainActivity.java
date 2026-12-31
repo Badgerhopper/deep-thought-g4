@@ -271,7 +271,7 @@ float q=(now-quirkStart)/1000f;if(quirk==2&&!quiet){int beat=q>=4?3:q>=3.1f?2:q>
    }
    presence.pose(act,director,now,dt,intentionFree,safeScene,personalityVisible,stranger);
     if(intentionFree&&director.yawning(now)){long yd=director.yawnDuration();float yt=(now-director.yawnAt)/(float)yd;float yg=Core.ease(yt*5)*Core.ease((1-yt)*4);float yk=director.yawnKind==2?1.5f:director.yawnKind==1?1.25f:1f;float shut=.78f*yg*yk;act.left*=1-shut;act.right*=1-shut;act.dy+=.058f*yg*yk;act.scale*=1-.034f*yg*yk;if(director.yawnKind==2)act.asym+=.014f*yg;}
-     else if(intentionFree&&director.calmLevel(now)>0){float q=director.calmLevel(now);float breath=(float)Math.sin(now*.00115f);float shut=.74f*q;act.left*=1-shut;act.right*=1-shut;act.scale*=1+.012f*q*breath;act.dy+=.010f*q+.007f*q*breath;}
+     else if(intentionFree&&director.calmLevel(now)>0){float cq=director.calmLevel(now);float breath=(float)Math.sin(now*.00115f);float shut=.74f*cq;act.left*=1-shut;act.right*=1-shut;act.scale*=1+.012f*cq*breath;act.dy+=.010f*cq+.007f*cq*breath;}
   }
   if(!living&&(stories.active()||habitat.active())){x=y=filteredX=filteredY=0;}
  if(homeMode&&!busy)act.dy+=.0025f*(float)Math.sin(now*.0013);
