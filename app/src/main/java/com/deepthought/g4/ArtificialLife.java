@@ -30,7 +30,7 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
   {"Even my thoughts are sitting down.","I shall return to the matter in due course.","The world can manage without me for a moment.","I think that is quite enough exertion.","A brief pause seems entirely defensible.","My ambitions are having a little lie down."}};
  int affect=DRY;long affectSince;float morningResidue;long lastMorningDay=-1;
  long ownerLiftAt=-1,ownerStableSince=-1,lastTypingAt=-1,lastGentleMoodAt=-600000L;
- boolean ownerLiftArmed=true;float mirror;long yawnAt=-1,nextYawn=-1,yawnReplyDue=-1,calmAfterAt=-1,workSince=-1;final long[] replyAt=new long[32];int yawnKind,calmKind,idleKind,routineKind;long calmAt=-1,calmUntil=-1,nextCalm=-1,softHelloAt=-1,softByeAt=-1,napAt=-1,napUntil=-1,wakeAt=-1,nextNap=-1,touchAt=-1,idleAt=-1,nextIdle=-1,routineAt=-1,nextRoutine=-1,lastCalmMemoryAt=-1;
+ boolean ownerLiftArmed=true;float mirror;long yawnAt=-1,nextYawn=-1,yawnReplyDue=-1,calmAfterAt=-1,workSince=-1;final long[] replyAt=new long[32];int yawnKind,calmKind,idleKind,routineKind,lastIdleKind=-1;long calmAt=-1,calmUntil=-1,nextCalm=-1,softHelloAt=-1,softByeAt=-1,napAt=-1,napUntil=-1,wakeAt=-1,nextNap=-1,touchAt=-1,idleAt=-1,nextIdle=-1,routineAt=-1,nextRoutine=-1,lastCalmMemoryAt=-1;
  float temper;int bit=-1;long bitDay=-1;java.util.Random quirk=new java.util.Random(1);
  // V28 personality core: lasting traits, slow bond, unfinished work.
  float curiosity=-1,sociability=-1,playfulness=-1,calm=-1,bond;
@@ -252,7 +252,7 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
  void record(String msg){
   long n=life.num("alive24.logCount",0);life.memory.setProperty("alive24.log"+(n%12),msg);life.put("alive24.logCount",n+1);dirty=true;
  }
- void pause(){ownerLiftAt=-1;ownerStableSince=-1;ownerLiftArmed=lastOwner<0;yawnAt=-1;yawnKind=0;yawnReplyDue=-1;workSince=-1;calmAt=-1;calmUntil=-1;napAt=-1;napUntil=-1;wakeAt=-1;touchAt=-1;softHelloAt=-1;softByeAt=-1;idleAt=-1;routineAt=-1;mirror=0;poseFree=false;playVisible=0;wasOwner=false;ownerSeenFrom=-1;last=-1;captionAt=-1;caption="";event=NONE;eventDue=-1;lastReactAt=-10000;ticAt=-1;fixAt=-1;soundLook=-1;rhythmAt=-1;knockAt=-1;fishViewAt=-1;payoffAt=-1;setupIndex=-1;projectMutterNext=-1;eligible=eligibleCare=false;lastNotice=-1;returnGap=0;}
+ void pause(){ownerLiftAt=-1;ownerStableSince=-1;ownerLiftArmed=lastOwner<0;yawnAt=-1;yawnKind=0;yawnReplyDue=-1;workSince=-1;calmAt=-1;calmUntil=-1;napAt=-1;napUntil=-1;wakeAt=-1;touchAt=-1;softHelloAt=-1;softByeAt=-1;idleAt=-1;routineAt=-1;lastIdleKind=-1;mirror=0;poseFree=false;playVisible=0;wasOwner=false;ownerSeenFrom=-1;last=-1;captionAt=-1;caption="";event=NONE;eventDue=-1;lastReactAt=-10000;ticAt=-1;fixAt=-1;soundLook=-1;rhythmAt=-1;knockAt=-1;fishViewAt=-1;payoffAt=-1;setupIndex=-1;projectMutterNext=-1;eligible=eligibleCare=false;lastNotice=-1;returnGap=0;}
  void nightRest(){pause();lastOwner=-1;firstAwake=true;fatigue=.15f;frustration*=.20f;noise=0;focus=.70f;rested=true;goal=REST;goalAge=0;phase=0;issued=false;action=0;actionSeen=false;depth=1;temper=approach(temper,.52f,.55f);save();}
  void invite(long now){inviteAt=now;signal(TOUCH,now);play=Math.max(.78f,clamp(play+.22f));playAfter=Math.min(playAfter,now+500);}
  void signal(int kind,long now){
@@ -361,9 +361,9 @@ static final int NONE=0,NOISE=1,WAVE=2,TYPING=3,CUP=4,PHONE=5,RETURN=6,TOUCH=7,P
    if(napAt>=0&&now>=napUntil){napAt=-1;napUntil=-1;wakeAt=now;startYawn(now);record("Woke from a short nap");}
    if(napAt<0&&now>=nextNap&&known&&!occupied&&action==0&&event==NONE&&goal==REST&&fatigue>.55f&&frustration<.30f&&noise<.35f&&calmAt<0){napAt=now;napUntil=now+22000L+quirk.nextInt(18000);nextNap=now+25*LifeEngine.MIN+quirk.nextInt((int)(20*LifeEngine.MIN));record("Took a short nap");}
    if(routineAt>=0&&now-routineAt>3500L)routineAt=-1;
-   if(now>=nextRoutine&&known&&!occupied&&action==0&&event==NONE&&frustration<.30f&&noise<.40f&&calmAt<0&&napAt<0){int rh=localHour();int rk=rh>=6&&rh<11?0:rh>=13&&rh<17?1:rh>=19&&rh<23?2:-1;if(rk>=0){routineKind=rk;routineAt=now;nextRoutine=now+4*3600000L;record("Soft daily rhythm");}else nextRoutine=now+30*LifeEngine.MIN;}
+   if(now>=nextRoutine&&known&&!occupied&&action==0&&event==NONE&&frustration<.30f&&noise<.40f&&calmAt<0&&napAt<0){int rh=localHour();int rk=rh>=6&&rh<11?0:rh>=13&&rh<17?1:rh>=19&&rh<23?2:-1;if(rk>=0){routineKind=rk;routineAt=now;nextRoutine=now+2*3600000L+quirk.nextInt(3*3600000);record("Soft daily rhythm");}else nextRoutine=now+30*LifeEngine.MIN;}
    if(idleAt>=0&&now-idleAt>idleDuration(idleKind))idleAt=-1;
-   if(now>=nextIdle){nextIdle=now+7000L+quirk.nextInt(13000);if(known&&!occupied&&action==0&&event==NONE&&calmAt<0&&napAt<0&&frustration<.30f&&noise<.40f&&goal!=PLAY&&goal!=CREATE){idleKind=quirk.nextInt(5);idleAt=now;}}
+   if(now>=nextIdle){nextIdle=now+(quirk.nextInt(100)<28?26000L+quirk.nextInt(34000):7000L+quirk.nextInt(13000));if(known&&!occupied&&action==0&&event==NONE&&calmAt<0&&napAt<0&&routineAt<0&&frustration<.30f&&noise<.40f&&goal!=PLAY&&goal!=CREATE){if(lastIdleKind<0)idleKind=quirk.nextInt(5);else{int ik=quirk.nextInt(4);idleKind=ik>=lastIdleKind?ik+1:ik;}lastIdleKind=idleKind;idleAt=now;}}
   if(known){
    if(lastOwner<0||now-lastOwner>=30000)ownerLiftArmed=true;
    if(ownerStableSince<0)ownerStableSince=now;
@@ -569,6 +569,7 @@ lastChoice=now;score=utilities[best];
  static final String[] CALM_MEMORY_LINES={"I still think about that quiet moment by the glass.","That slow breath was a good one. I would not mind another.","I liked watching the fish with you earlier."};
  void startYawn(long now){int r=quirk.nextInt(100);yawnKind=r<30?0:r<70?1:2;yawnAt=now;if(quirk.nextInt(100)<60)yawnReplyDue=now+yawnDuration()+quirk.nextInt(3600);}
  long yawnDuration(){return yawnKind==2?3400L:yawnKind==1?3000L:2200L;}
+  static float yawnEyeShut(float yg,int kind){float yk=kind==2?1.5f:kind==1?1.25f:1f;return Math.min(.90f,Math.max(0f,.78f*Math.max(0f,Math.min(1f,yg))*yk));}
  boolean yawning(long now){return yawnAt>=0&&now-yawnAt<yawnDuration();}
  boolean quietCompany(long now){return calmAt>=0&&now>=calmAt&&now<calmUntil;}
  float calmLevel(long now){if(!quietCompany(now))return 0;long t=now-calmAt,d=calmUntil-calmAt;float a=Math.min(1,t/3000f);float b=Math.min(1,(d-t)/3500f);return Math.min(a,b);}

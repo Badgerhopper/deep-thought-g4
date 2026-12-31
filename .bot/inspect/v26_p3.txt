@@ -1,0 +1,160 @@
+321:    t+=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);
+322:    if(a.captionAt==t){String c=a.caption(t);if(c.contains("read a few more pages")){heard=true;line=c;}}
+323:   }
+324:   check(heard,"the living mind recalls its own finished activity: "+line);
+325:   check(line.equals("Earlier I read a few more pages.")||line.equals("I read a few more pages earlier."),"recalled activity sounds natural: "+line);
+326:   check(l.num("alive26.didTold",-1)==l.num("alive26.didAt",0),"recalled activity is marked as told");
+327:   int again=0;
+328:   for(int i=0;i<1200;i++){
+329:    t+=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);
+330:    if(a.captionAt==t&&a.caption(t).contains("read a few more pages"))again++;
+331:   }
+332:   check(again==0,"the same finished activity is not recalled twice");
+333:   LifeEngine saved=new LifeEngine(0,new Random(5),l.save());
+334:   ArtificialLife after=new ArtificialLife(saved,0);after.goalAge=10000;after.nextRemark=0;
+335:   boolean repeated=false;int resumed=0;long u=0;
+336:   for(int i=0;i<600;i++){
+337:    u+=500;after.update(u,true,true,true,false,false,false,true,0f,false,false,70);
+338:    if(after.captionAt==u){String c=after.caption(u);if(c.contains("read a few more pages"))repeated=true;if(!c.isEmpty())resumed++;}
+339:   }
+340:   check(!repeated,"a told activity is not recalled again after restart");
+341:   check(resumed>=1,"inner voice resumes after restart with remembered history");
+342:   LifeEngine back=life();ArtificialLife b=new ArtificialLife(back,0);
+343:   long bt=0;for(int i=0;i<10;i++){bt+=500;b.update(bt,true,true,true,false,false,false,true,0f,false,false,70);}
+344:   b.beginAction(23,1000,wall(2026,Calendar.DECEMBER,21,11,0));
+345:   b.observeAction(1500,true);back.put("completed",1);b.observeAction(4000,false);
+346:   b.pause();bt=240000;
+347:   b.update(bt,true,true,true,false,false,false,true,0f,false,false,70);
+348:   check(b.caption(bt).isEmpty(),"returning after a break is quiet: "+b.caption(bt));
+349:   check(b.helloAt==bt,"returning after a break starts the silent eye wave");
+350:   check(back.num("alive26.didTold",-1)!=back.num("alive26.didAt",0),"return does not mark the activity as told");
+351:   check(back.num("alive26.didTold",-1)!=back.num("alive26.didAt",0),"return memory does not mark the activity as told");
+352:   b.pause();bt=540000;
+353:   b.update(bt,true,true,true,false,false,false,true,0f,false,false,70);
+354:   check(b.caption(bt).isEmpty(),"the next return is quiet too: "+b.caption(bt));
+355:   long wallNow=wall(2026,Calendar.DECEMBER,21,15,0);
+356:   LifeEngine wx=life();wx.memory.setProperty("alive26.did","fed the fish");wx.put("alive26.didAt",100000);wx.put("alive26.didWall",wallNow-5*3600000L);
+357:   ArtificialLife x=new ArtificialLife(wx,200000);x.goalAge=10000;x.clock(wallNow);
+358:   String old=x.innerVoice(200000);
+359:   check(old==null||!old.contains("fed the fish"),"work from hours ago is not recalled as recent after a restart");
+360:   wx.memory.setProperty("alive26.did","fed the fish");wx.put("alive26.didAt",100000);wx.put("alive26.didWall",wallNow-10*60000L);wx.put("alive26.didTold",-1);
+361:   ArtificialLife y=new ArtificialLife(wx,200000);y.goalAge=10000;y.clock(wallNow);
+362:   String recent=y.innerVoice(200000);
+363:   check(recent!=null&&recent.contains("fed the fish"),"work from ten minutes ago is still recalled after a restart");
+364:   LifeEngine lp=life();ArtificialLife p=new ArtificialLife(lp,0);p.goalAge=10000;
+365:   lp.memory.setProperty("alive26.pending","I will get back to nonsense when things settle.");lp.put("alive26.pendingAt",1000);
+366:   String expired=p.innerVoice(1000+25*LifeEngine.MIN);
+367:   check(lp.memory.getProperty("alive26.pending","").isEmpty(),"an expired unfinished thought is dropped");
+368:   check(expired==null||!expired.contains("nonsense"),"an expired unfinished thought is not spoken");
+369:   lp.memory.setProperty("alive26.pending","I will get back to nonsense when things settle.");lp.put("alive26.pendingAt",1000);
+370:   String shown=p.innerVoice(900000);
+371:   check(lp.memory.getProperty("alive26.pending","").isEmpty(),"a fresh unfinished thought is shared once");
+372:   check("I will get back to nonsense when things settle.".equals(shown),"fresh unfinished thought returns in its saved wording");
+373:  }
+374: 
+375:  static void longDays(){
+376:   LifeEngine life=life();ArtificialLife mind=new ArtificialLife(life,0);
+377:   Personality mood=new Personality(0,new Random(13));
+378:   long base=wall(2026,Calendar.DECEMBER,21,8,0),now=0;String lastDir="";
+379:   int fedRecall=0;long maxGap=0,lastRemarkAt=0;Set<Integer> moods=new HashSet<Integer>();
+380:   for(int day=0;day<2;day++){
+381:    if(day>0){mind.nightRest();life.put("completed",life.num("completed",0));}
+382:    boolean fedAm=false,fedPm=false;int remarks=0,feeds=0,scenes=0,action=0;long actionEnds=0;Set<String> texts=new HashSet<String>();
+383:    for(int sec=0;sec<8*3600;sec++){
+384:     now+=1000;long w=base+day*86400000L+sec*1000L;
+385:     boolean away=(sec>=5400&&sec<5700)||(sec>=9000&&sec<9300);
+386:     boolean known=!away&&sec%300!=298&&sec%300!=299;
+387:     mind.clock(w);mood.refresh(life,now,w,known,false);
+388:     if(now>5000)moods.add(mood.mood);
+389: 
+390: 
+391:     boolean feedDue=(sec>=3600&&!fedAm)||(sec>=5*3600&&!fedPm);
+392:     boolean occupied=action!=0;
+393:     mind.update(now,!away,known,!away,false,occupied,feedDue,true,day==1&&sec%1800>1740?.6f:0f,false,false,70);
+394:     mind.pose(new EyeAct(),now,1000,!occupied,known);
+395:     if(mind.captionAt==now){
+396:      String c=mind.caption(now);
+397:      if(!c.isEmpty()){
+398:       check(c.length()<=72&&c.indexOf('\n')<0,"long-day remark stays readable");
+399:       check(!c.equals(lastDir),"long-day remark does not repeat back to back");
+400:       remarks++;texts.add(c);lastDir=c;if(c.contains("fed the fish"))fedRecall++;
+401:       if(lastRemarkAt>0)maxGap=Math.max(maxGap,now-lastRemarkAt);lastRemarkAt=now;
+402:      }
+403:     }
+404:     if(action!=0&&now>=actionEnds){
+405:      if(action!=ArtificialLife.FEED&&action!=ArtificialLife.VISIT)life.put("completed",life.num("completed",0)+1);
+406:      mind.observeAction(now,false);action=0;
+407:     }
+408:     if(action==0){
+409:      int req=mind.request(now,w,false,feedDue,true);
+410:      if(req!=0){
+411:       if(req==ArtificialLife.FEED){feeds++;if(sec<10000)fedAm=true;else fedPm=true;}
+412:       mind.beginAction(req,now,w);mind.observeAction(now,true);action=req;actionEnds=now+24000;scenes++;
+413:       if(req==ArtificialLife.FEED){life.put("aquarium.feedCount",life.num("aquarium.feedCount",0)+1);life.put("aquarium.lastFeed",w);}
+414:      }
+415:     }
+416: 
+417: 
+418:    }
+419:    check(remarks>=100&&remarks<=300,"day "+day+" keeps a calm, living cadence ("+remarks+" remarks)");
+420:    check(texts.size()>=30,"day "+day+" uses varied wording ("+texts.size()+")");
+421:    check(scenes>=3,"day "+day+" balances company with real scenes ("+scenes+" scenes)");
+422:    check(feeds==2,"day "+day+" completes both fish meals ("+feeds+")");
+423:   }
+424:   check(life.num("aquarium.feedCount",0)>=4,"feeding repeats across the two days");
+425:   check(fedRecall>=2,"finished feeding is recalled later");
+426:   check(maxGap<15*LifeEngine.MIN,"there is no long dead silence while the owner is around");
+427:   check(moods.size()>=3,"need tone colours the daily mood across the day ("+moods+")");
+428:   check(life.memory.getProperty("alive26.did","").length()>0,"real activity is remembered at the end of the run");
+429:   check(life.num("v26.lines",0)>0,"workday rituals appear across the two days");
+430:  }
+431: 
+432: static void quirkAndTemper(){
+433: LifeEngine l=life();ArtificialLife d=new ArtificialLife(l,0);
+434: long w=wall(2026,Calendar.DECEMBER,21,10,0);d.clock(w);
+435: d.update(1000,true,true,true,false,false,false,true,0f,false,false,70);
+436: int bit=d.bit;long day=SurpriseEngine.day(w);
+437: check(bit>=0&&bit<ArtificialLife.BITS.length,"living mind picks a daily fixation");
+438: check(l.num("alive26.bit",-1)==bit&&l.num("alive26.bitDay",-1)==day,"daily fixation is stored for the day");
+439: LifeEngine l2=life();ArtificialLife d2=new ArtificialLife(l2,0);d2.clock(w+3600000L);
+440: d2.update(1000,true,true,true,false,false,false,true,0f,false,false,70);
+441: check(d2.bit==bit,"same day keeps the same fixation after restart");
+442: ArtificialLife d3=new ArtificialLife(life(),0);boolean changed=false;
+443: for(int k=1;k<=4&&!changed;k++){
+444: long next=w+k*86400000L;d3.clock(next);
+445: d3.update(1000+k*1000L,true,true,true,false,false,false,true,0f,false,false,70);
+446: if(d3.bit!=bit)changed=true;}
+447: check(changed,"a new day brings a new fixation");
+448: Set<String> all=new HashSet<>();
+449: for(int b=0;b<ArtificialLife.BITS.length;b++){
+450: check(ArtificialLife.BIT_NAMES[b].length()>0,"fixation "+b+" has a name");
+451: check(ArtificialLife.BITS[b].length==3,"fixation "+b+" has three thoughts");
+452: for(String s:ArtificialLife.BITS[b]){check(s.length()<=72&&s.indexOf((char)10)<0,"fixation line is short: "+s);check(all.add(s),"fixation lines are distinct: "+s);}}
+453: ArtificialLife q=new ArtificialLife(life(),0);q.goal=ArtificialLife.COMPANY;q.goalAge=20000;
+454: boolean bitHeard=false,snarkHeard=false;
+455: for(int i=0;i<400;i++){
+456: String line=q.innerVoice(10000+i*1000L);if(line==null)continue;
+457: for(String s:ArtificialLife.BITS[q.bit])if(s.equals(line))bitHeard=true;
+458: for(String s:ArtificialLife.SNARK_DRY)if(s.equals(line))snarkHeard=true;
+459: for(String s:ArtificialLife.SNARK_SOUR)if(s.equals(line))snarkHeard=true;
+460: for(String s:ArtificialLife.SNARK_WARM)if(s.equals(line))snarkHeard=true;}
+461: check(bitHeard,"daily fixation shows up in his quiet thoughts");
+462: check(snarkHeard,"dry snark shows up in his quiet thoughts");
+463: ArtificialLife t=new ArtificialLife(life(),0);
+464: t.frustration=.8f;t.noise=.9f;t.temper=.55f;
+465: for(int i=1;i<=300;i++)t.update(i*1000L,true,true,true,false,false,false,true,1f,false,false,70);
+466: float sour=t.temper;
+467: ArtificialLife h=new ArtificialLife(life(),0);
+468: h.bit=0;h.bitDay=0;h.frustration=0;h.noise=0;h.warmth=.9f;h.connection=.9f;h.play=.5f;h.fatigue=.1f;h.temper=.5f;
+469: for(int i=1;i<=600;i++)h.update(i*1000L,true,true,false,false,false,false,true,0f,false,false,70);
+470: float sunny=h.temper;
+471: check(sour<.42f,"noise and irritation sour his temper ("+sour+")");
+472: check(sunny>.58f,"warmth and calm sweeten his temper ("+sunny+")");
+473: check(sour<sunny,"temper moves with how the day treats him");
+474: h.frustration=.34f;h.goal=ArtificialLife.COMPANY;h.temper=.2f;
+475: check(h.tone()==Personality.GRUMPY,"a sour temper turns mild irritation grumpy");
+476: check(h.surfaceMood()==CompanionState.WARY,"a sour temper shows as wary");
+477: h.frustration=.55f;h.temper=.6f;
+478: check(h.surfaceMood()==CompanionState.ANNOYED,"irritation still shows as annoyed");
+479: h.frustration=0;h.goal=ArtificialLife.PLAY;
+480: check(h.tone()==1,"a playful need keeps the playful tone");

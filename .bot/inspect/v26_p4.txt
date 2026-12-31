@@ -1,0 +1,146 @@
+481: }
+482:  static void realWorld(){
+483:   // V26.5: loud sounds, waves and pokes get an immediate, visible reply.
+484:   LifeEngine lw=life();ArtificialLife w=new ArtificialLife(lw,0);
+485:   long t=0;for(int i=0;i<10;i++){t+=500;w.update(t,true,true,true,false,false,false,true,0f,false,false,70);}
+486:   w.signal(ArtificialLife.WAVE,t);
+487:   boolean waveSaid=false;String waveLine="";
+488:   for(int i=0;i<8&&!waveSaid;i++){t+=250;w.update(t,true,true,true,false,false,false,true,0f,false,false,70);String c=w.caption(t);if(!c.isEmpty()){waveSaid=true;waveLine=c;}}
+489:   check(waveSaid&&waveLine.length()<=72&&waveLine.indexOf((char)10)<0,"wave gets an immediate readable reply");
+490:   boolean inWave=false;for(String s:ArtificialLife.WAVE_LINES)if(s.equals(waveLine))inWave=true;
+491:   check(inWave,"wave reply comes from the wave pool: "+waveLine);
+492:   LifeEngine ln=life();ArtificialLife n=new ArtificialLife(ln,0);t=0;
+493:   for(int i=0;i<10;i++){t+=500;n.update(t,true,true,true,false,false,false,true,0f,false,false,70);}
+494:   n.signal(ArtificialLife.NOISE,t);
+495:   boolean noiseSaid=false;String noiseLine="";
+496:   for(int i=0;i<8&&!noiseSaid;i++){t+=250;n.update(t,true,true,true,false,false,false,true,0f,false,false,70);String c=n.caption(t);if(!c.isEmpty()){noiseSaid=true;noiseLine=c;}}
+497:   check(noiseSaid&&noiseLine.length()<=72,"loud sound gets an immediate readable reply");
+498:   boolean inNoise=false;for(String s:ArtificialLife.NOISE_LINES)if(s.equals(noiseLine))inNoise=true;
+499:   check(inNoise,"sound reply comes from the noise pool: "+noiseLine);
+500:   LifeEngine lp=life();ArtificialLife p=new ArtificialLife(lp,0);t=0;
+501:   for(int i=0;i<10;i++){t+=500;p.update(t,true,true,true,false,false,false,true,0f,false,false,70);}
+502:   p.signal(ArtificialLife.POKE,t);
+503:   boolean pokeSaid=false;String pokeLine="";
+504:   for(int i=0;i<8&&!pokeSaid;i++){t+=250;p.update(t,true,true,true,false,false,false,true,0f,false,false,70);String c=p.caption(t);if(!c.isEmpty()){pokeSaid=true;pokeLine=c;}}
+505:   check(pokeSaid&&pokeLine.length()<=72,"poke gets an immediate readable retort");
+506:   boolean inPoke=pokeLine.equals("Personal space. A fascinating concept.");
+507:   for(String s:ArtificialLife.POKE_RETORTS)if(s.equals(pokeLine))inPoke=true;
+508:   check(inPoke,"poke retort comes from the poke pool: "+pokeLine);
+509:   // New flavour pools are short, single-line and distinct.
+510:   Set<String> pool=new HashSet<String>();
+511:   String[][] pools={ArtificialLife.WAVE_LINES,ArtificialLife.NOISE_LINES,ArtificialLife.POKE_RETORTS,ArtificialLife.WEIRD_THOUGHTS,ArtificialLife.SELF_LINES};
+512:   for(String[] arr:pools)for(String s:arr){check(s.length()<=72&&s.indexOf((char)10)<0,"flavour line stays readable: "+s);for(String other:pool)check(!s.equals(other),"flavour lines are distinct: "+s);pool.add(s);}
+513:   // Most quiet thoughts now carry snark, oddity or a daily fixation instead of filler.
+514:   ArtificialLife q=new ArtificialLife(life(),0);q.goal=ArtificialLife.COMPANY;q.goalAge=20000;
+515:   int quirky=0,total=0;
+516:   for(int i=0;i<300;i++){
+517:    String line=q.innerVoice(10000+i*1000L);if(line==null)continue;total++;
+518:    boolean hit=false;
+519:    for(String s:ArtificialLife.BITS[q.bit])if(s.equals(line))hit=true;
+520:    for(String s:ArtificialLife.WEIRD_THOUGHTS)if(s.equals(line))hit=true;
+521:    for(String s:ArtificialLife.SELF_LINES)if(s.equals(line))hit=true;
+522:    for(String s:ArtificialLife.SNARK_DRY)if(s.equals(line))hit=true;
+523:    for(String s:ArtificialLife.SNARK_SOUR)if(s.equals(line))hit=true;
+524:    for(String s:ArtificialLife.SNARK_WARM)if(s.equals(line))hit=true;
+525:    if(hit)quirky++;
+526:   }
+527:   check(total>=250&&quirky*100>=total*55,"most quiet thoughts carry snark, oddity or a fixation ("+quirky+"/"+total+")");
+528:   // Scheduled odd tics appear in the body language and stay bounded.
+529:   LifeEngine lt=life();ArtificialLife d=new ArtificialLife(lt,0);long u=0;
+530:   for(int i=0;i<240;i++){u+=500;d.update(u,true,true,true,false,false,false,true,0f,false,false,70);EyeAct eye=new EyeAct();d.pose(eye,u,500,true,true);check(d.depth>=.13f&&d.depth<=1.2f&&eye.left>0&&eye.right>0&&Float.isFinite(eye.dx)&&Float.isFinite(eye.dy),"odd tics stay bounded");}
+531:   check(d.ticAt>0,"living mind schedules small odd tics");
+532:   // More sensitive sound detector: quick calibration, sharp sounds and repeated knocks.
+533:   SoundPattern sp=new SoundPattern();
+534:   for(long k=0;k<=3000;k+=200)check(sp.sample(.008,k)==0,"shorter calibration stays silent");
+535:   check(sp.sample(.09,3200)==1,"short sharp sound is noticed sooner");
+536:   check(sp.sample(.09,3400)==0,"steady loud sound is not repeated");
+537:   SoundPattern knocks=new SoundPattern();
+538:   for(long k=0;k<=3000;k+=200)knocks.sample(.008,k);
+539:   check(knocks.sample(.03,3200)==0,"first knock is a pulse");
+540:   knocks.sample(.008,3400);
+541:   check(knocks.sample(.03,3600)==0,"second knock is a pulse");
+542:   knocks.sample(.008,3800);
+543:   check(knocks.sample(.03,4000)==2,"three quick knocks are noticed as a pattern");
+544:  }
+545: 
+546:  static boolean inPool(String[] pool,String s){for(String x:pool)if(x.equals(s))return true;return false;}
+547:  static void aliveMore(){
+548:   String[][] fresh={ArtificialLife.ARRIVE_LINES,ArtificialLife.LEAVE_LINES,ArtificialLife.KNOCK_LINES,ArtificialLife.RHYTHM_LINES,ArtificialLife.LATE_LINES,ArtificialLife.MONDAY_LINES,ArtificialLife.HABIT_LINES,ArtificialLife.SETUP_LINES,ArtificialLife.PAYOFF_LINES,ArtificialLife.PROJECT_MUTTER_LINES,ArtificialLife.FISH_WHISPER,ArtificialLife.UNFINISHED_LINES};
+549:   Set<String> seen=new HashSet<String>();
+550:   for(String[] arr:fresh){check(arr.length>=4,"V26.6 pool has enough lines");for(String s:arr){check(s.length()<=72&&s.indexOf((char)10)<0,"V26.6 line is short: "+s);check(seen.add(s),"V26.6 lines are distinct: "+s);}}
+551:   check(ArtificialLife.PAYOFF_LINES.length==ArtificialLife.SETUP_LINES.length,"setup and payoff counts match");
+552:   LifeEngine l=life();ArtificialLife a=new ArtificialLife(l,0);a.cameraUp=true;long t=0;t=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);t=1000;a.update(t,true,false,false,false,false,false,true,0f,false,false,70);t=1500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);check(a.returnGap==0&&a.event!=ArtificialLife.RETURN,"brief miss is not a return");
+553:   for(int i=0;i<44;i++){t+=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);}
+554:   String leave="";for(int i=0;i<300&&leave.isEmpty();i++){t+=500;a.update(t,true,false,false,false,false,false,true,0f,false,false,70);String c=a.caption(t);if(inPool(ArtificialLife.LEAVE_LINES,c))leave=c;}
+555:   check(leave.isEmpty()&&a.missAt>0,"departure is remembered quietly: "+leave);
+556:   t+=185000;String arrive="";long helloSeen=-1;for(int i=0;i<20;i++){t+=500;a.update(t,true,true,true,false,false,false,true,0f,false,false,70);String c=a.caption(t);if(inPool(ArtificialLife.ARRIVE_LINES,c))arrive=c;if(a.helloAt>0)helloSeen=a.helloAt;}
+557:   check(arrive.isEmpty()&&helloSeen>200000,"return is quiet and starts an eye-wave hello: "+arrive);
+558:   ArtificialLife b=new ArtificialLife(life(),0);Calendar cal=Calendar.getInstance();cal.set(2026,Calendar.JANUARY,5,12,5,0);cal.set(Calendar.MILLISECOND,0);b.clock(cal.getTimeInMillis());b.signal(ArtificialLife.WAVE,1000);b.signal(ArtificialLife.POKE,2000);b.signal(ArtificialLife.NOISE,3000);String cb=b.callbackVoice(4000);check(cb!=null&&cb.length()<=72&&(cb.contains("wav")||cb.contains("Wav")||cb.contains("pok")||cb.contains("Pok")||cb.contains("loud")||cb.contains("noise")),"action callback recalls the day: "+cb);
+559:   ArtificialLife p=new ArtificialLife(life(),0);p.nextSetupAt=0;p.nextRemark=0;long u=0;String setup="",pay="";long setupAt=0,payAt=0;
+560:   for(int i=0;i<120&&setup.isEmpty();i++){u+=500;p.nextRemark=0;p.captionAt=-1;p.update(u,true,true,true,false,false,false,true,0f,false,false,70);String c=p.caption(u);if(inPool(ArtificialLife.SETUP_LINES,c)){setup=c;setupAt=u;}}
+561:   for(int i=0;i<140&&pay.isEmpty();i++){u+=500;p.update(u,true,true,true,false,false,false,true,0f,false,false,70);String c=p.caption(u);if(inPool(ArtificialLife.PAYOFF_LINES,c)){pay=c;payAt=u;}}
+562:   check(!setup.isEmpty()&&!pay.isEmpty(),"two-part saying sets up and pays off");check(payAt>setupAt&&payAt-setupAt>=15000&&payAt-setupAt<=60000,"payoff arrives later ("+(payAt-setupAt)+" ms)");
+563:   ArtificialLife f=new ArtificialLife(life(),0);long v=0;for(int i=0;i<130&&f.fixAt<=0;i++){v+=1000;f.update(v,true,true,true,false,false,false,true,0f,false,false,70);}
+564:   check(f.fixAt>0,"daily fixation fires");EyeAct fe=new EyeAct();f.pose(fe,v,500,true,true);check(Float.isFinite(fe.dx)&&Float.isFinite(fe.dy)&&fe.left>0&&fe.right>0&&f.depth>=.10f&&f.depth<=1.25f,"fixation pose is bounded");
+565:   ArtificialLife k=new ArtificialLife(life(),0);check(k.soundPattern(3,1000),"third knock becomes a pattern");String kl="";for(int i=0;i<20&&kl.isEmpty();i++){long n=1000+i*300;k.update(n,true,true,true,false,false,false,true,0f,false,false,70);String c=k.caption(n);if(inPool(ArtificialLife.KNOCK_LINES,c))kl=c;}check(!kl.isEmpty()&&k.knockAt>0,"knocks get a reply: "+kl);
+566:   ArtificialLife r=new ArtificialLife(life(),0);r.temper=.85f;r.frustration=.1f;check(r.soundPattern(2,1000),"clap rhythm is recognized");String rl="";for(int i=0;i<20&&rl.isEmpty();i++){long n=1000+i*200;r.update(n,true,true,true,false,false,false,true,0f,false,false,70);String c=r.caption(n);if(inPool(ArtificialLife.RHYTHM_LINES,c))rl=c;}check(!rl.isEmpty()&&r.rhythmAt>0,"clap rhythm gets a blinking reply: "+rl);
+567:   ArtificialLife c1=new ArtificialLife(life(),0);Calendar late=Calendar.getInstance();late.set(2026,Calendar.JANUARY,5,23,30,0);c1.clock(late.getTimeInMillis());String ctx=null;for(int i=0;i<200&&ctx==null;i++){String s=c1.contextVoice(1000);if(s!=null){check(inPool(ArtificialLife.LATE_LINES,s),"late-night line comes from late pool: "+s);ctx=s;}}check(ctx!=null,"late-night context can speak");
+568:   ArtificialLife c2=new ArtificialLife(life(),0);c2.clock(cal.getTimeInMillis());String mc=null;for(int i=0;i<400&&mc==null;i++){String s=c2.contextVoice(1000);if(s!=null){check(inPool(ArtificialLife.MONDAY_LINES,s),"Monday line comes from Monday pool: "+s);mc=s;}}check(mc!=null,"Monday context can speak");
+569:   ArtificialLife m=new ArtificialLife(life(),0);long wall=cal.getTimeInMillis();m.beginAction(23,0,wall);m.update(12000,true,true,true,false,true,false,true,0f,false,false,70);String pm=m.caption(12000);check(inPool(ArtificialLife.PROJECT_MUTTER_LINES,pm),"project mutter appears while busy: "+pm);
+570:   ArtificialLife fsh=new ArtificialLife(life(),0);fsh.update(1000,true,true,true,false,false,false,true,0f,false,false,70);String fw=null;for(int i=0;i<200&&fw==null;i++)fw=fsh.fishVoice(1000);check(fw!=null&&inPool(ArtificialLife.FISH_WHISPER,fw)&&fsh.fishViewAt>0,"fish distract him: "+fw);
+571:   ArtificialLife unf=new ArtificialLife(life(),0);unf.beginAction(23,0,wall);unf.observeAction(2000,false);String uw=null;for(int i=0;i<200&&uw==null;i++)uw=unf.unfinishedVoice(2000+5*60000L);check(uw!=null&&inPool(ArtificialLife.UNFINISHED_LINES,uw),"unfinished project returns to mind: "+uw);
+572:   ArtificialLife md=new ArtificialLife(life(),0);md.temper=.08f;md.frustration=.75f;EyeAct e1=new EyeAct();md.pose(e1,1000,500,true,true);check(Float.isFinite(e1.dx)&&Float.isFinite(e1.dy)&&e1.left>0&&e1.right>0&&md.depth>=.10f&&md.depth<=1.25f,"annoyed body language is bounded");md.temper=.90f;md.frustration=0f;md.warmth=.8f;EyeAct e2=new EyeAct();md.pose(e2,2000,500,true,true);check(Float.isFinite(e2.dx)&&Float.isFinite(e2.dy)&&e2.left>0&&e2.right>0,"warm body language is bounded");
+573:  }
+574:  static void enduringPersonality(){
+575:   LifeEngine l=life();ArtificialLife a=new ArtificialLife(l,0);long base=wall(2026,Calendar.DECEMBER,21,7,0),t=0;
+576:   for(int i=0;i<180;i++){t+=1000;a.clock(base+t);a.update(t,true,true,true,false,false,false,true,0,true,false,70);}
+577:   check(a.affect==ArtificialLife.WEARY&&a.surfaceMood()!=CompanionState.ANNOYED&&a.yawnAt>=0,"morning mood is tired, not angry, and lasts minutes with owner present");
+578:   a.save();ArtificialLife restored=new ArtificialLife(new LifeEngine(0,new Random(9),l.save()),0);
+579:   check(restored.affect==a.affect&&Math.abs(restored.morningResidue-a.morningResidue)<.002,"mood and morning inertia survive reinstall-compatible state");
+580:   Set<Integer> affects=new HashSet<Integer>();int changes=0,visits=0,feeds=0,props=0,play=0,previous=a.affect;boolean am=false,pm=false;long actionEnd=0;int action=0;
+581:   for(int i=180;i<9*3600;i++){t+=1000;long wall=base+t;a.clock(wall);boolean owner=i%420<405;
+582:    boolean feeding=t>=2*3600000L&&!am||t>=6*3600000L&&!pm;
+583:    float pressure=i%2700>=2520?.65f:0;
+584:    if(action!=0&&t>=actionEnd){a.observeAction(t,false);action=0;}
+585:    a.update(t,true,owner,owner,false,action!=0,feeding,true,pressure,i<3600,false,70);
+586:    a.pose(new EyeAct(),t,1000,action==0,owner);
+587:    if(a.affect!=previous){changes++;previous=a.affect;}affects.add(a.affect);
+588:    if(a.laughAt==t)play++;
+589:    if(action==0){int request=a.request(t,wall,false,feeding,true);if(request!=0){
+590:     if(request==ArtificialLife.FEED){feeds++;if(t<6*3600000L)am=true;else pm=true;}else if(request==ArtificialLife.VISIT)visits++;else props++;
+591:     a.beginAction(request,t,wall);a.observeAction(t,true);action=request;actionEnd=t+21000;
+592:    }}
+593:   }
+594:   check(affects.size()>=4&&changes>4&&changes<350,"multiple persistent affective states, not a rapid playlist: "+affects+", "+changes);
+595:   check(feeds==2&&visits>=1&&visits<=9&&props==0&&play>=4,"care, no default props, meaningful eye-only play: "+feeds+"/"+visits+"/"+props+"/"+play);
+596:   l.put("aquarium.family.timeline",AquariumFamily.TIMELINE);l.put("aquarium.family.days",33);a.goal=ArtificialLife.COMPANY;a.tankOn=true;
+597:   check(a.familyThought().contains("Two little angelfish")&&a.familyThought()==null,"real family milestones mentioned once");
+598:   for(int i=0;i<36;i++)a.rememberSaid("line "+i);
+599:   check(a.saidRecently("line 0")&&a.saidRecently("line 35"),"longer persistent anti-repetition memory");
+600:   System.out.println("PASS 9-hour companion simulation: "+affects.size()+" moods, "+changes+" affect transitions, "+a.count+" intentions, "+visits+" casual visits, "+feeds+" meals, "+play+" eye-play moments, "+props+" props");
+601:  }
+602:  static void refinement(){
+603:   LifeEngine l=life();ArtificialLife a=new ArtificialLife(l,0);
+604:   long w=wall(2026,Calendar.DECEMBER,21,7,0);a.clock(w);
+605:   a.update(1000,true,true,true,false,false,false,true,0,true,false,70);
+606:   check(a.ownerLiftAt<0,"owner eye lift requires stable detection");float before=a.morningResidue;
+607:   a.signal(ArtificialLife.WAVE,2000);float after=a.morningResidue;
+608:   check(after<before&&after>.55f,"one wave softens but does not erase morning mood");
+609:   a.signal(ArtificialLife.WAVE,2500);check(after==a.morningResidue,"rapid repeat does not reset mood");
+610:   a.signal(ArtificialLife.TOUCH,48000);check(a.morningResidue<after&&a.morningResidue>0,"later contact gradually softens mood");
+611:   a.update(2000,true,true,true,false,false,false,true,0,true,false,70);check(a.ownerLiftAt==2000,"stable owner acknowledged once");
+612:   long first=a.ownerLiftAt;
+613:   for(long t=2250;t<65000;t+=250){boolean known=t%3000<2500;a.update(t,true,known,known,false,false,false,true,0,true,false,70);}
+614:   check(a.ownerLiftAt==first,"tracking flicker does not replay owner greeting");
+615:   for(long t=65000;t<=97000;t+=250)a.update(t,true,false,false,false,false,false,true,0,true,false,70);
+616:   for(long t=97250;t<=98500;t+=250)a.update(t,true,true,true,false,false,false,true,0,true,false,70);
+617:   check(a.ownerLiftAt>97000,"a genuine return can be acknowledged");
+618:   a.save();ArtificialLife restored=new ArtificialLife(new LifeEngine(0,new Random(9),l.save()),0);check(Math.abs(restored.morningResidue-a.morningResidue)<.002f,"gentle mood progress persisted");
+619:   System.out.println("PASS gradual morning mood and stable owner return without tracking-flicker replay");
+620:  }
+621:  public static void main(String[] args){
+622:   dialogue();workdayRhythm();repetition();migration();cameraAndEyes();innerVoice();clockContext();rebootAndStage();recall();longDays();quirkAndTemper();realWorld();aliveMore();enduringPersonality();refinement();
+623:   System.out.println("PASS "+checks+" V26 companion checks");
+624:  }
+625: }
+626: 

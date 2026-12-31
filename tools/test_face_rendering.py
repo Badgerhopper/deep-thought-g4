@@ -62,6 +62,12 @@ main=(root/'app/src/main/java/com/deepthought/g4/MainActivity.java').read_text()
 for text in ['faceExpression.update(now,eye,intentionFree?director.surfaceMood():companion.mood,known,stranger','surface.dynamicTint=','rr,eyeTint,now,i','mouthArt.draw(c,faceExpression','getBoolean("virtualMouth19",true)','getBoolean("moodColors19",true)','if(i==57){face.startFacePreview();return;}','faceExpression.cancelPreview();glassInvitation.cancel()']:
  assert text in main,text
 assert main.index('mouthArt.draw(c,faceExpression')<main.index('worldArt.glass(c,w,h'), 'mouth belongs behind aquarium glass and fish'
+for guard in ['if(intentionFree&&director.yawning(now))','float shut=director.yawnEyeShut(yg,director.yawnKind);','!director.yawning(now)&&director.calmLevel(now)<=0&&director.napLevel(now)<=0&&director.wakeStretch(now)>0','director.touchPose(now)<=0&&director.idleLevel(now)>0']:
+ assert guard in main,guard
+vm=(root/'app/src/main/java/com/deepthought/g4/VirtualMouth.java').read_text()
+assert 'float open=Math.max(0f,Math.min(1f,face.mouth));' in vm,'yawn mouth open/close envelope'
+assert 'oy=ry*2.85f*k*(.16f+.84f*open)' in vm,'yawn oval grows and shrinks'
+assert main.index('float shut=director.yawnEyeShut')<main.index('if(director.calmLevel(now)>0)'),'yawn has priority over other face poses'
 with tempfile.TemporaryDirectory() as directory:
  work=Path(directory);graphics=work/'android/graphics';graphics.mkdir(parents=True);files=[]
  for name,body in stubs.items():

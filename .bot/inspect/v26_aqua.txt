@@ -1,0 +1,9 @@
+76:  static void migration(){
+78:   l.put("alive24.goal",5);l.put("alive25.lastPlayStyle",1);l.put("aquarium.feedCount",7);l.put("owner.signature",12345);
+81:   check(l.num("alive24.goal",-1)==5&&l.num("alive25.lastPlayStyle",-1)==1&&l.num("aquarium.feedCount",-1)==7&&l.num("owner.signature",-1)==12345,"existing v25 progress preserved");
+82:   p.nextComment=0;check(p.choose(l,1000,true,true),"daily remark works on migrated state");
+85:   check(restored.num("alive24.goal",-1)==5&&restored.num("aquarium.feedCount",-1)==7,"shared progress round trips");
+413:       if(req==ArtificialLife.FEED){life.put("aquarium.feedCount",life.num("aquarium.feedCount",0)+1);life.put("aquarium.lastFeed",w);}
+424:   check(life.num("aquarium.feedCount",0)>=4,"feeding repeats across the two days");
+596:   l.put("aquarium.family.timeline",AquariumFamily.TIMELINE);l.put("aquarium.family.days",33);a.goal=ArtificialLife.COMPANY;a.tankOn=true;
+622:   dialogue();workdayRhythm();repetition();migration();cameraAndEyes();innerVoice();clockContext();rebootAndStage();recall();longDays();quirkAndTemper();realWorld();aliveMore();enduringPersonality();refinement();
