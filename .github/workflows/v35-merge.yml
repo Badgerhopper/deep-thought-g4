@@ -1,17 +1,17 @@
-name: V35 merge helper
+name: V35 task
 on:
   push:
     paths:
-      - '.bot/v35merge.py'
+      - '.bot/task.py'
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  merge:
+  task:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Run merge script
-        run: python3 .bot/v35merge.py
+      - name: Run task script
+        run: python3 .bot/task.py
