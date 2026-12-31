@@ -102,5 +102,11 @@ jobs:
           javac --release 8 -d /tmp/life-tests app/src/main/java/com/deepthought/g4/SurpriseEngine.java app/src/main/java/com/deepthought/g4/SurprisePose.java app/src/main/java/com/deepthought/g4/EmotionStories.java app/src/main/java/com/deepthought/g4/Core.java app/src/main/java/com/deepthought/g4/HandMotion.java app/src/main/java/com/deepthought/g4/TouchPlay.java app/src/main/java/com/deepthought/g4/ShowAndTell.java app/src/main/java/com/deepthought/g4/EyeAct.java app/src/main/java/com/deepthought/g4/LifeEngine.java app/src/main/java/com/deepthought/g4/BondAwareness.java tests/com/deepthought/g4/BondRegression.java
           java -cp /tmp/life-tests com.deepthought.g4.BondRegression
 
+      - name: Check V35 yawning, napping, mood transitions and grounding
+        run: |
+          C=app/src/main/java/com/deepthought/g4
+          javac --release 8 -d /tmp/life-tests $C/Core.java $C/LifeEngine.java $C/SurpriseEngine.java $C/SurprisePose.java $C/HandMotion.java $C/EmotionStories.java $C/CameraBudget.java $C/DepthJourney.java $C/ObjectEncounter.java $C/LightAwareness.java $C/CompanionState.java $C/SoundPattern.java $C/EyeAct.java $C/AquariumPreview.java $C/AquariumPlay.java $C/AquariumFamily.java $C/AquariumLife.java $C/TouchPlay.java $C/MotionPlay.java $C/RhythmPlay.java $C/SoundMotif.java $C/FaceExpression.java $C/ArtificialLife.java $C/ScreenPose.java $C/CameraRecovery.java $C/Personality.java $C/LivingStories.java $C/CharacterBeat.java tests/com/deepthought/g4/V35UpdateRegression.java
+          java -cp /tmp/life-tests com.deepthought.g4.V35UpdateRegression
+
       - name: Check V30 sensor integration and camera budgets
         run: python3 tools/test_v30_sensor_regression.py
