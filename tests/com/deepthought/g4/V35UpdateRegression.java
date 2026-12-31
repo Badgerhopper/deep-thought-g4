@@ -16,7 +16,7 @@ public class V35UpdateRegression {
   FaceExpression f=new FaceExpression();f.yawn(0,2);long yd=3400;float peak=0,prevM=0;int rising=0,falling=0;
   for(long t=0;t<yd;t+=50){frame(f,t);float m=f.mouth;if(m>peak)peak=m;if(m>prevM)rising++;if(m<prevM)falling++;prevM=m;}
   check(peak>.5f&&rising>3&&falling>3,"yawn mouth opens and closes over time");
-  f=new FaceExpression();f.yawn(0,2);frame(f,600);check(f.shape==FaceExpression.YAWN&&f.mouth>.1f,"yawn shape during yawn");frame(f,4200);check(f.shape!=FaceExpression.YAWN||f.mouth<.03f,"yawn releases after end");
+  f=new FaceExpression();f.yawn(0,2);frame(f,600);frame(f,700);check(f.shape==FaceExpression.YAWN&&f.mouth>.1f,"yawn shape during yawn");for(long tt=750;tt<4200;tt+=50)frame(f,tt);frame(f,4200);check(f.shape!=FaceExpression.YAWN||f.mouth<.03f,"yawn releases after end");
   // Napping: starts when tired at rest, cancels on a gentle wave, ends with wake stretch and yawn.
   ArtificialLife n=fresh();long t=1000;n.fatigue=.9f;n.interest=.02f;n.play=.02f;n.goalAge=600000;n.goal=ArtificialLife.REST;n.nextNap=0;n.nextCalm=Long.MAX_VALUE/4;
   for(int i=0;i<80&&n.napAt<0;i++){t+=500;n.interest=.02f;n.play=.02f;n.goal=ArtificialLife.REST;n.goalAge=600000;tick(n,t,true,false,0);}
