@@ -21,7 +21,7 @@ public class V35UpdateRegression {
   ArtificialLife n=fresh();long t=1000;n.fatigue=.9f;n.interest=.02f;n.play=.02f;n.goalAge=600000;n.goal=ArtificialLife.REST;n.nextNap=0;n.nextCalm=Long.MAX_VALUE/4;
   for(int i=0;i<80&&n.napAt<0;i++){t+=500;n.interest=.02f;n.play=.02f;n.goal=ArtificialLife.REST;n.goalAge=600000;tick(n,t,true,false,0);}
   check(n.napAt>=0,"tired companion takes a short nap at rest");
-  check(n.napLevel(n.napAt)>0f&&n.napLevel(n.napAt+3000)>0f,"nap level rises smoothly");
+  check(n.napLevel(n.napAt)==0f&&n.napLevel(n.napAt+1000)>0f&&n.napLevel(n.napAt+3000)>n.napLevel(n.napAt+1000),"nap level rises smoothly");
   long napAt=n.napAt;n.signal(ArtificialLife.WAVE,napAt+5000);check(n.napAt<0&&n.napUntil<0&&n.wakeAt>0,"gentle wave wakes from nap");
   check(n.wakeStretch(n.wakeAt+100)>0&&n.wakeStretch(n.wakeAt+5000)==0,"wake stretch pulse bounded");
   ArtificialLife n2=fresh();long w=100000;n2.napAt=w;n2.napUntil=w+20000;n2.nextNap=w+3600000;n2.fatigue=.9f;n2.interest=.02f;n2.play=.02f;n2.goalAge=600000;n2.nextCalm=Long.MAX_VALUE/4;
