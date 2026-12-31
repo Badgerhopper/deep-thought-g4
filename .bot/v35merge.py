@@ -12,7 +12,7 @@ def run(cmd, check=True):
 
 run('git config user.name "github-actions"')
 run('git config user.email "github-actions@users.noreply.github.com"')
-run('git remote set-url origin https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git'.replace('${{ github.token }}', 'TOKEN').replace('${{ github.repository }}', 'Badgerhopper/deep-thought-g4'))
+run('git fetch origin build/v31-polish build/v31-life-refinement')
 print('=== diffstat refinement since base ===')
 run('git diff --stat 210c11f88f437c574399378d6837a3a752c7a6e3..origin/build/v31-life-refinement')
 print('=== diffstat polish since base ===')
