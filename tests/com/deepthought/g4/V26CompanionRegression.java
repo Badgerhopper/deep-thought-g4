@@ -574,7 +574,7 @@ check(h.tone()==1,"a playful need keeps the playful tone");
  static void enduringPersonality(){
   LifeEngine l=life();ArtificialLife a=new ArtificialLife(l,0);long base=wall(2026,Calendar.DECEMBER,21,7,0),t=0;
   for(int i=0;i<180;i++){t+=1000;a.clock(base+t);a.update(t,true,true,true,false,false,false,true,0,true,false,70);}
-  check(a.affect==ArtificialLife.IRRITABLE&&a.surfaceMood()==CompanionState.ANNOYED,"morning mood lasts minutes even with owner present");
+  check(a.affect==ArtificialLife.WEARY&&a.surfaceMood()!=CompanionState.ANNOYED&&a.yawnAt>=0,"morning mood is tired, not angry, and lasts minutes with owner present");
   a.save();ArtificialLife restored=new ArtificialLife(new LifeEngine(0,new Random(9),l.save()),0);
   check(restored.affect==a.affect&&Math.abs(restored.morningResidue-a.morningResidue)<.002,"mood and morning inertia survive reinstall-compatible state");
   Set<Integer> affects=new HashSet<Integer>();int changes=0,visits=0,feeds=0,props=0,play=0,previous=a.affect;boolean am=false,pm=false;long actionEnd=0;int action=0;
